@@ -1,133 +1,216 @@
-# PHASE 3: Dependency Audit & Optimization
+# PHASE 4: Architecture Engineering
 
-Read:
+Read the following documents:
 
 * master-instrcution.md
 * docs/AUDIT_REPORT.md
 * docs/PHASE_2_REPORT.md
+* docs/PHASE_3_REPORT.md
 
-The application now passes TypeScript, ESLint and production build verification.
+The objective is to transform the existing Next.js application into a modular, maintainable product architecture.
 
-Your task is to optimize the dependency ecosystem.
+IMPORTANT:
 
-## TASK 1: Dependency Inventory
+This phase is strictly for architecture analysis and planning.
 
-Inspect package.json and pnpm-lock.yaml.
+Do not move, rename, delete or rewrite existing application files.
 
-For every dependency, identify:
+Do not implement the new architecture yet.
 
-* Package name.
-* Current installed version.
-* Purpose.
-* Whether it is directly imported.
-* Whether it is required by configuration.
-* Whether it is a transitive dependency.
-* Whether it is genuinely necessary.
+## TASK 1: Existing Architecture Mapping
 
-Categorize dependencies into:
+Inspect the complete application.
 
-1. Essential dependencies.
-2. Development dependencies.
-3. Potentially unused dependencies.
-4. Duplicate or overlapping dependencies.
-5. Outdated dependencies.
-6. Dependencies requiring further investigation.
+Document:
 
-## TASK 2: Verify Previously Identified Dependencies
+1. All existing routes.
+2. All page components.
+3. All reusable components.
+4. All custom hooks.
+5. All utility functions.
+6. All existing business logic.
+7. All existing data structures.
+8. All client-side state management.
+9. All frontend dependencies between modules.
 
-Investigate:
+Identify components containing multiple responsibilities.
 
-* @remix-run/react
-* @sveltejs/kit
-* svelte
-* vue
-* vue-router
-* tailwindcss-animate
-* autoprefixer
+## TASK 2: Product Domain Identification
 
-Do not assume these packages are unused.
+Identify the application's primary business domains.
 
-Search the complete repository, including configuration files and scripts.
+At minimum, investigate:
 
-## TASK 3: Lockfile Investigation
+* Student Management
+* Internship Management
+* Recommendation Engine
+* Administration
+* Authentication
+* Public Website
 
-The previous commit introduced approximately 3,030 additional lines in pnpm-lock.yaml.
+For each domain, identify:
 
-Investigate:
+* Existing implementation.
+* Missing functionality.
+* Related components.
+* Related routes.
+* Required services.
+* Required data structures.
 
-* Why the lockfile changed.
-* Whether package versions changed unexpectedly.
-* Whether unnecessary packages were introduced.
-* Whether the lockfile is consistent with package.json.
-* Whether frozen installation remains reproducible.
+Do not assume every suggested module is necessary.
 
-Document your findings.
+## TASK 3: Route Architecture
 
-## TASK 4: Dependency Cleanup
+Create a proposed route structure.
 
-Remove only dependencies that are conclusively unnecessary.
+Consider Next.js App Router conventions.
 
-Rules:
+Separate:
 
-* Do not upgrade everything to the latest version.
-* Do not change the Next.js major version.
-* Do not migrate Tailwind versions.
-* Do not introduce new UI frameworks.
-* Do not remove dependencies based only on package names.
-* Preserve existing functionality.
+* Public routes.
+* Student routes.
+* Admin routes.
+* API routes.
 
-If Tailwind v4 and legacy plugins coexist, investigate compatibility before modifying anything.
+Identify which existing routes should remain unchanged and which should be reorganized.
 
-## TASK 5: CSS Duplication
+Preserve existing URLs wherever possible.
 
-Investigate:
+Consider future role-based access control.
 
-styles/globals.css
+## TASK 4: Feature Architecture
 
-and
+Design the internal structure of each feature.
 
-app/globals.css
+For example:
 
-Determine whether they are genuinely duplicates.
+features/internships/
 
-Check all imports and identify the canonical stylesheet.
+* components/
+* hooks/
+* services/
+* types/
+* validations/
 
-Remove the duplicate only if safe.
+Explain which functionality belongs inside a feature and which should remain shared.
 
-## TASK 6: Validation
+Avoid unnecessary abstractions.
 
-Run:
+## TASK 5: Server and Client Boundaries
 
-pnpm install --frozen-lockfile
-pnpm exec tsc --noEmit
-pnpm lint
-pnpm build
+Inspect existing "use client" usage.
 
-Also inspect the application for dependency-related runtime failures.
+Identify:
 
-## TASK 7: Documentation
+* Components that genuinely require client-side rendering.
+* Components that could become Server Components.
+* Components with unnecessary client-side state.
+* Components that should interact with server-side services.
+
+Propose improvements without implementing them.
+
+## TASK 6: Data Flow Architecture
+
+Document how data should flow through the application.
+
+Example:
+
+Student Form
+↓
+Input Validation
+↓
+API Route
+↓
+Business Service
+↓
+Repository
+↓
+Database
+
+For recommendations:
+
+Student Profile
+↓
+Recommendation Service
+↓
+Eligibility Filtering
+↓
+Weighted Scoring
+↓
+Ranking
+↓
+Recommended Internships
+
+Explain each layer.
+
+## TASK 7: Security Architecture
+
+Identify future security requirements.
+
+Consider:
+
+* Student authentication.
+* Admin authentication.
+* Role-based authorization.
+* Protected API routes.
+* Input validation.
+* Session management.
+* Secure environment variables.
+* Rate limiting.
+
+Do not implement authentication yet.
+
+Important: Middleware alone must not be considered sufficient authorization.
+
+## TASK 8: Migration Strategy
+
+Create a safe, incremental migration plan.
+
+For every proposed migration, explain:
+
+1. Current file location.
+2. Proposed file location.
+3. Reason for moving it.
+4. Dependencies affected.
+5. Potential breaking changes.
+6. Validation required.
+
+Avoid large-scale restructuring in one operation.
+
+## TASK 9: Documentation
 
 Create:
 
-docs/PHASE_3_REPORT.md
+docs/ARCHITECTURE.md
+docs/ROUTE_MAP.md
+docs/DOMAIN_MODEL.md
+docs/MIGRATION_PLAN.md
 
-Include:
+Include diagrams where useful.
 
-1. Dependency inventory.
-2. Dependencies removed.
-3. Dependencies retained.
-4. Lockfile investigation.
-5. CSS cleanup.
-6. Files modified.
-7. Validation results.
-8. Remaining technical debt.
+## TASK 10: Final Review
 
-## GIT
+Provide:
 
-Review the entire diff.
+* Current architecture assessment.
+* Proposed architecture.
+* Domain boundaries.
+* Route structure.
+* Data flow.
+* Security design.
+* Migration sequence.
+* Technical risks.
+* Recommended first implementation task.
 
-Commit using:
+## RESTRICTIONS
 
-chore: optimize dependencies and clean project configuration
+* No application code modifications.
+* No database installation.
+* No authentication implementation.
+* No UI redesign.
+* No unnecessary dependencies.
+* No file restructuring.
 
-Only commit if all relevant validations pass.
+The purpose is to create an architecture that we can implement incrementally and understand completely.
+
+Do not commit until the documentation has been reviewed.
