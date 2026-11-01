@@ -1,162 +1,133 @@
-# PHASE 2: Build Stabilization and Error Resolution
-
-You are continuing development of the FLW PM Internship platform.
-
-Phase 1 repository audit is complete.
+# PHASE 3: Dependency Audit & Optimization
 
 Read:
 
 * master-instrcution.md
 * docs/AUDIT_REPORT.md
+* docs/PHASE_2_REPORT.md
 
-Your responsibility is to stabilize the existing application without changing its overall architecture or redesigning its UI.
+The application now passes TypeScript, ESLint and production build verification.
 
-## OBJECTIVE
+Your task is to optimize the dependency ecosystem.
 
-Establish a reliable baseline where:
+## TASK 1: Dependency Inventory
 
-* TypeScript compilation succeeds.
-* ESLint checks succeed.
-* Next.js production build succeeds.
-* Existing functionality works.
-* Runtime errors are eliminated.
+Inspect package.json and pnpm-lock.yaml.
 
-## TASK 1: Fix TypeScript Errors
+For every dependency, identify:
 
-Investigate all errors identified in the audit.
+* Package name.
+* Current installed version.
+* Purpose.
+* Whether it is directly imported.
+* Whether it is required by configuration.
+* Whether it is a transitive dependency.
+* Whether it is genuinely necessary.
 
-Priority files:
+Categorize dependencies into:
 
-1. components/internship-filter.tsx
-2. components/results-section.tsx
-3. components/ui/button.tsx
-4. components/theme-provider.tsx
-5. hooks/use-language.tsx
+1. Essential dependencies.
+2. Development dependencies.
+3. Potentially unused dependencies.
+4. Duplicate or overlapping dependencies.
+5. Outdated dependencies.
+6. Dependencies requiring further investigation.
 
-Fix the underlying causes.
+## TASK 2: Verify Previously Identified Dependencies
 
-Do not use:
+Investigate:
 
-* @ts-ignore
-* @ts-nocheck
-* Excessive any types
-* Artificial type assertions
-* Disabled compiler checks
+* @remix-run/react
+* @sveltejs/kit
+* svelte
+* vue
+* vue-router
+* tailwindcss-animate
+* autoprefixer
 
-Ensure the translation hook has a consistent and correctly typed API.
+Do not assume these packages are unused.
 
-Ensure the Internship interface and all components accessing it use consistent property names.
+Search the complete repository, including configuration files and scripts.
 
-## TASK 2: Runtime Error Resolution
+## TASK 3: Lockfile Investigation
 
-Investigate all potential runtime errors.
+The previous commit introduced approximately 3,030 additional lines in pnpm-lock.yaml.
 
-Check:
+Investigate:
 
-* Undefined properties.
-* Missing object values.
-* Incorrect function calls.
-* Incorrect React component props.
-* Invalid state handling.
-* Empty datasets.
-* Missing translations.
-* Incorrect conditional rendering.
+* Why the lockfile changed.
+* Whether package versions changed unexpectedly.
+* Whether unnecessary packages were introduced.
+* Whether the lockfile is consistent with package.json.
+* Whether frozen installation remains reproducible.
 
-Fix verified issues.
+Document your findings.
 
-## TASK 3: Build Configuration
+## TASK 4: Dependency Cleanup
 
-Inspect next.config.mjs.
+Remove only dependencies that are conclusively unnecessary.
 
-Remove:
+Rules:
 
-typescript.ignoreBuildErrors: true
+* Do not upgrade everything to the latest version.
+* Do not change the Next.js major version.
+* Do not migrate Tailwind versions.
+* Do not introduce new UI frameworks.
+* Do not remove dependencies based only on package names.
+* Preserve existing functionality.
 
-eslint.ignoreDuringBuilds: true
+If Tailwind v4 and legacy plugins coexist, investigate compatibility before modifying anything.
 
-Do not introduce alternative mechanisms to suppress errors.
+## TASK 5: CSS Duplication
 
-Review tsconfig.json and ESLint configuration.
+Investigate:
 
-Preserve appropriate strict TypeScript settings.
+styles/globals.css
 
-## TASK 4: Functional Verification
+and
 
-Verify the following existing functionality:
+app/globals.css
 
-1. Landing page.
-2. Student information form.
-3. Internship recommendation generation.
-4. Internship filtering.
-5. Language switching.
-6. Theme switching.
-7. Internship detail views.
-8. Admin page.
-9. Registration page.
-10. Not-found page.
+Determine whether they are genuinely duplicates.
 
-Do not claim a feature works simply because the page renders.
+Check all imports and identify the canonical stylesheet.
 
-Test the actual interactions where possible.
+Remove the duplicate only if safe.
 
-## TASK 5: Validation
+## TASK 6: Validation
 
-Execute:
+Run:
 
 pnpm install --frozen-lockfile
-
 pnpm exec tsc --noEmit
-
 pnpm lint
-
 pnpm build
 
-Use the actual scripts available in package.json.
+Also inspect the application for dependency-related runtime failures.
 
-If a command fails:
-
-* Identify the exact error.
-* Explain its root cause.
-* Fix the issue.
-* Rerun the relevant validation.
-
-Do not claim success without execution.
-
-## RESTRICTIONS
-
-* Do not introduce a database.
-* Do not introduce authentication.
-* Do not create API routes.
-* Do not restructure the entire repository.
-* Do not redesign the UI.
-* Do not remove dependencies in bulk.
-* Do not remove existing functionality.
-
-## DELIVERABLES
+## TASK 7: Documentation
 
 Create:
 
-docs/PHASE_2_REPORT.md
+docs/PHASE_3_REPORT.md
 
 Include:
 
-1. Problems identified.
-2. Problems resolved.
-3. Files modified.
-4. Technical decisions.
-5. Commands executed.
-6. Actual test results.
-7. Remaining issues.
-8. Recommended next phase.
+1. Dependency inventory.
+2. Dependencies removed.
+3. Dependencies retained.
+4. Lockfile investigation.
+5. CSS cleanup.
+6. Files modified.
+7. Validation results.
+8. Remaining technical debt.
 
 ## GIT
 
-Review all changes.
+Review the entire diff.
 
-Create a meaningful commit:
+Commit using:
 
-fix: stabilize application and resolve TypeScript errors
+chore: optimize dependencies and clean project configuration
 
-Only commit after reviewing the diff and verifying the final working tree.
-
-If validation cannot be completed, clearly report the reason instead of claiming success.
+Only commit if all relevant validations pass.
