@@ -3,13 +3,10 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Header } from "@/components/header"
-import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Home, ArrowLeft } from "lucide-react"
 
 export default function NotFound() {
-  const { t } = useLanguage()
-
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -18,7 +15,7 @@ export default function NotFound() {
           <CardHeader>
             <div className="text-6xl font-bold text-blue-600 mb-4">404</div>
             <CardTitle className="text-2xl font-bold text-gray-900">Page Not Found</CardTitle>
-            <CardDescription>The page you're looking for doesn't exist or has been moved.</CardDescription>
+            <CardDescription>The page you&apos;re looking for doesn&apos;t exist or has been moved.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -28,11 +25,13 @@ export default function NotFound() {
                   Go to Homepage
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="w-full bg-transparent">
-                <Link href="javascript:history.back()">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Go Back
-                </Link>
+              <Button
+                variant="outline"
+                className="w-full bg-transparent"
+                onClick={() => typeof window !== "undefined" && window.history.back()}
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Go Back
               </Button>
             </div>
             <div className="text-sm text-gray-600">

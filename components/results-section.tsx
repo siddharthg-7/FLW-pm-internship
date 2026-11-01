@@ -37,26 +37,18 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
     // Filter by stipend range
     if (filters.stipendRange.length > 0) {
       const stipendMatch = filters.stipendRange.some((range) => {
-        if (range === "unpaid" && internship.stipend === "Unpaid") return true
-        if (
-          range === "low" &&
-          internship.stipend.includes("₹") &&
-          Number.parseInt(internship.stipend.replace(/[^\d]/g, "")) <= 5000
-        )
-          return true
+        if (range === "unpaid" && (!internship.stipend || internship.stipend === "Unpaid")) return true
+        if (!internship.stipend) return false
+        const stipendAmount = Number.parseInt(internship.stipend.replace(/[^\d]/g, "")) || 0
+        if (range === "low" && internship.stipend.includes("₹") && stipendAmount <= 5000) return true
         if (
           range === "medium" &&
           internship.stipend.includes("₹") &&
-          Number.parseInt(internship.stipend.replace(/[^\d]/g, "")) > 5000 &&
-          Number.parseInt(internship.stipend.replace(/[^\d]/g, "")) <= 10000
+          stipendAmount > 5000 &&
+          stipendAmount <= 10000
         )
           return true
-        if (
-          range === "high" &&
-          internship.stipend.includes("₹") &&
-          Number.parseInt(internship.stipend.replace(/[^\d]/g, "")) > 10000
-        )
-          return true
+        if (range === "high" && internship.stipend.includes("₹") && stipendAmount > 10000) return true
         return false
       })
       if (!stipendMatch) return false
@@ -64,8 +56,12 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
 
     // Filter by skills
     if (filters.skills.length > 0) {
-      const skillMatch = filters.skills.some((skill) =>
-        internship.requirements.toLowerCase().includes(skill.toLowerCase()),
+      const skillMatch = filters.skills.some((filterSkill) =>
+        internship.requiredSkills.some(
+          (reqSkill) =>
+            reqSkill.toLowerCase().includes(filterSkill.toLowerCase()) ||
+            filterSkill.toLowerCase().includes(reqSkill.toLowerCase()),
+        ),
       )
       if (!skillMatch) return false
     }
@@ -87,16 +83,19 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
     }
 
     switch (filters.sortBy) {
-      case "stipend":
-        const aStipend = a.stipend === "Unpaid" ? 0 : Number.parseInt(a.stipend.replace(/[^\d]/g, "")) || 0
-        const bStipend = b.stipend === "Unpaid" ? 0 : Number.parseInt(b.stipend.replace(/[^\d]/g, "")) || 0
+      case "stipend": {
+        const aStipend =
+          !a.stipend || a.stipend === "Unpaid" ? 0 : Number.parseInt(a.stipend.replace(/[^\d]/g, "")) || 0
+        const bStipend =
+          !b.stipend || b.stipend === "Unpaid" ? 0 : Number.parseInt(b.stipend.replace(/[^\d]/g, "")) || 0
         return bStipend - aStipend
+      }
       case "duration":
         return a.duration.localeCompare(b.duration)
       case "location":
         return a.location.localeCompare(b.location)
       case "recent":
-        return Math.random() - 0.5 // Simulate recent posting
+        return b.id.localeCompare(a.id)
       default:
         return b.score - a.score
     }
@@ -110,7 +109,7 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-current border-t-transparent" />
             <Sparkles className="h-6 w-6 animate-pulse" />
           </div>
-          <p className="text-lg font-medium text-muted-foreground">{t("loading")}</p>
+          <p className="text-lg font-medium text-muted-foreground">{t.loading}</p>
         </div>
       </div>
     )
@@ -132,7 +131,7 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
       <div className="w-full max-w-2xl mx-auto px-4">
         <div className="text-center py-12">
           <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-lg font-medium text-gray-600">{t("noResults")}</p>
+          <p className="text-lg font-medium text-gray-600">{t.noResults}</p>
         </div>
       </div>
     )
@@ -143,10 +142,10 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
       <div className="mb-6 text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
           <Sparkles className="h-5 w-5 text-blue-600" />
-          <h2 className="text-xl font-semibold text-balance">{t("topMatches")}</h2>
+          <h2 className="text-xl font-semibold text-balance">{t.topMatches}</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          {sortedRecommendations.length} {sortedRecommendations.length === 1 ? t("match") : `${t("match")}es`} found
+          {sortedRecommendations.length} {sortedRecommendations.length === 1 ? t.match : `${t.match}es`} found
         </p>
       </div>
 

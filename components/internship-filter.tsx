@@ -77,7 +77,7 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
     return (
       <Button onClick={onToggle} variant="outline" className="fixed top-20 right-4 z-50 shadow-lg bg-transparent">
         <Filter className="h-4 w-4 mr-2" />
-        {t("filters.title")}
+        {t.filters.title}
         {getActiveFilterCount() > 0 && (
           <Badge variant="secondary" className="ml-2">
             {getActiveFilterCount()}
@@ -90,7 +90,7 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
   return (
     <Card className="fixed top-20 right-4 w-80 max-h-[80vh] overflow-y-auto z-50 shadow-xl">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-lg">{t("filters.title")}</CardTitle>
+        <CardTitle className="text-lg">{t.filters.title}</CardTitle>
         <Button variant="ghost" size="sm" onClick={onToggle}>
           <X className="h-4 w-4" />
         </Button>
@@ -98,26 +98,26 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
       <CardContent className="space-y-6">
         {/* Sort By */}
         <div>
-          <label className="text-sm font-medium mb-2 block">{t("filters.sortBy")}</label>
+          <label className="text-sm font-medium mb-2 block">{t.filters.sortBy}</label>
           <Select value={filters.sortBy} onValueChange={(value) => updateFilter("sortBy", value)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="relevance">{t("filters.sortOptions.relevance")}</SelectItem>
-              <SelectItem value="stipend">{t("filters.sortOptions.stipend")}</SelectItem>
-              <SelectItem value="duration">{t("filters.sortOptions.duration")}</SelectItem>
-              <SelectItem value="location">{t("filters.sortOptions.location")}</SelectItem>
-              <SelectItem value="recent">{t("filters.sortOptions.recent")}</SelectItem>
+              <SelectItem value="relevance">{t.filters.sortOptions.relevance}</SelectItem>
+              <SelectItem value="stipend">{t.filters.sortOptions.stipend}</SelectItem>
+              <SelectItem value="duration">{t.filters.sortOptions.duration}</SelectItem>
+              <SelectItem value="location">{t.filters.sortOptions.location}</SelectItem>
+              <SelectItem value="recent">{t.filters.sortOptions.recent}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {/* Stipend Range */}
         <div>
-          <label className="text-sm font-medium mb-2 block">{t("filters.stipendRange")}</label>
+          <label className="text-sm font-medium mb-2 block">{t.filters.stipendRange}</label>
           <div className="space-y-2">
-            {Object.entries(t("filters.stipendOptions")).map(([key, label]) => (
+            {Object.entries(t.filters.stipendOptions).map(([key, label]) => (
               <div key={key} className="flex items-center space-x-2">
                 <Checkbox
                   id={`stipend-${key}`}
@@ -134,9 +134,9 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
 
         {/* Skills */}
         <div>
-          <label className="text-sm font-medium mb-2 block">{t("filters.skillRequirement")}</label>
+          <label className="text-sm font-medium mb-2 block">{t.filters.skillRequirement}</label>
           <div className="space-y-2 max-h-32 overflow-y-auto">
-            {Object.entries(t("filters.skills")).map(([key, label]) => (
+            {Object.entries(t.filters.skills).map(([key, label]) => (
               <div key={key} className="flex items-center space-x-2">
                 <Checkbox
                   id={`skill-${key}`}
@@ -153,9 +153,9 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
 
         {/* Internship Mode */}
         <div>
-          <label className="text-sm font-medium mb-2 block">{t("filters.internshipMode")}</label>
+          <label className="text-sm font-medium mb-2 block">{t.filters.internshipMode}</label>
           <div className="space-y-2">
-            {Object.entries(t("filters.modes")).map(([key, label]) => (
+            {Object.entries(t.filters.modes).map(([key, label]) => (
               <div key={key} className="flex items-center space-x-2">
                 <Checkbox
                   id={`mode-${key}`}
@@ -172,9 +172,9 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
 
         {/* Organization Type */}
         <div>
-          <label className="text-sm font-medium mb-2 block">{t("filters.organizationType")}</label>
+          <label className="text-sm font-medium mb-2 block">{t.filters.organizationType}</label>
           <div className="space-y-2">
-            {Object.entries(t("filters.orgTypes")).map(([key, label]) => (
+            {Object.entries(t.filters.orgTypes).map(([key, label]) => (
               <div key={key} className="flex items-center space-x-2">
                 <Checkbox
                   id={`org-${key}`}
@@ -191,9 +191,9 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
 
         {/* Eligibility */}
         <div>
-          <label className="text-sm font-medium mb-2 block">{t("filters.eligibility")}</label>
+          <label className="text-sm font-medium mb-2 block">{t.filters.eligibility}</label>
           <div className="space-y-2">
-            {Object.entries(t("filters.eligibilityOptions")).map(([key, label]) => (
+            {Object.entries(t.filters.eligibilityOptions).map(([key, label]) => (
               <div key={key} className="flex items-center space-x-2">
                 <Checkbox
                   id={`eligibility-${key}`}
@@ -211,7 +211,7 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
         {/* Clear Filters */}
         {getActiveFilterCount() > 0 && (
           <Button variant="outline" onClick={clearAllFilters} className="w-full bg-transparent">
-            {t("filters.clearFilters")}
+            {t.filters.clearFilters}
           </Button>
         )}
       </CardContent>

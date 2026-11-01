@@ -61,7 +61,7 @@ export default function SupportPage() {
           <div className="text-center mb-12">
             <h1 className="text-4xl font-bold text-gray-900 mb-4">{t.nav.support}</h1>
             <p className="text-xl text-gray-600">
-              We're here to help you succeed. Reach out to us through any of the channels below.
+              We&apos;re here to help you succeed. Reach out to us through any of the channels below.
             </p>
           </div>
 
@@ -91,7 +91,7 @@ export default function SupportPage() {
               <CardHeader>
                 <CardTitle className="text-2xl">Send us a Message</CardTitle>
                 <CardDescription>
-                  Fill out the form below and we'll get back to you as soon as possible.
+                  Fill out the form below and we&apos;ll get back to you as soon as possible.
                 </CardDescription>
               </CardHeader>
               <CardContent>

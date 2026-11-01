@@ -1,92 +1,162 @@
-I want to transform this existing repository into a professional, maintainable software product.
+# PHASE 2: Build Stabilization and Error Resolution
 
-However, before modifying anything, perform a complete engineering audit.
+You are continuing development of the FLW PM Internship platform.
 
-IMPORTANT: This is an existing application. Do not delete, rewrite, rename or move files during this phase.
+Phase 1 repository audit is complete.
 
-### Step 1: Repository Inspection
+Read:
 
-Inspect the complete repository.
+* master-instrcution.md
+* docs/AUDIT_REPORT.md
 
-Identify:
+Your responsibility is to stabilize the existing application without changing its overall architecture or redesigning its UI.
 
-* Current frontend framework and version.
-* Backend technology, if present.
-* Database technology.
-* Dependency versions.
-* Existing routes and pages.
-* Existing components.
-* Authentication implementation.
-* API integrations.
-* Existing business logic.
-* Environment configurations.
-* Build and deployment configuration.
-* Existing tests.
+## OBJECTIVE
 
-### Step 2: Architecture Assessment
+Establish a reliable baseline where:
 
-Identify:
+* TypeScript compilation succeeds.
+* ESLint checks succeed.
+* Next.js production build succeeds.
+* Existing functionality works.
+* Runtime errors are eliminated.
 
-* Whether frontend and backend are properly separated.
-* Whether business logic is mixed with UI components.
-* Whether routes are organized properly.
-* Whether reusable components exist.
-* Whether database access is properly managed.
-* Whether admin functionality exists.
-* Whether there are duplicate implementations.
-* Whether security practices are followed.
+## TASK 1: Fix TypeScript Errors
 
-### Step 3: Product Assessment
+Investigate all errors identified in the audit.
 
-Evaluate the application against its original purpose:
+Priority files:
 
-An internship recommendation platform that helps students discover relevant PM Internship Scheme opportunities.
+1. components/internship-filter.tsx
+2. components/results-section.tsx
+3. components/ui/button.tsx
+4. components/theme-provider.tsx
+5. hooks/use-language.tsx
 
-Identify which essential features are:
+Fix the underlying causes.
 
-* Fully implemented.
-* Partially implemented.
-* Missing.
-* Present only as UI placeholders.
-* Implemented with hardcoded data.
+Do not use:
 
-### Step 4: Technical Debt
+* @ts-ignore
+* @ts-nocheck
+* Excessive any types
+* Artificial type assertions
+* Disabled compiler checks
 
-Identify:
+Ensure the translation hook has a consistent and correctly typed API.
 
-* Broken imports.
-* Unused dependencies.
-* Duplicate components.
-* Poor naming conventions.
-* Missing validation.
-* Security concerns.
-* Performance problems.
-* Accessibility issues.
-* Missing documentation.
+Ensure the Internship interface and all components accessing it use consistent property names.
 
-Do not make assumptions. Verify findings against actual code.
+## TASK 2: Runtime Error Resolution
 
-### Step 5: Deliverables
+Investigate all potential runtime errors.
 
-Create an audit report containing:
+Check:
 
-1. Current architecture.
-2. Current folder structure.
-3. Existing technology stack.
-4. Implemented features.
-5. Missing features.
-6. Critical technical problems.
-7. Security concerns.
-8. Recommended architecture.
-9. Proposed folder structure.
-10. Migration strategy.
+* Undefined properties.
+* Missing object values.
+* Incorrect function calls.
+* Incorrect React component props.
+* Invalid state handling.
+* Empty datasets.
+* Missing translations.
+* Incorrect conditional rendering.
 
-For every major recommendation, explain why it is necessary.
+Fix verified issues.
 
-### Final Instruction
+## TASK 3: Build Configuration
 
-Do not modify application code.
+Inspect next.config.mjs.
 
-Only produce the audit report and recommend the next engineering task.
+Remove:
 
-I will review the report before authorizing implementation.
+typescript.ignoreBuildErrors: true
+
+eslint.ignoreDuringBuilds: true
+
+Do not introduce alternative mechanisms to suppress errors.
+
+Review tsconfig.json and ESLint configuration.
+
+Preserve appropriate strict TypeScript settings.
+
+## TASK 4: Functional Verification
+
+Verify the following existing functionality:
+
+1. Landing page.
+2. Student information form.
+3. Internship recommendation generation.
+4. Internship filtering.
+5. Language switching.
+6. Theme switching.
+7. Internship detail views.
+8. Admin page.
+9. Registration page.
+10. Not-found page.
+
+Do not claim a feature works simply because the page renders.
+
+Test the actual interactions where possible.
+
+## TASK 5: Validation
+
+Execute:
+
+pnpm install --frozen-lockfile
+
+pnpm exec tsc --noEmit
+
+pnpm lint
+
+pnpm build
+
+Use the actual scripts available in package.json.
+
+If a command fails:
+
+* Identify the exact error.
+* Explain its root cause.
+* Fix the issue.
+* Rerun the relevant validation.
+
+Do not claim success without execution.
+
+## RESTRICTIONS
+
+* Do not introduce a database.
+* Do not introduce authentication.
+* Do not create API routes.
+* Do not restructure the entire repository.
+* Do not redesign the UI.
+* Do not remove dependencies in bulk.
+* Do not remove existing functionality.
+
+## DELIVERABLES
+
+Create:
+
+docs/PHASE_2_REPORT.md
+
+Include:
+
+1. Problems identified.
+2. Problems resolved.
+3. Files modified.
+4. Technical decisions.
+5. Commands executed.
+6. Actual test results.
+7. Remaining issues.
+8. Recommended next phase.
+
+## GIT
+
+Review all changes.
+
+Create a meaningful commit:
+
+fix: stabilize application and resolve TypeScript errors
+
+Only commit after reviewing the diff and verifying the final working tree.
+
+If validation cannot be completed, clearly report the reason instead of claiming success.

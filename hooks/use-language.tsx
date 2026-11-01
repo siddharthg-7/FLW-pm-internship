@@ -4,15 +4,37 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from "
 import translations from "@/lib/translations.json"
 
 type Language = "en" | "hi" | "te" | "bn"
-type Translations = typeof translations.en
+export type Translations = typeof translations.en
+
+export type TranslationObject = Translations & {
+  (key: string): any
+}
 
 interface LanguageContextType {
   language: Language
   setLanguage: (lang: Language) => void
-  t: Translations
+  t: TranslationObject
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
+
+function getTranslationValue(dict: any, path: string): any {
+  const keys = path.split(".")
+  let current = dict
+  for (const k of keys) {
+    if (current && typeof current === "object" && k in current) {
+      current = current[k]
+    } else {
+      return path
+    }
+  }
+  return current
+}
+
+function createTranslationObject(dict: Translations): TranslationObject {
+  const fn = (path: string) => getTranslationValue(dict, path)
+  return Object.assign(fn, dict)
+}
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("en")
@@ -34,7 +56,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("preferred-language", lang)
   }
 
-  const t = translations[language] as Translations
+  const currentDict = (translations[language] || translations.en) as Translations
+  const t = createTranslationObject(currentDict)
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>

@@ -77,7 +77,7 @@ export default function FAQPage() {
             <CardHeader>
               <CardTitle className="text-2xl text-gray-900">Frequently Asked Questions</CardTitle>
               <CardDescription>
-                Can't find what you're looking for? Contact our support team for personalized assistance.
+                Can&apos;t find what you&apos;re looking for? Contact our support team for personalized assistance.
               </CardDescription>
             </CardHeader>
             <CardContent>
