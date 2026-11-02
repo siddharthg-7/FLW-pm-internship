@@ -12,29 +12,15 @@ import { useRecommendations } from "@/hooks/use-recommendations"
 import { useLanguage } from "@/hooks/use-language"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
-
-interface FormData {
-  education: string
-  skills: string
-  interest: string
-  location: string
-}
-
-interface FilterState {
-  stipendRange: string[]
-  skills: string[]
-  mode: string[]
-  orgType: string[]
-  eligibility: string[]
-  sortBy: string
-}
+import type { RecommendationProfile } from "@/features/recommendations/types"
+import type { InternshipFilterState } from "@/features/internships/types"
 
 export default function HomePage() {
   const { t } = useLanguage()
   const { recommendations, loading, error, getRecommendations, clearRecommendations } = useRecommendations()
   const [showResults, setShowResults] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
-  const [filters, setFilters] = useState<FilterState>({
+  const [filters, setFilters] = useState<InternshipFilterState>({
     stipendRange: [],
     skills: [],
     mode: [],
@@ -43,7 +29,7 @@ export default function HomePage() {
     sortBy: "relevance",
   })
 
-  const handleFormSubmit = async (data: FormData) => {
+  const handleFormSubmit = async (data: RecommendationProfile) => {
     await getRecommendations(data)
     setShowResults(true)
   }
@@ -59,7 +45,7 @@ export default function HomePage() {
     setShowFilters(false)
   }
 
-  const handleFiltersChange = (newFilters: FilterState) => {
+  const handleFiltersChange = (newFilters: InternshipFilterState) => {
     setFilters(newFilters)
     // In a real app, this would filter the recommendations
     console.log("[v0] Filters updated:", newFilters)

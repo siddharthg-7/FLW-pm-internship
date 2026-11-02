@@ -23,13 +23,15 @@ import {
   GraduationCap,
   Calendar,
 } from "lucide-react"
+import type { StudentRecord } from "@/features/student/types"
+import type { AdminStat } from "@/features/administration/types"
 
 export default function AdminPortal() {
   const { t } = useLanguage()
   const [searchTerm, setSearchTerm] = useState("")
 
   // Mock student data
-  const students = [
+  const students: StudentRecord[] = [
     {
       id: "STU001",
       name: "Priya Sharma",
@@ -96,7 +98,7 @@ export default function AdminPortal() {
     },
   ]
 
-  const stats = [
+  const stats: AdminStat[] = [
     {
       title: "Total Students",
       value: "50,247",

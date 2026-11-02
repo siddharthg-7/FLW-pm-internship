@@ -1,16 +1,6 @@
-export interface Internship {
-  id: string
-  title: string
-  organization: string
-  location: string
-  type: "remote" | "onsite" | "hybrid"
-  requiredEducation: string[]
-  requiredSkills: string[]
-  sector: string
-  description: string
-  duration: string
-  stipend?: string
-}
+import type { Internship, WorkMode } from "@/features/internships/types/internship"
+
+export type { Internship, WorkMode }
 
 export const internships: Internship[] = [
   {

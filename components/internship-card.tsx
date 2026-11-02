@@ -5,12 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useLanguage } from "@/hooks/use-language"
 import { MapPin, Clock, IndianRupee, Building, CheckCircle } from "lucide-react"
-import type { Internship } from "@/lib/internship-data"
-
-interface ScoredInternship extends Internship {
-  score: number
-  matchReasons: string[]
-}
+import type { ScoredInternship } from "@/features/recommendations/types"
 
 interface InternshipCardProps {
   internship: ScoredInternship

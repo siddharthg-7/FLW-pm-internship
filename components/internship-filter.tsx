@@ -8,18 +8,10 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Filter, X } from "lucide-react"
-
-interface FilterState {
-  stipendRange: string[]
-  skills: string[]
-  mode: string[]
-  orgType: string[]
-  eligibility: string[]
-  sortBy: string
-}
+import type { InternshipFilterState } from "@/features/internships/types"
 
 interface InternshipFilterProps {
-  onFiltersChange: (filters: FilterState) => void
+  onFiltersChange: (filters: InternshipFilterState) => void
   isOpen: boolean
   onToggle: () => void
 }
@@ -27,7 +19,7 @@ interface InternshipFilterProps {
 export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: InternshipFilterProps) {
   const { t } = useLanguage()
 
-  const [filters, setFilters] = useState<FilterState>({
+  const [filters, setFilters] = useState<InternshipFilterState>({
     stipendRange: [],
     skills: [],
     mode: [],
@@ -36,13 +28,13 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
     sortBy: "relevance",
   })
 
-  const updateFilter = (key: keyof FilterState, value: string | string[]) => {
+  const updateFilter = (key: keyof InternshipFilterState, value: string | string[]) => {
     const newFilters = { ...filters, [key]: value }
     setFilters(newFilters)
     onFiltersChange(newFilters)
   }
 
-  const toggleArrayFilter = (key: keyof FilterState, value: string) => {
+  const toggleArrayFilter = (key: keyof InternshipFilterState, value: string) => {
     const currentArray = filters[key] as string[]
     const newArray = currentArray.includes(value)
       ? currentArray.filter((item) => item !== value)
@@ -51,7 +43,7 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
   }
 
   const clearAllFilters = () => {
-    const clearedFilters: FilterState = {
+    const clearedFilters: InternshipFilterState = {
       stipendRange: [],
       skills: [],
       mode: [],

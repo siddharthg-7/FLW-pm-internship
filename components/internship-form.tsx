@@ -9,22 +9,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useLanguage } from "@/hooks/use-language"
 import { educationOptions, skillsOptions, sectorOptions, locationOptions } from "@/lib/internship-data"
 import { GraduationCap, Wrench, Building2, MapPin, Search } from "lucide-react"
-
-interface FormData {
-  education: string
-  skills: string
-  interest: string
-  location: string
-}
+import type { RecommendationProfile } from "@/features/recommendations/types"
 
 interface InternshipFormProps {
-  onSubmit: (data: FormData) => void
+  onSubmit: (data: RecommendationProfile) => void
   loading?: boolean
 }
 
 export function InternshipForm({ onSubmit, loading = false }: InternshipFormProps) {
   const { t } = useLanguage()
-  const [formData, setFormData] = useState<FormData>({
+  const [formData, setFormData] = useState<RecommendationProfile>({
     education: "",
     skills: "",
     interest: "",

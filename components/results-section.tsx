@@ -2,30 +2,17 @@
 
 import { InternshipCard } from "./internship-card"
 import { useLanguage } from "@/hooks/use-language"
-import type { Internship } from "@/lib/internship-data"
+import type { ScoredInternship } from "@/features/recommendations/types"
+import type { InternshipFilterState } from "@/features/internships/types"
 import { AlertCircle, Sparkles } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-
-interface ScoredInternship extends Internship {
-  score: number
-  matchReasons: string[]
-}
-
-interface FilterState {
-  stipendRange: string[]
-  skills: string[]
-  mode: string[]
-  orgType: string[]
-  eligibility: string[]
-  sortBy: string
-}
 
 interface ResultsSectionProps {
   recommendations: ScoredInternship[]
   loading: boolean
   error: string | null
   onApply: (internshipId: string) => void
-  filters?: FilterState
+  filters?: InternshipFilterState
 }
 
 export function ResultsSection({ recommendations, loading, error, onApply, filters }: ResultsSectionProps) {

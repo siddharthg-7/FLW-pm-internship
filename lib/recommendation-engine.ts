@@ -1,19 +1,9 @@
-import { type Internship, internships } from "./internship-data"
-
-interface UserProfile {
-  education: string
-  skills: string
-  interest: string
-  location: string
-}
-
-interface ScoredInternship extends Internship {
-  score: number
-  matchReasons: string[]
-}
+import { internships } from "./internship-data"
+import type { Internship } from "@/features/internships/types/internship"
+import type { RecommendationProfile, ScoredInternship } from "@/features/recommendations/types"
 
 export class RecommendationEngine {
-  private static calculateScore(internship: Internship, profile: UserProfile): { score: number; reasons: string[] } {
+  private static calculateScore(internship: Internship, profile: RecommendationProfile): { score: number; reasons: string[] } {
     let score = 0
     const reasons: string[] = []
 
@@ -68,7 +58,7 @@ export class RecommendationEngine {
     return { score, reasons }
   }
 
-  static getRecommendations(profile: UserProfile, limit = 5): ScoredInternship[] {
+  static getRecommendations(profile: RecommendationProfile, limit = 5): ScoredInternship[] {
     const scoredInternships: ScoredInternship[] = internships.map((internship) => {
       const { score, reasons } = this.calculateScore(internship, profile)
       return {
@@ -85,7 +75,7 @@ export class RecommendationEngine {
       .slice(0, limit)
   }
 
-  static async simulateAPICall(profile: UserProfile): Promise<ScoredInternship[]> {
+  static async simulateAPICall(profile: RecommendationProfile): Promise<ScoredInternship[]> {
     // Simulate API delay for realistic UX
     await new Promise((resolve) => setTimeout(resolve, 1500))
     return this.getRecommendations(profile)

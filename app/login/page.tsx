@@ -10,10 +10,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Header } from "@/components/header"
+import type { LoginCredentials } from "@/features/authentication/types"
 
 export default function LoginPage() {
   const { t } = useLanguage()
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LoginCredentials>({
     email: "",
     password: "",
   })

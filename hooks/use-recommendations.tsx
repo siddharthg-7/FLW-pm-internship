@@ -2,26 +2,14 @@
 
 import { useState } from "react"
 import { RecommendationEngine } from "@/lib/recommendation-engine"
-import type { Internship } from "@/lib/internship-data"
-
-interface UserProfile {
-  education: string
-  skills: string
-  interest: string
-  location: string
-}
-
-interface ScoredInternship extends Internship {
-  score: number
-  matchReasons: string[]
-}
+import type { RecommendationProfile, ScoredInternship } from "@/features/recommendations/types"
 
 export function useRecommendations() {
   const [recommendations, setRecommendations] = useState<ScoredInternship[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const getRecommendations = async (profile: UserProfile) => {
+  const getRecommendations = async (profile: RecommendationProfile) => {
     setLoading(true)
     setError(null)
 

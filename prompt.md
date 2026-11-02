@@ -1,216 +1,145 @@
-# PHASE 4: Architecture Engineering
+# PHASE 5.1: Feature Architecture Foundation
 
-Read the following documents:
+Read:
 
-* master-instrcution.md
-* docs/AUDIT_REPORT.md
-* docs/PHASE_2_REPORT.md
-* docs/PHASE_3_REPORT.md
+- master-instrcution.md
+- docs/ARCHITECTURE.md
+- docs/ROUTE_MAP.md
+- docs/DOMAIN_MODEL.md
+- docs/MIGRATION_PLAN.md
 
-The objective is to transform the existing Next.js application into a modular, maintainable product architecture.
+## Objective
 
-IMPORTANT:
+Begin implementing the approved modular architecture without breaking existing application functionality.
 
-This phase is strictly for architecture analysis and planning.
+This milestone focuses exclusively on establishing the feature-based directory structure and migrating files that can be safely organized without changing business logic.
 
-Do not move, rename, delete or rewrite existing application files.
+## TASK 1: Verify Existing Architecture
 
-Do not implement the new architecture yet.
+Inspect the current repository.
 
-## TASK 1: Existing Architecture Mapping
+Identify all:
 
-Inspect the complete application.
+- Pages.
+- Components.
+- Hooks.
+- Utilities.
+- Types.
+- Static datasets.
+- Business logic.
 
-Document:
+Compare the actual repository against MIGRATION_PLAN.md.
 
-1. All existing routes.
-2. All page components.
-3. All reusable components.
-4. All custom hooks.
-5. All utility functions.
-6. All existing business logic.
-7. All existing data structures.
-8. All client-side state management.
-9. All frontend dependencies between modules.
+Report discrepancies before proceeding.
 
-Identify components containing multiple responsibilities.
+## TASK 2: Establish Feature Directories
 
-## TASK 2: Product Domain Identification
+Create the following directories where justified:
 
-Identify the application's primary business domains.
+features/
+  authentication/
+  student/
+  internships/
+  recommendations/
+  administration/
 
-At minimum, investigate:
+Each feature may contain:
 
-* Student Management
-* Internship Management
-* Recommendation Engine
-* Administration
-* Authentication
-* Public Website
+- components/
+- hooks/
+- services/
+- types/
+- validations/
 
-For each domain, identify:
+Do not create empty directories or unnecessary abstractions.
 
-* Existing implementation.
-* Missing functionality.
-* Related components.
-* Related routes.
-* Required services.
-* Required data structures.
+## TASK 3: Migrate Existing Components
 
-Do not assume every suggested module is necessary.
+Start with components that have clear ownership.
 
-## TASK 3: Route Architecture
+Examples:
 
-Create a proposed route structure.
+Internship components → features/internships/
 
-Consider Next.js App Router conventions.
+Recommendation-related components → features/recommendations/
 
-Separate:
+Student form components → features/student/
 
-* Public routes.
-* Student routes.
-* Admin routes.
-* API routes.
+Admin components → features/administration/
 
-Identify which existing routes should remain unchanged and which should be reorganized.
+Preserve existing implementations.
 
-Preserve existing URLs wherever possible.
+Do not rewrite components simply to change their location.
 
-Consider future role-based access control.
+## TASK 4: Shared Components
 
-## TASK 4: Feature Architecture
+Keep genuinely reusable components in:
 
-Design the internal structure of each feature.
+components/ui/
+components/shared/
+components/layouts/
 
-For example:
+Do not move feature-specific components into shared directories.
 
-features/internships/
+## TASK 5: Import Management
 
-* components/
-* hooks/
-* services/
-* types/
-* validations/
+Update imports after moving files.
 
-Explain which functionality belongs inside a feature and which should remain shared.
+Check:
 
-Avoid unnecessary abstractions.
+- Relative imports.
+- TypeScript path aliases.
+- Component dependencies.
+- Circular dependencies.
+- Dynamic imports.
+- CSS imports.
 
-## TASK 5: Server and Client Boundaries
+Preserve existing functionality.
 
-Inspect existing "use client" usage.
+## TASK 6: Validation
 
-Identify:
+Run:
 
-* Components that genuinely require client-side rendering.
-* Components that could become Server Components.
-* Components with unnecessary client-side state.
-* Components that should interact with server-side services.
+pnpm exec tsc --noEmit
 
-Propose improvements without implementing them.
+pnpm lint
 
-## TASK 6: Data Flow Architecture
+pnpm build
 
-Document how data should flow through the application.
-
-Example:
-
-Student Form
-↓
-Input Validation
-↓
-API Route
-↓
-Business Service
-↓
-Repository
-↓
-Database
-
-For recommendations:
-
-Student Profile
-↓
-Recommendation Service
-↓
-Eligibility Filtering
-↓
-Weighted Scoring
-↓
-Ranking
-↓
-Recommended Internships
-
-Explain each layer.
-
-## TASK 7: Security Architecture
-
-Identify future security requirements.
-
-Consider:
-
-* Student authentication.
-* Admin authentication.
-* Role-based authorization.
-* Protected API routes.
-* Input validation.
-* Session management.
-* Secure environment variables.
-* Rate limiting.
-
-Do not implement authentication yet.
-
-Important: Middleware alone must not be considered sufficient authorization.
-
-## TASK 8: Migration Strategy
-
-Create a safe, incremental migration plan.
-
-For every proposed migration, explain:
-
-1. Current file location.
-2. Proposed file location.
-3. Reason for moving it.
-4. Dependencies affected.
-5. Potential breaking changes.
-6. Validation required.
-
-Avoid large-scale restructuring in one operation.
-
-## TASK 9: Documentation
-
-Create:
-
-docs/ARCHITECTURE.md
-docs/ROUTE_MAP.md
-docs/DOMAIN_MODEL.md
-docs/MIGRATION_PLAN.md
-
-Include diagrams where useful.
-
-## TASK 10: Final Review
-
-Provide:
-
-* Current architecture assessment.
-* Proposed architecture.
-* Domain boundaries.
-* Route structure.
-* Data flow.
-* Security design.
-* Migration sequence.
-* Technical risks.
-* Recommended first implementation task.
+Also verify the affected pages and components.
 
 ## RESTRICTIONS
 
-* No application code modifications.
-* No database installation.
-* No authentication implementation.
-* No UI redesign.
-* No unnecessary dependencies.
-* No file restructuring.
+- Do not introduce a database.
+- Do not implement authentication.
+- Do not create new business functionality.
+- Do not redesign the UI.
+- Do not change existing route URLs.
+- Do not rewrite the recommendation engine.
+- Do not install unnecessary dependencies.
+- Do not move unrelated files.
 
-The purpose is to create an architecture that we can implement incrementally and understand completely.
+## DELIVERABLES
 
-Do not commit until the documentation has been reviewed.
+Create:
+
+docs/PHASE_5_1_REPORT.md
+
+Document:
+
+1. Directories created.
+2. Files migrated.
+3. Import changes.
+4. Architectural decisions.
+5. Validation results.
+6. Remaining work.
+
+## GIT
+
+Review the complete diff.
+
+Commit:
+
+refactor: establish feature-based application structure
+
+Only commit after successful validation.

@@ -11,10 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Header } from "@/components/header"
+import type { StudentRegistrationData } from "@/features/student/types"
 
 export default function RegisterPage() {
   const { t } = useLanguage()
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<StudentRegistrationData>({
     // Basic Details
     fullName: "",
     dateOfBirth: "",
@@ -40,7 +41,7 @@ export default function RegisterPage() {
     console.log("[v0] Registration data:", formData)
   }
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: keyof StudentRegistrationData, value: string) => {
     setFormData({ ...formData, [field]: value })
   }
 
