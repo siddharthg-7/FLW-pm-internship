@@ -44,7 +44,7 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
     // Filter by skills
     if (filters.skills.length > 0) {
       const skillMatch = filters.skills.some((filterSkill) =>
-        internship.requiredSkills.some(
+        (internship.requiredSkills ?? []).some(
           (reqSkill) =>
             reqSkill.toLowerCase().includes(filterSkill.toLowerCase()) ||
             filterSkill.toLowerCase().includes(reqSkill.toLowerCase()),
@@ -78,9 +78,9 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
         return bStipend - aStipend
       }
       case "duration":
-        return a.duration.localeCompare(b.duration)
+        return (a.duration ?? "").localeCompare(b.duration ?? "")
       case "location":
-        return a.location.localeCompare(b.location)
+        return (a.location ?? "").localeCompare(b.location ?? "")
       case "recent":
         return b.id.localeCompare(a.id)
       default:

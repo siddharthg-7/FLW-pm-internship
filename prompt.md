@@ -1,102 +1,202 @@
-# PHASE 5.1: Feature Architecture Foundation
+# PHASE 5.2: Recommendation Engine Engineering
+
+## Context
+
+Phase 5.1 is complete.
+
+Commit: a46f934
+
+The application currently has a client-side recommendation engine with hardcoded data and several algorithmic inconsistencies.
 
 Read:
 
-- master-instrcution.md
-- docs/ARCHITECTURE.md
-- docs/ROUTE_MAP.md
-- docs/DOMAIN_MODEL.md
-- docs/MIGRATION_PLAN.md
+* master-instrcution.md
+* docs/ARCHITECTURE.md
+* docs/DOMAIN_MODEL.md
+* docs/PHASE_5_1_REPORT.md
 
-## Objective
+## OBJECTIVE
 
-Begin implementing the approved modular architecture without breaking existing application functionality.
+Transform the existing recommendation logic into a deterministic, independently testable business-logic module.
 
-This milestone focuses exclusively on establishing the feature-based directory structure and migrating files that can be safely organized without changing business logic.
+This milestone is about algorithm correctness, not database integration.
 
-## TASK 1: Verify Existing Architecture
+## TASK 1: Audit Existing Recommendation Logic
 
-Inspect the current repository.
+Inspect:
 
-Identify all:
+* lib/recommendation-engine.ts
+* features/recommendations/types/
+* features/internships/types/
+* features/student/types/
+* hooks/use-recommendations.tsx
 
-- Pages.
-- Components.
-- Hooks.
-- Utilities.
-- Types.
-- Static datasets.
-- Business logic.
+Identify:
 
-Compare the actual repository against MIGRATION_PLAN.md.
+* Random scoring.
+* Hardcoded weights.
+* Inconsistent skill representations.
+* Education matching problems.
+* Location matching problems.
+* Eligibility logic.
+* Filter state inconsistencies.
+* Unnecessary simulated network delays.
 
-Report discrepancies before proceeding.
+Document findings before modifying code.
 
-## TASK 2: Establish Feature Directories
+## TASK 2: Define Canonical Contracts
 
-Create the following directories where justified:
+Establish consistent types for:
 
-features/
-  authentication/
-  student/
-  internships/
-  recommendations/
-  administration/
+StudentRecommendationProfile
+InternshipEligibilityCriteria
+EligibilityResult
+RecommendationScore
+ScoredInternship
+RecommendationExplanation
 
-Each feature may contain:
+Avoid duplicating existing types.
 
-- components/
-- hooks/
-- services/
-- types/
-- validations/
+A student profile must support multiple skills and interests where appropriate.
 
-Do not create empty directories or unnecessary abstractions.
+Do not assume a single string represents all student skills.
 
-## TASK 3: Migrate Existing Components
+## TASK 3: Eligibility Engine
 
-Start with components that have clear ownership.
+Create a separately testable eligibility service.
 
-Examples:
+It must distinguish:
 
-Internship components → features/internships/
+ELIGIBLE
+INELIGIBLE
+UNKNOWN
 
-Recommendation-related components → features/recommendations/
+Evaluate only explicitly defined mandatory criteria.
 
-Student form components → features/student/
+Handle:
 
-Admin components → features/administration/
+* Missing academic information.
+* Missing eligibility criteria.
+* Expired deadlines.
+* Education requirements.
+* Minimum academic thresholds.
 
-Preserve existing implementations.
+Do not invent PM Internship Scheme eligibility rules.
 
-Do not rewrite components simply to change their location.
+Keep scheme-specific rules separate from general internship eligibility rules.
 
-## TASK 4: Shared Components
+## TASK 4: Deterministic Scoring Engine
 
-Keep genuinely reusable components in:
+Remove all Math.random() scoring adjustments.
 
-components/ui/
-components/shared/
-components/layouts/
+Design independently testable scoring functions.
 
-Do not move feature-specific components into shared directories.
+Separate:
 
-## TASK 5: Import Management
+* Skill matching.
+* Education relevance.
+* Location matching.
+* Interest matching.
 
-Update imports after moving files.
+Do not finalize disputed weights without documenting the assumptions.
 
-Check:
+The scoring engine must:
 
-- Relative imports.
-- TypeScript path aliases.
-- Component dependencies.
-- Circular dependencies.
-- Dynamic imports.
-- CSS imports.
+* Produce reproducible results.
+* Handle empty arrays.
+* Handle missing information.
+* Avoid division by zero.
+* Normalize scores consistently.
+* Explain how each score was calculated.
 
-Preserve existing functionality.
+Do not penalize missing information as though it were a confirmed mismatch.
 
-## TASK 6: Validation
+## TASK 5: Recommendation Ranking
+
+Implement deterministic ranking.
+
+Use:
+
+1. Eligibility status.
+2. Match score.
+3. Application deadline.
+4. Stable internship identifier as final tie-breaker.
+
+Do not recommend expired internships.
+
+Keep eligibility and relevance separate.
+
+## TASK 6: Recommendation Explanations
+
+Every recommendation should explain:
+
+* Matching skills.
+* Education relevance.
+* Location compatibility.
+* Interest alignment.
+* Any unavailable matching information.
+
+Do not describe a recommendation as AI-powered if it is currently a deterministic weighted scoring algorithm.
+
+Call it a recommendation engine.
+
+## TASK 7: Unit Testing
+
+Introduce an appropriate testing framework only if one is not already present.
+
+Test:
+
+1. Exact skill matching.
+2. Case-insensitive skill matching.
+3. Empty skill lists.
+4. Missing student information.
+5. Education compatibility.
+6. Location compatibility.
+7. Expired internships.
+8. Eligibility unknown.
+9. Identical input produces identical output.
+10. Stable tie-breaking.
+
+Include edge cases.
+
+## TASK 8: Integration
+
+Preserve the existing UI and public routes.
+
+Update existing recommendation consumers only where necessary.
+
+Do not redesign the interface.
+
+Do not introduce database functionality.
+
+## TASK 9: Documentation
+
+Create:
+
+docs/PHASE_5_2_REPORT.md
+
+Include:
+
+* Previous algorithm problems.
+* New architecture.
+* Scoring methodology.
+* Eligibility methodology.
+* Test coverage.
+* Remaining assumptions.
+* Performance considerations.
+
+## RESTRICTIONS
+
+* No database.
+* No authentication.
+* No Prisma integration.
+* No random scoring.
+* No invented eligibility rules.
+* No sensitive personal attributes used as scoring factors.
+* No unnecessary dependencies.
+* No large UI redesign.
+
+## VALIDATION
 
 Run:
 
@@ -106,40 +206,14 @@ pnpm lint
 
 pnpm build
 
-Also verify the affected pages and components.
+Run the new unit tests.
 
-## RESTRICTIONS
-
-- Do not introduce a database.
-- Do not implement authentication.
-- Do not create new business functionality.
-- Do not redesign the UI.
-- Do not change existing route URLs.
-- Do not rewrite the recommendation engine.
-- Do not install unnecessary dependencies.
-- Do not move unrelated files.
-
-## DELIVERABLES
-
-Create:
-
-docs/PHASE_5_1_REPORT.md
-
-Document:
-
-1. Directories created.
-2. Files migrated.
-3. Import changes.
-4. Architectural decisions.
-5. Validation results.
-6. Remaining work.
+Report actual results.
 
 ## GIT
 
-Review the complete diff.
-
 Commit:
 
-refactor: establish feature-based application structure
+refactor: implement deterministic recommendation engine
 
-Only commit after successful validation.
+Only commit after reviewing the diff and passing relevant checks.

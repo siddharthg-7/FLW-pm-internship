@@ -4,14 +4,18 @@ export interface Internship {
   id: string
   title: string
   organization: string
-  location: string
+  location?: string
   type: WorkMode
-  requiredEducation: string[]
-  requiredSkills: string[]
-  sector: string
-  description: string
-  duration: string
+  workMode?: WorkMode
+  requiredEducation?: string[]
+  mandatoryEducation?: string[]
+  preferredEducation?: string[]
+  requiredSkills?: string[]
+  sector?: string
+  description?: string
+  duration?: string
   stipend?: string
+  applicationDeadline?: string
 }
 
 export interface InternshipFilterState {
