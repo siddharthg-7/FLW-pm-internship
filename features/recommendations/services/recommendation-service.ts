@@ -160,7 +160,18 @@ export class RecommendationService {
     const requiresVerificationList: ScoredInternship[] = []
     const ineligibleList: ScoredInternship[] = []
 
-    for (const internship of internships) {
+    // Deduplicate input internships by ID to prevent duplicate results and React key collisions
+    const seenIds = new Set<string>()
+    const uniqueInternships: Internship[] = []
+    for (const item of internships) {
+      if (!item.id || seenIds.has(item.id)) {
+        continue
+      }
+      seenIds.add(item.id)
+      uniqueInternships.push(item)
+    }
+
+    for (const internship of uniqueInternships) {
       const eligibility = evaluateEligibility(profile, internship, referenceDate)
       const { scoreBreakdown, explanation } = calculateRelevanceScore(
         profile,

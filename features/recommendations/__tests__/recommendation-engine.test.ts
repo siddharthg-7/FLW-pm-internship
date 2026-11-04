@@ -11,6 +11,7 @@ import {
   parseDeadlineInIST,
 } from "../services/eligibility-engine"
 import {
+  SKILL_ALIASES,
   calculateRelevanceScore,
   evaluateSkillCoverage,
   normalizeSkill,
@@ -426,6 +427,40 @@ describe("Recommendation Engine & Eligibility Suite", () => {
     expect(() =>
       validateWeights({ skills: 0, education: 0, location: 0, interest: 0 }),
     ).toThrow("Total scoring weights must sum to a positive number")
+
+    // Non-finite weight throws error
+    expect(() =>
+      validateWeights({ skills: Number.NaN, education: 30, location: 15, interest: 15 }),
+    ).toThrow("Scoring weights must be finite numbers")
+  })
+
+  // Deduplication of Duplicate Internship IDs
+  it("Deduplication: input internships with duplicate IDs are deterministically deduplicated", () => {
+    const internship1: Internship = { ...baseInternship, id: "dup-1", title: "Original" }
+    const internshipDuplicate: Internship = { ...baseInternship, id: "dup-1", title: "Duplicate Entry" }
+    const profile: StudentRecommendationProfile = {
+      skills: ["Python", "SQL"],
+      education: "B.Tech Computer Science",
+    }
+
+    const results = RecommendationService.getRecommendations(profile, [
+      internship1,
+      internshipDuplicate,
+    ])
+
+    const totalEligible = results.eligible.filter((i) => i.id === "dup-1")
+    expect(totalEligible.length).toBe(1)
+  })
+
+  // Skill Alias Consistency & Conflict Check
+  it("Skill Aliases: alias mappings contain no circular, recursive, or conflicting targets", () => {
+    for (const [alias, target] of Object.entries(SKILL_ALIASES)) {
+      expect(alias).not.toBe(target)
+      // Canonical target should not itself be an alias key (no recursive chains)
+      expect(SKILL_ALIASES[target]).toBeUndefined()
+      // Targets should be non-empty strings
+      expect(target.length).toBeGreaterThan(0)
+    }
   })
 
   // Legacy Input Compatibility

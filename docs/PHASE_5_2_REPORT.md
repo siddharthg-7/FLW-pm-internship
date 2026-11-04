@@ -156,12 +156,14 @@ Unit tests were implemented using **Vitest** in `features/recommendations/__test
 | **T20** | Invalid deadline is flagged as unavailable and not automatically expired | **PASSED** |
 | **T21** | Remote internship matches 100% even if student location is missing | **PASSED** |
 | **T22** | Missing all scoring components yields score 0 and insufficient-data explanation | **PASSED** |
-| **T23** | Custom scoring weights normalize correctly; negative/zero weights throw errors | **PASSED** |
+| **T23** | Custom scoring weights normalize correctly; negative/zero/non-finite weights throw errors | **PASSED** |
 | **T24** | Backward compatibility: legacy single-string `RecommendationProfile` supported | **PASSED** |
+| **T25** | Deduplication: input opportunities with duplicate IDs are deterministically deduplicated | **PASSED** |
+| **T26** | Skill aliases consistency: alias dictionary contains no recursive or circular conflicts | **PASSED** |
 
 ### Verification Suite Outputs
 
-- **Vitest Unit Test Suite**: `24 passed (1 test file, 24 tests) - 483ms`
+- **Vitest Unit Test Suite**: `26 passed (1 test file, 26 tests) - 433ms`
 - **TypeScript Typecheck (`pnpm exec tsc --noEmit`)**: `0 errors (Exit code 0)`
 - **ESLint (`pnpm lint`)**: `✔ No ESLint warnings or errors (Exit code 0)`
 - **Next.js Production Build (`pnpm build`)**: `12/12 static routes generated successfully (Exit code 0)`

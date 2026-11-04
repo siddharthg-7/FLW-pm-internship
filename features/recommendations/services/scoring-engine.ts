@@ -41,17 +41,17 @@ export function normalizeSkill(skill: string): string {
  * Throws an error for negative weights or non-positive total weight.
  */
 export function validateWeights(weights: ScoringWeights): void {
-  if (
-    weights.skills < 0 ||
-    weights.education < 0 ||
-    weights.location < 0 ||
-    weights.interest < 0
-  ) {
-    throw new Error("Scoring weights cannot be negative")
+  const values = [weights.skills, weights.education, weights.location, weights.interest]
+  for (const v of values) {
+    if (!Number.isFinite(v)) {
+      throw new Error("Scoring weights must be finite numbers")
+    }
+    if (v < 0) {
+      throw new Error("Scoring weights cannot be negative")
+    }
   }
 
-  const sum =
-    weights.skills + weights.education + weights.location + weights.interest
+  const sum = values.reduce((a, b) => a + b, 0)
   if (sum <= 0) {
     throw new Error("Total scoring weights must sum to a positive number")
   }
@@ -436,8 +436,9 @@ export function calculateRelevanceScore(
     locComp.pointsEarned +
     intComp.pointsEarned
 
-  // Round to 2 decimal places for clean floating precision
-  const totalScore = Math.round(rawTotal * 100) / 100
+  // Ensure score is valid finite number and clamped to [0, 100]
+  const clampedTotal = Math.max(0, Math.min(100, Number.isFinite(rawTotal) ? rawTotal : 0))
+  const totalScore = Math.round(clampedTotal * 100) / 100
 
   const breakdown: RecommendationScoreBreakdown = {
     totalScore,
