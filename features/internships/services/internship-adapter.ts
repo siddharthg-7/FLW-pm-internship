@@ -8,6 +8,8 @@ import type {
 
 /**
  * Parses legacy stipend strings like "₹15,000/month" or "Unpaid" into structured Compensation.
+ * Rejects ambiguous descriptions (ranges, ceilings like "up to", or qualitative descriptions like "competitive")
+ * without fabricating exact numbers or periods.
  */
 export function parseLegacyStipend(stipendStr?: string): Compensation | undefined {
   if (!stipendStr || typeof stipendStr !== "string") {
@@ -15,7 +17,16 @@ export function parseLegacyStipend(stipendStr?: string): Compensation | undefine
   }
 
   const trimmed = stipendStr.trim()
-  if (trimmed.toLowerCase().includes("unpaid")) {
+  const lower = trimmed.toLowerCase()
+
+  // 1. Explicitly unpaid opportunities
+  if (
+    lower === "unpaid" ||
+    lower === "nil" ||
+    lower.includes("unpaid") ||
+    lower.includes("no stipend") ||
+    lower.includes("voluntary")
+  ) {
     return {
       amount: 0,
       currency: "INR",
@@ -24,23 +35,79 @@ export function parseLegacyStipend(stipendStr?: string): Compensation | undefine
     }
   }
 
-  const numericOnly = trimmed.replace(/[^\d]/g, "")
-  const parsedAmount = numericOnly.length > 0 ? Number.parseInt(numericOnly, 10) : undefined
+  // 2. Reject ambiguous descriptions to avoid fabricating exact amounts:
+  // - Ranges: e.g. "₹10,000 – ₹15,000/month", "10k to 15k"
+  if (
+    /(\d[\d,]*)\s*(?:-|–|to)\s*(?:₹|rs\.?|inr)?\s*(\d[\d,]*)/i.test(lower) ||
+    lower.includes("–")
+  ) {
+    return undefined
+  }
+  // - Ceilings or minimums: e.g. "Up to ₹20,000", "Starting from ₹10,000"
+  if (
+    lower.includes("up to") ||
+    lower.includes("upto") ||
+    lower.includes("starting from") ||
+    lower.includes("minimum") ||
+    lower.includes("max")
+  ) {
+    return undefined
+  }
+  // - Qualitative descriptions: e.g. "Competitive stipend", "Negotiable"
+  if (
+    lower.includes("competitive") ||
+    lower.includes("negotiable") ||
+    lower.includes("performance") ||
+    lower.includes("disclosed") ||
+    lower.includes("industry standard") ||
+    lower.includes("best in industry")
+  ) {
+    return undefined
+  }
 
+  // 3. Exact single numeric amount extraction
+  const singleAmountMatch = /(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{3})+|\d+)\s*(?:\/|\s*per\s*)?(month|pm|day|hour|total|lump\s*sum)?/i.exec(
+    lower,
+  )
+
+  if (!singleAmountMatch) {
+    return undefined
+  }
+
+  const rawDigits = singleAmountMatch[1].replace(/,/g, "")
+  const parsedAmount = Number.parseInt(rawDigits, 10)
+  if (isNaN(parsedAmount) || parsedAmount < 0) {
+    return undefined
+  }
+
+  // Determine payment period confidently
   let period: Compensation["period"] = "month"
-  if (trimmed.toLowerCase().includes("/day") || trimmed.toLowerCase().includes("per day")) {
+  const rawPeriod = singleAmountMatch[2]?.toLowerCase()
+
+  if (rawPeriod === "day" || lower.includes("/day") || lower.includes("per day")) {
     period = "day"
-  } else if (trimmed.toLowerCase().includes("/hour") || trimmed.toLowerCase().includes("per hour")) {
+  } else if (rawPeriod === "hour" || lower.includes("/hour") || lower.includes("per hour")) {
     period = "hour"
-  } else if (trimmed.toLowerCase().includes("total") || trimmed.toLowerCase().includes("lump sum")) {
+  } else if (rawPeriod === "total" || lower.includes("total") || lower.includes("lump sum")) {
     period = "total"
+  } else if (
+    rawPeriod === "month" ||
+    rawPeriod === "pm" ||
+    lower.includes("/month") ||
+    lower.includes("per month") ||
+    lower.includes("/m")
+  ) {
+    period = "month"
+  } else {
+    // If no payment period is stated (e.g. "₹15,000" without /month or /day), period is ambiguous
+    return undefined
   }
 
   return {
     amount: parsedAmount,
     currency: "INR",
     period,
-    isPaid: (parsedAmount ?? 0) > 0,
+    isPaid: parsedAmount > 0,
   }
 }
 

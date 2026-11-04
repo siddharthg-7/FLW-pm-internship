@@ -79,6 +79,21 @@ export function isDegreeEquivalent(studentDegree: string, targetDegree: string):
 }
 
 /**
+ * Normalizes academic year strings (e.g. "Third year" -> "3rd year", "Final year" -> "final year")
+ * for robust equivalence comparisons.
+ */
+export function normalizeAcademicYear(year: string): string {
+  const norm = year.trim().toLowerCase().replace(/[-_]/g, " ")
+  if (norm.includes("1st") || norm.includes("first")) return "1st year"
+  if (norm.includes("2nd") || norm.includes("second")) return "2nd year"
+  if (norm.includes("3rd") || norm.includes("third")) return "3rd year"
+  if (norm.includes("4th") || norm.includes("fourth") || norm.includes("final")) return "final year"
+  if (norm.includes("grad") || norm.includes("alumni") || norm.includes("passed out")) return "fresh graduate"
+  if (norm === "any" || norm.includes("all")) return "any"
+  return norm
+}
+
+/**
  * Strict calendar validator for year, month (1-12), and day (1-31).
  * Accounts for leap years and rejects impossible dates (e.g., Feb 30, Feb 29 non-leap, month 13, day 00).
  */
@@ -242,7 +257,7 @@ export function evaluateEligibility(
   // 3. Academic Year Eligibility Check
   if (internship.eligibleAcademicYears && internship.eligibleAcademicYears.length > 0) {
     const allowsAnyYear = internship.eligibleAcademicYears.some(
-      (yr) => yr.toLowerCase() === "any",
+      (yr) => normalizeAcademicYear(yr) === "any",
     )
 
     if (!allowsAnyYear) {
@@ -251,9 +266,9 @@ export function evaluateEligibility(
         missingCriteria.push("currentYear")
         reasons.push("Student academic year not provided; cannot verify year eligibility")
       } else {
-        const studentYrNorm = profile.currentYear.trim().toLowerCase()
+        const studentYrNorm = normalizeAcademicYear(profile.currentYear)
         const isEligibleYear = internship.eligibleAcademicYears.some(
-          (allowed) => allowed.trim().toLowerCase() === studentYrNorm,
+          (allowed) => normalizeAcademicYear(allowed) === studentYrNorm,
         )
 
         if (isEligibleYear) {

@@ -56,21 +56,29 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
       if (!skillMatch) return false
     }
 
-    // 3. Filter by work schedule / mode
-    const activeModes = filters.workSchedule?.length
+    // 3a. Filter by work mode (remote, onsite, hybrid)
+    if (filters.workMode && filters.workMode.length > 0) {
+      const modeMatch = filters.workMode.some((m) =>
+        (internship.workMode ?? internship.type ?? "").toLowerCase() === m.toLowerCase(),
+      )
+      if (!modeMatch) return false
+    }
+
+    // 3b. Filter by work schedule (full_time, part_time)
+    const activeSchedules = filters.workSchedule?.length
       ? filters.workSchedule
       : filters.mode ?? []
 
-    if (activeModes.length > 0) {
-      const scheduleMatch = activeModes.some((m) => {
-        const lower = m.toLowerCase()
+    if (activeSchedules.length > 0) {
+      const scheduleMatch = activeSchedules.some((s) => {
+        const lower = s.toLowerCase()
         if (lower === "parttime" || lower === "part_time") {
           return internship.workSchedule === "part_time"
         }
         if (lower === "fulltime" || lower === "full_time") {
           return internship.workSchedule === "full_time"
         }
-        // WorkMode compatibility
+        // WorkMode fallback compatibility if legacy filters.mode passed "remote"/"hybrid"
         const currentMode = (internship.workMode ?? internship.type ?? "").toLowerCase()
         return currentMode.includes(lower.replace("-", ""))
       })

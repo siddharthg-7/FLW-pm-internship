@@ -16,6 +16,17 @@ import {
 } from "lucide-react"
 import type { ScoredInternship } from "@/features/recommendations/types"
 
+export function isValidExternalUrl(url?: string): boolean {
+  if (!url || typeof url !== "string") return false
+  const trimmed = url.trim()
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+  } catch {
+    return false
+  }
+}
+
 interface InternshipCardProps {
   internship: ScoredInternship
   onApply: (internshipId: string) => void
@@ -78,7 +89,38 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
 
   const verification = getVerificationBadge()
   const applicationUrl = internship.provenance?.officialApplicationUrl
-  const hasValidUrl = Boolean(applicationUrl && applicationUrl.trim().length > 0)
+  const hasValidUrl = isValidExternalUrl(applicationUrl)
+
+  const getApplyButtonDetails = () => {
+    if (!hasValidUrl) {
+      return {
+        enabled: false,
+        label: "Application link pending verification",
+      }
+    }
+
+    const verificationStatus = internship.provenance?.verificationStatus ?? "unverified"
+    const sourceType = internship.provenance?.sourceType
+
+    if (verificationStatus === "independently_verified" || sourceType === "government_portal") {
+      return {
+        enabled: true,
+        label: "Apply on Official Portal",
+      }
+    }
+    if (verificationStatus === "application_link_checked" || sourceType === "partner") {
+      return {
+        enabled: true,
+        label: "Apply on Partner Portal",
+      }
+    }
+    return {
+      enabled: true,
+      label: "Apply on External Portal",
+    }
+  }
+
+  const applyButton = getApplyButtonDetails()
 
   return (
     <Card className="w-full hover:shadow-md transition-shadow">
@@ -163,8 +205,8 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
           )}
         </div>
 
-        {/* Apply on Official Portal button */}
-        {hasValidUrl ? (
+        {/* External Application Button */}
+        {applyButton.enabled ? (
           <Button asChild className="w-full mt-4" size="sm" onClick={() => onApply(internship.id)}>
             <a
               href={applicationUrl}
@@ -172,13 +214,13 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-1.5"
             >
-              <span>Apply on Official Portal</span>
+              <span>{applyButton.label}</span>
               <ExternalLink className="h-4 w-4" />
             </a>
           </Button>
         ) : (
           <Button disabled className="w-full mt-4" size="sm" variant="outline">
-            <span>Application link pending verification</span>
+            <span>{applyButton.label}</span>
           </Button>
         )}
       </CardContent>

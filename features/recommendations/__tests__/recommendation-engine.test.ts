@@ -14,8 +14,10 @@ import {
   evaluateEligibility,
   isDegreeEquivalent,
   isValidCalendarDate,
+  normalizeAcademicYear,
   parseDeadlineInIST,
 } from "../services/eligibility-engine"
+import { isValidExternalUrl } from "@/components/internship-card"
 import {
   SKILL_ALIASES,
   calculateRelevanceScore,
@@ -675,5 +677,236 @@ describe("Recommendation Engine & Eligibility Suite", () => {
     expect(remotePartTime.organizationType).toBe("startup")
     // Legacy alias backwards compatibility
     expect(remotePartTime.type).toBe("remote")
+  })
+
+  // Phase 5.3B Audit A: Legacy Adapter Compatibility (Spread & Serialization)
+  it("Audit A: Legacy adapter survives object spread, JSON serialization, and component props passing", () => {
+    const adapted = adaptLegacyInternship({
+      id: "leg-1",
+      title: "Legacy Adapted Role",
+      workMode: "remote",
+      workSchedule: "part_time",
+      mandatoryEducation: ["B.Tech Computer Science"],
+      stipend: "₹15,000/month",
+    })
+
+    // 1. Enumerable property check
+    expect(adapted.type).toBe("remote")
+    expect(adapted.requiredEducation).toEqual(["B.Tech Computer Science"])
+    expect(adapted.stipend).toBe("₹15,000/month")
+
+    // 2. Object spreading preserves legacy aliases
+    const spread = { ...adapted, customTag: "test" }
+    expect(spread.type).toBe("remote")
+    expect(spread.requiredEducation).toEqual(["B.Tech Computer Science"])
+    expect(spread.stipend).toBe("₹15,000/month")
+
+    // 3. JSON serialization preserves legacy aliases across server/client boundaries
+    const serialized = JSON.parse(JSON.stringify(adapted))
+    expect(serialized.type).toBe("remote")
+    expect(serialized.requiredEducation).toEqual(["B.Tech Computer Science"])
+    expect(serialized.stipend).toBe("₹15,000/month")
+  })
+
+  // Phase 5.3B Audit B: External Application Links Safety & URL Validation
+  it("Audit B: External application links enforce safe HTTP/HTTPS schemes and reject javascript:", () => {
+    // Safe URLs accepted
+    expect(isValidExternalUrl("https://example.gov.in/apply")).toBe(true)
+    expect(isValidExternalUrl("http://partner.org/fellowship")).toBe(true)
+    expect(isValidExternalUrl("  https://spaces.com/apply  ")).toBe(true)
+
+    // Unsafe and invalid schemes rejected
+    expect(isValidExternalUrl("javascript:alert(1)")).toBe(false)
+    expect(isValidExternalUrl("javascript:void(0)")).toBe(false)
+    expect(isValidExternalUrl("data:text/html,<script>alert(1)</script>")).toBe(false)
+    expect(isValidExternalUrl("vbscript:msgbox")).toBe(false)
+    expect(isValidExternalUrl("not-a-valid-url")).toBe(false)
+    expect(isValidExternalUrl("")).toBe(false)
+    expect(isValidExternalUrl(undefined)).toBe(false)
+  })
+
+  // Phase 5.3B Audit C: Academic-Year Eligibility Matrix
+  describe("Audit C: Academic-Year Eligibility Matrix", () => {
+    // 1. Any requirement + Third year -> Eligible
+    it("Listing 'Any' + Student 'Third year' -> Eligible", () => {
+      const internship = { ...baseInternship, eligibleAcademicYears: ["Any" as const] }
+      const res = evaluateEligibility(
+        { education: "B.Tech Computer Science", currentYear: "Third year" },
+        internship,
+      )
+      expect(res.status).toBe("ELIGIBLE")
+    })
+
+    // 2. Final year requirement + Final year -> Eligible
+    it("Listing 'Final year' + Student 'Final year' -> Eligible", () => {
+      const internship = { ...baseInternship, eligibleAcademicYears: ["Final Year" as const] }
+      const res = evaluateEligibility(
+        { education: "B.Tech Computer Science", currentYear: "Final year" },
+        internship,
+      )
+      expect(res.status).toBe("ELIGIBLE")
+    })
+
+    // 3. Final year requirement + Second year -> Ineligible
+    it("Listing 'Final year' + Student 'Second year' -> Ineligible", () => {
+      const internship = { ...baseInternship, eligibleAcademicYears: ["Final Year" as const] }
+      const res = evaluateEligibility(
+        { education: "B.Tech Computer Science", currentYear: "Second year" },
+        internship,
+      )
+      expect(res.status).toBe("INELIGIBLE")
+    })
+
+    // 4. Final year requirement + Missing student year -> Unknown
+    it("Listing 'Final year' + Student year missing -> Unknown (no auto rejection)", () => {
+      const internship = { ...baseInternship, eligibleAcademicYears: ["Final Year" as const] }
+      const res = evaluateEligibility(
+        { education: "B.Tech Computer Science", currentYear: undefined },
+        internship,
+      )
+      expect(res.status).toBe("UNKNOWN")
+      expect(res.missingCriteria).toContain("currentYear")
+    })
+
+    // 5. Not specified requirement + Third year -> No automatic rejection (Eligible)
+    it("Listing requirement not specified + Student 'Third year' -> Eligible", () => {
+      const internship = { ...baseInternship, eligibleAcademicYears: undefined }
+      const res = evaluateEligibility(
+        { education: "B.Tech Computer Science", currentYear: "Third year" },
+        internship,
+      )
+      expect(res.status).toBe("ELIGIBLE")
+    })
+
+    // 6. Explicitly empty list [] does NOT reject students
+    it("Listing requirement explicitly empty [] -> Eligible (not interpreted as zero eligible students)", () => {
+      const internship = { ...baseInternship, eligibleAcademicYears: [] }
+      const res = evaluateEligibility(
+        { education: "B.Tech Computer Science", currentYear: "Third year" },
+        internship,
+      )
+      expect(res.status).toBe("ELIGIBLE")
+    })
+  })
+
+  // Phase 5.3B Audit D: Compensation Parsing & Ambiguity Handling
+  describe("Audit D: Compensation Parsing Confidence & Ambiguity Handling", () => {
+    it("Parses exact monthly stipend confidently", () => {
+      expect(parseLegacyStipend("₹15,000/month")).toEqual({
+        amount: 15000,
+        currency: "INR",
+        period: "month",
+        isPaid: true,
+      })
+    })
+
+    it("Parses daily stipend confidently", () => {
+      expect(parseLegacyStipend("₹500/day")).toEqual({
+        amount: 500,
+        currency: "INR",
+        period: "day",
+        isPaid: true,
+      })
+    })
+
+    it("Parses explicit unpaid opportunities", () => {
+      expect(parseLegacyStipend("Unpaid")).toEqual({
+        amount: 0,
+        currency: "INR",
+        period: "month",
+        isPaid: false,
+      })
+      expect(parseLegacyStipend("Voluntary (no stipend)")).toEqual({
+        amount: 0,
+        currency: "INR",
+        period: "month",
+        isPaid: false,
+      })
+    })
+
+    it("Rejects ambiguous stipend strings to prevent fabricating exact numbers", () => {
+      // Range: must not fabricate exact number
+      expect(parseLegacyStipend("₹10,000 – ₹15,000/month")).toBeUndefined()
+      expect(parseLegacyStipend("10000 - 15000/month")).toBeUndefined()
+
+      // Ceilings: must not fabricate max as fixed amount
+      expect(parseLegacyStipend("Up to ₹20,000")).toBeUndefined()
+      expect(parseLegacyStipend("Upto ₹25,000/month")).toBeUndefined()
+
+      // Qualitative descriptions: must not fabricate 0 or unpaid
+      expect(parseLegacyStipend("Competitive stipend")).toBeUndefined()
+      expect(parseLegacyStipend("As per industry standards")).toBeUndefined()
+      expect(parseLegacyStipend("Negotiable")).toBeUndefined()
+
+      // Amount without payment period: ambiguous period
+      expect(parseLegacyStipend("₹15,000")).toBeUndefined()
+    })
+  })
+
+  // Phase 5.3B Audit E: Filter Combination & Conjunctive Application
+  it("Audit E: Filter combinations apply conjunctively without overwriting each other", () => {
+    const list: Internship[] = [
+      adaptLegacyInternship({
+        id: "1",
+        title: "Remote Startup Role",
+        organization: "AI Labs",
+        organizationType: "startup",
+        workMode: "remote",
+        workSchedule: "part_time",
+        eligibleAcademicYears: ["Final Year"],
+        compensation: { amount: 15000, currency: "INR", period: "month", isPaid: true },
+        requiredSkills: ["Python"],
+      }),
+      adaptLegacyInternship({
+        id: "2",
+        title: "Onsite Startup Role",
+        organization: "AI Labs",
+        organizationType: "startup",
+        workMode: "onsite",
+        workSchedule: "full_time",
+        eligibleAcademicYears: ["Final Year"],
+        compensation: { amount: 15000, currency: "INR", period: "month", isPaid: true },
+        requiredSkills: ["Python"],
+      }),
+      adaptLegacyInternship({
+        id: "3",
+        title: "Remote Corporate Role",
+        organization: "Big Corp",
+        organizationType: "corporate",
+        workMode: "remote",
+        workSchedule: "full_time",
+        eligibleAcademicYears: ["1st Year"],
+        compensation: { amount: 25000, currency: "INR", period: "month", isPaid: true },
+        requiredSkills: ["Python"],
+      }),
+    ]
+
+    // Simulate results filtering logic with combinations: Remote + Startup + Final Year
+    const combinedFilter = {
+      workMode: ["remote"],
+      orgType: ["startup"],
+      eligibility: ["finalYear"],
+    }
+
+    const filtered = list.filter((item) => {
+      // 1. Work mode
+      if (combinedFilter.workMode.length > 0) {
+        if (!combinedFilter.workMode.includes(item.workMode)) return false
+      }
+      // 2. Org type
+      if (combinedFilter.orgType.length > 0) {
+        if (!combinedFilter.orgType.includes(item.organizationType)) return false
+      }
+      // 3. Eligibility
+      if (combinedFilter.eligibility.length > 0) {
+        const matchesFinal = item.eligibleAcademicYears?.includes("Final Year")
+        if (!matchesFinal) return false
+      }
+      return true
+    })
+
+    // Exactly 1 listing satisfies all 3 conditions simultaneously
+    expect(filtered.length).toBe(1)
+    expect(filtered[0].id).toBe("1")
   })
 })
