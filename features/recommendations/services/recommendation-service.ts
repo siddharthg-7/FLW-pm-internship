@@ -1,4 +1,5 @@
 import type { Internship } from "@/features/internships/types/internship"
+import { validateAndDeduplicateInternships } from "@/features/internships/services/internship-adapter"
 import type {
   RecommendationProfile,
   RecommendationResult,
@@ -160,15 +161,13 @@ export class RecommendationService {
     const requiresVerificationList: ScoredInternship[] = []
     const ineligibleList: ScoredInternship[] = []
 
-    // Deduplicate input internships by ID to prevent duplicate results and React key collisions
-    const seenIds = new Set<string>()
-    const uniqueInternships: Internship[] = []
-    for (const item of internships) {
-      if (!item.id || seenIds.has(item.id)) {
-        continue
-      }
-      seenIds.add(item.id)
-      uniqueInternships.push(item)
+    // Explicit duplicate validation: detect collisions and log data errors without silent loss
+    const { validated: uniqueInternships, errors, warnings } = validateAndDeduplicateInternships(internships)
+    if (errors.length > 0) {
+      console.error("[RecommendationService] Duplicate ID conflicts detected in dataset:", errors)
+    }
+    if (warnings.length > 0) {
+      console.warn("[RecommendationService] Duplicate identical records discarded:", warnings)
     }
 
     for (const internship of uniqueInternships) {

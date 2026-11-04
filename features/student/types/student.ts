@@ -1,3 +1,39 @@
+import type {
+  AcademicYearRequirement,
+  EngagementType,
+  WorkMode,
+  WorkSchedule,
+} from "@/features/internships/types/internship"
+
+export interface AcademicProfile {
+  collegeName?: string
+  degree?: string
+  specialization?: string
+  currentYear?: AcademicYearRequirement
+  academicScore?: number
+}
+
+export interface StudentPreferences {
+  preferredLocations?: string[]
+  preferredWorkModes?: WorkMode[]
+  preferredWorkSchedules?: WorkSchedule[]
+  preferredEngagementTypes?: EngagementType[]
+  expectedMinStipend?: number
+}
+
+/**
+ * Canonical StudentProfile domain model.
+ * Note: Sensitive personal demographics (Aadhaar, gender, DOB, address)
+ * are excluded from this matching profile.
+ */
+export interface StudentProfile {
+  id?: string
+  academic?: AcademicProfile
+  skills?: string[]
+  interests?: string[]
+  preferences?: StudentPreferences
+}
+
 export interface StudentRegistrationData {
   fullName: string
   dateOfBirth: string

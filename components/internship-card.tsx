@@ -4,7 +4,16 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useLanguage } from "@/hooks/use-language"
-import { MapPin, Clock, IndianRupee, Building, CheckCircle } from "lucide-react"
+import {
+  MapPin,
+  Clock,
+  IndianRupee,
+  Building,
+  CheckCircle,
+  ExternalLink,
+  ShieldCheck,
+  AlertCircle,
+} from "lucide-react"
 import type { ScoredInternship } from "@/features/recommendations/types"
 
 interface InternshipCardProps {
@@ -15,8 +24,9 @@ interface InternshipCardProps {
 export function InternshipCard({ internship, onApply }: InternshipCardProps) {
   const { t } = useLanguage()
 
-  const getTypeColor = (type: string) => {
-    switch (type) {
+  const workMode = internship.workMode ?? internship.type ?? "onsite"
+  const getModeColor = (mode: string) => {
+    switch (mode) {
       case "remote":
         return "bg-green-100 text-green-800"
       case "hybrid":
@@ -25,6 +35,50 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
         return "bg-gray-100 text-gray-800"
     }
   }
+
+  const getVerificationBadge = () => {
+    const status = internship.provenance?.verificationStatus ?? "unverified"
+    switch (status) {
+      case "independently_verified":
+        return {
+          label: "Verified Official",
+          className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          icon: <ShieldCheck className="h-3 w-3 mr-1 text-emerald-600" />,
+        }
+      case "application_link_checked":
+        return {
+          label: "Link Verified",
+          className: "bg-cyan-50 text-cyan-700 border-cyan-200",
+          icon: <CheckCircle className="h-3 w-3 mr-1 text-cyan-600" />,
+        }
+      case "source_checked":
+        return {
+          label: "Source Checked",
+          className: "bg-amber-50 text-amber-700 border-amber-200",
+          icon: <CheckCircle className="h-3 w-3 mr-1 text-amber-600" />,
+        }
+      default:
+        return {
+          label: "Unverified Source",
+          className: "bg-muted text-muted-foreground border-border",
+          icon: <AlertCircle className="h-3 w-3 mr-1 text-muted-foreground" />,
+        }
+    }
+  }
+
+  const formatCompensation = () => {
+    if (internship.compensation) {
+      if (!internship.compensation.isPaid || internship.compensation.amount === 0) {
+        return "Unpaid"
+      }
+      return `₹${internship.compensation.amount?.toLocaleString("en-IN")}/${internship.compensation.period}`
+    }
+    return internship.stipend || "Stipend not disclosed"
+  }
+
+  const verification = getVerificationBadge()
+  const applicationUrl = internship.provenance?.officialApplicationUrl
+  const hasValidUrl = Boolean(applicationUrl && applicationUrl.trim().length > 0)
 
   return (
     <Card className="w-full hover:shadow-md transition-shadow">
@@ -35,57 +89,98 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
             <div className="flex items-center gap-1 mt-1 text-muted-foreground">
               <Building className="h-4 w-4 flex-shrink-0" />
               <span className="text-sm truncate">{internship.organization}</span>
+              {internship.organizationType && (
+                <span className="text-xs text-muted-foreground capitalize">
+                  ({internship.organizationType})
+                </span>
+              )}
             </div>
           </div>
-          <Badge className={getTypeColor(internship.type)} variant="secondary">
-            {internship.type}
-          </Badge>
+          <div className="flex flex-col items-end gap-1.5">
+            <Badge className={getModeColor(workMode)} variant="secondary">
+              {workMode}
+            </Badge>
+            <Badge variant="outline" className={`text-[11px] px-1.5 py-0.5 flex items-center ${verification.className}`}>
+              {verification.icon}
+              {verification.label}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {/* Location and Duration */}
+        {/* Location, Duration, Schedule, and Compensation */}
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-1">
-            <MapPin className="h-4 w-4" />
-            <span>{internship.location}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Clock className="h-4 w-4" />
-            <span>{internship.duration}</span>
-          </div>
-          {internship.stipend && (
+          {internship.location && (
             <div className="flex items-center gap-1">
-              <IndianRupee className="h-4 w-4" />
-              <span>{internship.stipend}</span>
+              <MapPin className="h-4 w-4" />
+              <span>{internship.location}</span>
             </div>
           )}
+          <div className="flex items-center gap-1">
+            <Clock className="h-4 w-4" />
+            <span>
+              {internship.duration}
+              {internship.workSchedule && ` • ${internship.workSchedule.replace("_", " ")}`}
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <IndianRupee className="h-4 w-4" />
+            <span>{formatCompensation()}</span>
+          </div>
         </div>
 
         {/* Description */}
         <p className="text-sm text-muted-foreground text-pretty">{internship.description}</p>
 
-        {/* Match Reasons */}
-        {internship.matchReasons.length > 0 && (
-          <div className="space-y-2">
-            <div className="flex items-center gap-1 text-sm font-medium text-green-700">
-              <CheckCircle className="h-4 w-4" />
-              {t.match}:
+        {/* Scoring Coverage & Match Reasons */}
+        <div className="space-y-2">
+          {internship.scoreBreakdown?.coverage && (
+            <div className="text-xs text-muted-foreground flex items-center justify-between">
+              <span>{internship.scoreBreakdown.coverage.summary}</span>
+              <span className="font-semibold text-blue-600">{internship.score}% match</span>
             </div>
-            <div className="flex flex-wrap gap-1">
-              {internship.matchReasons.map((reason, index) => (
-                <Badge key={index} variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                  {reason}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
+          )}
 
-        {/* Apply Button */}
-        <Button onClick={() => onApply(internship.id)} className="w-full mt-4" size="sm">
-          {t.applyNow}
-        </Button>
+          {internship.matchReasons.length > 0 && (
+            <div className="space-y-1">
+              <div className="flex items-center gap-1 text-sm font-medium text-green-700">
+                <CheckCircle className="h-4 w-4" />
+                {t.match}:
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {internship.matchReasons.map((reason, index) => (
+                  <Badge
+                    key={index}
+                    variant="outline"
+                    className="text-xs bg-green-50 text-green-700 border-green-200"
+                  >
+                    {reason}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Apply on Official Portal button */}
+        {hasValidUrl ? (
+          <Button asChild className="w-full mt-4" size="sm" onClick={() => onApply(internship.id)}>
+            <a
+              href={applicationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-1.5"
+            >
+              <span>Apply on Official Portal</span>
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </Button>
+        ) : (
+          <Button disabled className="w-full mt-4" size="sm" variant="outline">
+            <span>Application link pending verification</span>
+          </Button>
+        )}
       </CardContent>
     </Card>
   )

@@ -21,28 +21,31 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
   const filteredRecommendations = recommendations.filter((internship) => {
     if (!filters) return true
 
-    // Filter by stipend range
-    if (filters.stipendRange.length > 0) {
+    // 1. Filter by stipend range using canonical compensation & fallback
+    if (filters.stipendRange && filters.stipendRange.length > 0) {
+      const isPaid =
+        internship.compensation !== undefined
+          ? internship.compensation.isPaid
+          : !internship.stipend?.toLowerCase().includes("unpaid")
+
+      const stipendAmount =
+        internship.compensation?.amount ??
+        (internship.stipend
+          ? Number.parseInt(internship.stipend.replace(/[^\d]/g, ""), 10) || 0
+          : 0)
+
       const stipendMatch = filters.stipendRange.some((range) => {
-        if (range === "unpaid" && (!internship.stipend || internship.stipend === "Unpaid")) return true
-        if (!internship.stipend) return false
-        const stipendAmount = Number.parseInt(internship.stipend.replace(/[^\d]/g, "")) || 0
-        if (range === "low" && internship.stipend.includes("₹") && stipendAmount <= 5000) return true
-        if (
-          range === "medium" &&
-          internship.stipend.includes("₹") &&
-          stipendAmount > 5000 &&
-          stipendAmount <= 10000
-        )
-          return true
-        if (range === "high" && internship.stipend.includes("₹") && stipendAmount > 10000) return true
+        if (range === "unpaid") return !isPaid || stipendAmount === 0
+        if (range === "low") return isPaid && stipendAmount > 0 && stipendAmount <= 5000
+        if (range === "medium") return isPaid && stipendAmount > 5000 && stipendAmount <= 10000
+        if (range === "high") return isPaid && stipendAmount > 10000
         return false
       })
       if (!stipendMatch) return false
     }
 
-    // Filter by skills
-    if (filters.skills.length > 0) {
+    // 2. Filter by skills
+    if (filters.skills && filters.skills.length > 0) {
       const skillMatch = filters.skills.some((filterSkill) =>
         (internship.requiredSkills ?? []).some(
           (reqSkill) =>
@@ -53,12 +56,53 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
       if (!skillMatch) return false
     }
 
-    // Filter by mode
-    if (filters.mode.length > 0) {
-      const modeMatch = filters.mode.some((mode) =>
-        internship.type.toLowerCase().includes(mode.toLowerCase().replace("-", "")),
-      )
-      if (!modeMatch) return false
+    // 3. Filter by work schedule / mode
+    const activeModes = filters.workSchedule?.length
+      ? filters.workSchedule
+      : filters.mode ?? []
+
+    if (activeModes.length > 0) {
+      const scheduleMatch = activeModes.some((m) => {
+        const lower = m.toLowerCase()
+        if (lower === "parttime" || lower === "part_time") {
+          return internship.workSchedule === "part_time"
+        }
+        if (lower === "fulltime" || lower === "full_time") {
+          return internship.workSchedule === "full_time"
+        }
+        // WorkMode compatibility
+        const currentMode = (internship.workMode ?? internship.type ?? "").toLowerCase()
+        return currentMode.includes(lower.replace("-", ""))
+      })
+      if (!scheduleMatch) return false
+    }
+
+    // 4. Filter by organization type
+    if (filters.orgType && filters.orgType.length > 0) {
+      const orgMatch = filters.orgType.some((targetOrg) => {
+        const orgType = internship.organizationType?.toLowerCase() || ""
+        if (targetOrg === "startup") return orgType === "startup"
+        if (targetOrg === "mnc") return orgType === "corporate"
+        if (targetOrg === "ngo") return orgType === "ngo" || orgType === "government"
+        return orgType === targetOrg.toLowerCase()
+      })
+      if (!orgMatch) return false
+    }
+
+    // 5. Filter by eligibility / academic years
+    if (filters.eligibility && filters.eligibility.length > 0) {
+      const eligibilityMatch = filters.eligibility.some((targetYear) => {
+        const allowedYears = internship.eligibleAcademicYears
+        if (!allowedYears || allowedYears.length === 0) return true
+        if (allowedYears.includes("Any")) return true
+
+        if (targetYear === "firstYear") return allowedYears.includes("1st Year")
+        if (targetYear === "secondYear") return allowedYears.includes("2nd Year")
+        if (targetYear === "finalYear") return allowedYears.includes("Final Year")
+        if (targetYear === "freshGraduates") return allowedYears.includes("Fresh Graduate")
+        return true
+      })
+      if (!eligibilityMatch) return false
     }
 
     return true
@@ -71,11 +115,13 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
 
     switch (filters.sortBy) {
       case "stipend": {
-        const aStipend =
-          !a.stipend || a.stipend === "Unpaid" ? 0 : Number.parseInt(a.stipend.replace(/[^\d]/g, "")) || 0
-        const bStipend =
-          !b.stipend || b.stipend === "Unpaid" ? 0 : Number.parseInt(b.stipend.replace(/[^\d]/g, "")) || 0
-        return bStipend - aStipend
+        const aAmount =
+          a.compensation?.amount ??
+          (a.stipend ? Number.parseInt(a.stipend.replace(/[^\d]/g, ""), 10) || 0 : 0)
+        const bAmount =
+          b.compensation?.amount ??
+          (b.stipend ? Number.parseInt(b.stipend.replace(/[^\d]/g, ""), 10) || 0 : 0)
+        return bAmount - aAmount
       }
       case "duration":
         return (a.duration ?? "").localeCompare(b.duration ?? "")

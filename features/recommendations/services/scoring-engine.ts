@@ -350,10 +350,26 @@ export function calculateRelevanceScore(
 
   // Determine available components and sum of applicable weights
   let availableWeightSum = 0
-  if (skillEval.isAvailable) availableWeightSum += weights.skills
-  if (eduEval.isAvailable) availableWeightSum += weights.education
-  if (locEval.isAvailable) availableWeightSum += weights.location
-  if (intEval.isAvailable) availableWeightSum += weights.interest
+  let availableComponentsCount = 0
+  if (skillEval.isAvailable) {
+    availableWeightSum += weights.skills
+    availableComponentsCount += 1
+  }
+  if (eduEval.isAvailable) {
+    availableWeightSum += weights.education
+    availableComponentsCount += 1
+  }
+  if (locEval.isAvailable) {
+    availableWeightSum += weights.location
+    availableComponentsCount += 1
+  }
+  if (intEval.isAvailable) {
+    availableWeightSum += weights.interest
+    availableComponentsCount += 1
+  }
+
+  const coverageRatio = availableComponentsCount / 4
+  const coverageSummary = `${availableComponentsCount} of 4 criteria evaluated (${Math.round(coverageRatio * 100)}% coverage)`
 
   const unavailableComponents: string[] = []
   if (!skillEval.isAvailable) unavailableComponents.push(`Skills (${skillEval.reason})`)
@@ -373,6 +389,12 @@ export function calculateRelevanceScore(
 
     const breakdown: RecommendationScoreBreakdown = {
       totalScore: 0,
+      coverage: {
+        availableComponents: 0,
+        totalComponents: 4,
+        coverageRatio: 0,
+        summary: "0 of 4 criteria evaluated (0% coverage)",
+      },
       skills: emptyComponent(skillEval.reason ?? "Unavailable"),
       education: emptyComponent(eduEval.reason ?? "Unavailable"),
       location: emptyComponent(locEval.reason ?? "Unavailable"),
@@ -442,6 +464,12 @@ export function calculateRelevanceScore(
 
   const breakdown: RecommendationScoreBreakdown = {
     totalScore,
+    coverage: {
+      availableComponents: availableComponentsCount,
+      totalComponents: 4,
+      coverageRatio,
+      summary: coverageSummary,
+    },
     skills: skillsComp,
     education: eduComp,
     location: locComp,

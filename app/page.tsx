@@ -23,6 +23,8 @@ export default function HomePage() {
   const [filters, setFilters] = useState<InternshipFilterState>({
     stipendRange: [],
     skills: [],
+    workMode: [],
+    workSchedule: [],
     mode: [],
     orgType: [],
     eligibility: [],

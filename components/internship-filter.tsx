@@ -22,6 +22,8 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
   const [filters, setFilters] = useState<InternshipFilterState>({
     stipendRange: [],
     skills: [],
+    workMode: [],
+    workSchedule: [],
     mode: [],
     orgType: [],
     eligibility: [],
@@ -35,7 +37,7 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
   }
 
   const toggleArrayFilter = (key: keyof InternshipFilterState, value: string) => {
-    const currentArray = filters[key] as string[]
+    const currentArray = (filters[key] as string[]) || []
     const newArray = currentArray.includes(value)
       ? currentArray.filter((item) => item !== value)
       : [...currentArray, value]
@@ -46,6 +48,8 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
     const clearedFilters: InternshipFilterState = {
       stipendRange: [],
       skills: [],
+      workMode: [],
+      workSchedule: [],
       mode: [],
       orgType: [],
       eligibility: [],
@@ -59,7 +63,9 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
     return (
       filters.stipendRange.length +
       filters.skills.length +
-      filters.mode.length +
+      (filters.mode?.length || 0) +
+      filters.workMode.length +
+      filters.workSchedule.length +
       filters.orgType.length +
       filters.eligibility.length
     )
@@ -151,7 +157,7 @@ export function InternshipFilter({ onFiltersChange, isOpen, onToggle }: Internsh
               <div key={key} className="flex items-center space-x-2">
                 <Checkbox
                   id={`mode-${key}`}
-                  checked={filters.mode.includes(key)}
+                  checked={(filters.mode ?? []).includes(key)}
                   onCheckedChange={() => toggleArrayFilter("mode", key)}
                 />
                 <label htmlFor={`mode-${key}`} className="text-sm">

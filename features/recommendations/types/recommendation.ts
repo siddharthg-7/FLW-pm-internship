@@ -59,8 +59,16 @@ export interface ComponentScore {
   reason?: string
 }
 
+export interface ScoringCoverage {
+  availableComponents: number
+  totalComponents: number
+  coverageRatio: number
+  summary: string
+}
+
 export interface RecommendationScoreBreakdown {
   totalScore: number
+  coverage: ScoringCoverage
   skills: ComponentScore
   education: ComponentScore
   location: ComponentScore

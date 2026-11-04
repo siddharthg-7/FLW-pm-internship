@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { Internship } from "@/features/internships/types/internship"
+import {
+  adaptLegacyInternship,
+  parseLegacyStipend,
+  validateAndDeduplicateInternships,
+} from "@/features/internships/services/internship-adapter"
 import type {
   RecommendationProfile,
   ScoringWeights,
@@ -8,6 +13,7 @@ import type {
 import {
   evaluateEligibility,
   isDegreeEquivalent,
+  isValidCalendarDate,
   parseDeadlineInIST,
 } from "../services/eligibility-engine"
 import {
@@ -23,18 +29,28 @@ import {
 } from "../services/recommendation-service"
 
 describe("Recommendation Engine & Eligibility Suite", () => {
-  const baseInternship: Internship = {
+  const baseInternship: Internship = adaptLegacyInternship({
     id: "int-1",
     title: "Fullstack Web Developer Intern",
     organization: "Tech India Corp",
     location: "Karnataka",
-    type: "onsite",
-    requiredEducation: ["B.Tech Computer Science"],
+    workMode: "onsite",
+    engagementType: "internship",
+    workSchedule: "full_time",
+    organizationType: "corporate",
+    mandatoryEducation: ["B.Tech Computer Science"],
     requiredSkills: ["Python", "SQL"],
     sector: "Technology",
     duration: "6 months",
     stipend: "₹20,000/month",
-  }
+    status: "active",
+    provenance: {
+      sourceOrganization: "Tech India Corp",
+      sourceType: "official_organization",
+      officialApplicationUrl: "https://techindia.example.com/apply",
+      verificationStatus: "independently_verified",
+    },
+  })
 
   // T01: Exact Skill Matching
   it("T01: Exact skill matching achieves 100% skill coverage (40/40 pts)", () => {
@@ -128,8 +144,8 @@ describe("Recommendation Engine & Eligibility Suite", () => {
     const internship: Internship = {
       ...baseInternship,
       location: undefined,
-      type: "onsite",
-      sector: undefined,
+      workMode: "onsite",
+      sector: undefined as unknown as string,
     }
     const profile: StudentRecommendationProfile = {
       skills: ["Python", "SQL"],
@@ -385,12 +401,12 @@ describe("Recommendation Engine & Eligibility Suite", () => {
 
   // T22: Missing all scoring components
   it("T22: Missing all scoring components yields score 0 and insufficient-data explanation", () => {
-    const emptyInternship: Internship = {
+    const emptyInternship: Internship = adaptLegacyInternship({
       id: "empty-1",
       title: "Vague Role",
       organization: "Unknown Org",
-      type: "onsite",
-    }
+      workMode: "onsite",
+    })
     const emptyProfile: StudentRecommendationProfile = {}
     const { scoreBreakdown, explanation } = calculateRelevanceScore(emptyProfile, emptyInternship)
 
@@ -477,5 +493,187 @@ describe("Recommendation Engine & Eligibility Suite", () => {
     expect(results[0].score).toBe(100)
     expect(results[0].matchReasons).toContain("Skills Match")
     expect(results[0].matchReasons).toContain("Education Match")
+  })
+
+  // Phase 5.3B: Strict Calendar Date & Leap-Year Validation
+  it("Strict Calendar Validation: rejects impossible calendar dates and accepts valid leap years", () => {
+    // 1. February 30 is impossible in any year
+    expect(isValidCalendarDate(2026, 2, 30)).toBe(false)
+    expect(parseDeadlineInIST("2026-02-30").isValid).toBe(false)
+
+    // 2. February 29 in non-leap year (2025, 2026) is impossible
+    expect(isValidCalendarDate(2025, 2, 29)).toBe(false)
+    expect(parseDeadlineInIST("2025-02-29").isValid).toBe(false)
+
+    // 3. February 29 in leap year (2024, 2028) is valid
+    expect(isValidCalendarDate(2024, 2, 29)).toBe(true)
+    expect(parseDeadlineInIST("2024-02-29").isValid).toBe(true)
+
+    // 4. Month 13 is impossible
+    expect(isValidCalendarDate(2026, 13, 1)).toBe(false)
+    expect(parseDeadlineInIST("2026-13-01").isValid).toBe(false)
+
+    // 5. Day 00 is impossible
+    expect(isValidCalendarDate(2026, 5, 0)).toBe(false)
+    expect(parseDeadlineInIST("2026-05-00").isValid).toBe(false)
+
+    // 6. Malformed timezone offset
+    expect(parseDeadlineInIST("2026-12-31T23:59:59+99:99").isValid).toBe(false)
+  })
+
+  // Phase 5.3B: Academic Year Eligibility
+  it("Academic Year: evaluates eligibility with 3-state logic and supports 'Any'", () => {
+    const yearRestrictedInternship: Internship = {
+      ...baseInternship,
+      eligibleAcademicYears: ["Final Year", "Fresh Graduate"],
+    }
+
+    // 1. Eligible student in matching year
+    const finalYearStudent: StudentRecommendationProfile = {
+      education: "B.Tech Computer Science",
+      currentYear: "Final Year",
+    }
+    const resEligible = evaluateEligibility(finalYearStudent, yearRestrictedInternship)
+    expect(resEligible.status).toBe("ELIGIBLE")
+
+    // 2. Ineligible student in non-matching year
+    const firstYearStudent: StudentRecommendationProfile = {
+      education: "B.Tech Computer Science",
+      currentYear: "1st Year",
+    }
+    const resIneligible = evaluateEligibility(firstYearStudent, yearRestrictedInternship)
+    expect(resIneligible.status).toBe("INELIGIBLE")
+    expect(resIneligible.reasons[0]).toContain("restricted to academic years")
+
+    // 3. Incomplete profile (missing currentYear) does NOT reject; marks UNKNOWN
+    const unknownStudent: StudentRecommendationProfile = {
+      education: "B.Tech Computer Science",
+      currentYear: undefined,
+    }
+    const resUnknown = evaluateEligibility(unknownStudent, yearRestrictedInternship)
+    expect(resUnknown.status).toBe("UNKNOWN")
+    expect(resUnknown.missingCriteria).toContain("currentYear")
+
+    // 4. Internship allowing Any academic year accepts all students
+    const anyYearInternship: Internship = {
+      ...baseInternship,
+      eligibleAcademicYears: ["Any"],
+    }
+    const resAny = evaluateEligibility(firstYearStudent, anyYearInternship)
+    expect(resAny.status).toBe("ELIGIBLE")
+  })
+
+  // Phase 5.3B: Duplicate ID Collision Detection
+  it("Duplicate ID Collision: reports explicit data conflicts and warns on identical duplicates", () => {
+    const original = { ...baseInternship, id: "test-dup-1", title: "Original Role" }
+    const identical = { ...baseInternship, id: "test-dup-1", title: "Original Role" }
+    const conflicting = { ...baseInternship, id: "test-dup-1", title: "Completely Different Role" }
+
+    // Identical duplicate should produce warning and keep 1 record
+    const resIdentical = validateAndDeduplicateInternships([original, identical])
+    expect(resIdentical.validated.length).toBe(1)
+    expect(resIdentical.errors.length).toBe(0)
+    expect(resIdentical.warnings.length).toBe(1)
+
+    // Conflicting duplicate should produce error
+    const resConflicting = validateAndDeduplicateInternships([original, conflicting])
+    expect(resConflicting.errors.length).toBe(1)
+    expect(resConflicting.errors[0]).toContain("conflicting data")
+  })
+
+  // Phase 5.3B: Structured Compensation Parsing
+  it("Compensation Normalization: correctly parses legacy stipend strings to structured model", () => {
+    // 1. Standard monthly stipend
+    const comp1 = parseLegacyStipend("₹15,000/month")
+    expect(comp1).toEqual({
+      amount: 15000,
+      currency: "INR",
+      period: "month",
+      isPaid: true,
+    })
+
+    // 2. Unpaid opportunity
+    const compUnpaid = parseLegacyStipend("Unpaid")
+    expect(compUnpaid).toEqual({
+      amount: 0,
+      currency: "INR",
+      period: "month",
+      isPaid: false,
+    })
+
+    // 3. Daily stipend
+    const compDaily = parseLegacyStipend("₹500/day")
+    expect(compDaily).toEqual({
+      amount: 500,
+      currency: "INR",
+      period: "day",
+      isPaid: true,
+    })
+
+    // 4. Undefined or empty stipend
+    expect(parseLegacyStipend(undefined)).toBeUndefined()
+  })
+
+  // Phase 5.3B: Scoring Coverage Integration
+  it("Scoring Coverage: calculates available components and coverage metrics accurately", () => {
+    // Full profile (all 4 components available)
+    const fullProfile: StudentRecommendationProfile = {
+      skills: ["Python", "SQL"],
+      education: "B.Tech Computer Science",
+      location: "Karnataka",
+      interests: ["Technology"],
+    }
+    const { scoreBreakdown: fullBreakdown } = calculateRelevanceScore(fullProfile, baseInternship)
+    expect(fullBreakdown.coverage).toEqual({
+      availableComponents: 4,
+      totalComponents: 4,
+      coverageRatio: 1,
+      summary: "4 of 4 criteria evaluated (100% coverage)",
+    })
+
+    // Partial profile (only skills and education available)
+    const partialProfile: StudentRecommendationProfile = {
+      skills: ["Python"],
+      education: "B.Tech Computer Science",
+      location: undefined,
+      interests: undefined,
+    }
+    const { scoreBreakdown: partialBreakdown } = calculateRelevanceScore(partialProfile, baseInternship)
+    expect(partialBreakdown.coverage).toEqual({
+      availableComponents: 2,
+      totalComponents: 4,
+      coverageRatio: 0.5,
+      summary: "2 of 4 criteria evaluated (50% coverage)",
+    })
+
+    // Empty profile (0 components available)
+    const emptyProfile: StudentRecommendationProfile = {}
+    const emptyInternship = adaptLegacyInternship({ id: "e1", title: "Empty" })
+    const { scoreBreakdown: emptyBreakdown } = calculateRelevanceScore(emptyProfile, emptyInternship)
+    expect(emptyBreakdown.coverage).toEqual({
+      availableComponents: 0,
+      totalComponents: 4,
+      coverageRatio: 0,
+      summary: "0 of 4 criteria evaluated (0% coverage)",
+    })
+  })
+
+  // Phase 5.3B: Work Mode vs Work Schedule Separation
+  it("Work Arrangement: separates workMode from workSchedule cleanly", () => {
+    const remotePartTime = adaptLegacyInternship({
+      id: "rm-pt",
+      title: "Remote Part Time Role",
+      workMode: "remote",
+      workSchedule: "part_time",
+      engagementType: "internship",
+      organizationType: "startup",
+    })
+
+    expect(remotePartTime.workMode).toBe("remote")
+    expect(remotePartTime.workSchedule).toBe("part_time")
+    expect(remotePartTime.engagementType).toBe("internship")
+    expect(remotePartTime.organizationType).toBe("startup")
+    // Legacy alias backwards compatibility
+    expect(remotePartTime.type).toBe("remote")
   })
 })

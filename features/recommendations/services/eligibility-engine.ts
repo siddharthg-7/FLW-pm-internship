@@ -79,7 +79,19 @@ export function isDegreeEquivalent(studentDegree: string, targetDegree: string):
 }
 
 /**
+ * Strict calendar validator for year, month (1-12), and day (1-31).
+ * Accounts for leap years and rejects impossible dates (e.g., Feb 30, Feb 29 non-leap, month 13, day 00).
+ */
+export function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false
+  const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0)
+  const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  return day <= daysInMonth[month - 1]
+}
+
+/**
  * Parses deadline string into a deterministic Date object in Indian Standard Time (IST, UTC+05:30).
+ * Rejects impossible calendar dates (e.g. 2026-02-30) and malformed timezone offsets.
  * Date-only deadlines (YYYY-MM-DD) evaluate to 23:59:59.999 IST of that day.
  */
 export function parseDeadlineInIST(deadlineStr: string): {
@@ -92,23 +104,64 @@ export function parseDeadlineInIST(deadlineStr: string): {
   }
 
   const trimmed = deadlineStr.trim()
-  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed)
 
+  // 1. Check Date-Only format: YYYY-MM-DD
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed)
   if (dateOnlyMatch) {
-    const [, year, month, day] = dateOnlyMatch
-    const istIsoString = `${year}-${month}-${day}T23:59:59.999+05:30`
+    const [, yearStr, monthStr, dayStr] = dateOnlyMatch
+    const year = Number.parseInt(yearStr, 10)
+    const month = Number.parseInt(monthStr, 10)
+    const day = Number.parseInt(dayStr, 10)
+
+    if (!isValidCalendarDate(year, month, day)) {
+      return { date: null, isValid: false, isDateOnly: true }
+    }
+
+    const istIsoString = `${yearStr}-${monthStr}-${dayStr}T23:59:59.999+05:30`
     const parsed = new Date(istIsoString)
     if (!isNaN(parsed.getTime())) {
       return { date: parsed, isValid: true, isDateOnly: true }
     }
   }
 
-  const parsed = new Date(trimmed)
-  if (isNaN(parsed.getTime())) {
-    return { date: null, isValid: false, isDateOnly: false }
+  // 2. Check ISO Datetime format with calendar and offset validation
+  const isoMatch =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(?:Z|([+-])(\d{2}):?(\d{2}))?$/.exec(
+      trimmed,
+    )
+
+  if (isoMatch) {
+    const year = Number.parseInt(isoMatch[1], 10)
+    const month = Number.parseInt(isoMatch[2], 10)
+    const day = Number.parseInt(isoMatch[3], 10)
+    const hours = Number.parseInt(isoMatch[4], 10)
+    const minutes = Number.parseInt(isoMatch[5], 10)
+    const seconds = Number.parseInt(isoMatch[6], 10)
+
+    if (!isValidCalendarDate(year, month, day)) {
+      return { date: null, isValid: false, isDateOnly: false }
+    }
+
+    if (hours > 23 || minutes > 59 || seconds > 59) {
+      return { date: null, isValid: false, isDateOnly: false }
+    }
+
+    // Check timezone offset validity if explicit
+    if (isoMatch[8] && isoMatch[9]) {
+      const offsetH = Number.parseInt(isoMatch[8], 10)
+      const offsetM = Number.parseInt(isoMatch[9], 10)
+      if (offsetH > 14 || offsetM > 59) {
+        return { date: null, isValid: false, isDateOnly: false }
+      }
+    }
+
+    const parsed = new Date(trimmed)
+    if (!isNaN(parsed.getTime())) {
+      return { date: parsed, isValid: true, isDateOnly: false }
+    }
   }
 
-  return { date: parsed, isValid: true, isDateOnly: false }
+  return { date: null, isValid: false, isDateOnly: false }
 }
 
 /**
@@ -181,6 +234,38 @@ export function evaluateEligibility(
             `Student degree "${profile.education}" does not meet mandatory requirements: [${mandatoryDegrees.join(", ")}]`,
           ],
           missingCriteria: [],
+        }
+      }
+    }
+  }
+
+  // 3. Academic Year Eligibility Check
+  if (internship.eligibleAcademicYears && internship.eligibleAcademicYears.length > 0) {
+    const allowsAnyYear = internship.eligibleAcademicYears.some(
+      (yr) => yr.toLowerCase() === "any",
+    )
+
+    if (!allowsAnyYear) {
+      if (!profile.currentYear || profile.currentYear.trim() === "") {
+        isUnknown = true
+        missingCriteria.push("currentYear")
+        reasons.push("Student academic year not provided; cannot verify year eligibility")
+      } else {
+        const studentYrNorm = profile.currentYear.trim().toLowerCase()
+        const isEligibleYear = internship.eligibleAcademicYears.some(
+          (allowed) => allowed.trim().toLowerCase() === studentYrNorm,
+        )
+
+        if (isEligibleYear) {
+          reasons.push(`Academic year "${profile.currentYear}" satisfies eligibility requirement`)
+        } else {
+          return {
+            status: "INELIGIBLE",
+            reasons: [
+              `Opportunity restricted to academic years: [${internship.eligibleAcademicYears.join(", ")}], but student is in "${profile.currentYear}"`,
+            ],
+            missingCriteria: [],
+          }
         }
       }
     }
