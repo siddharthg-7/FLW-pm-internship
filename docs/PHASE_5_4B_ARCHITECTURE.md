@@ -2,17 +2,26 @@
 
 ## Executive Summary & Revision Context
 
-This document establishes the authoritative backend architecture, database schema, security boundaries, authentication engine, and implementation roadmap for **Phase 5.4** of **FLW PM Internship**. The platform's product direction is confirmed as an **Internship Discovery Platform (Product Direction A)**.
+This document establishes the backend architecture, database schema, security boundaries, authentication engine, and phased implementation roadmap for **Phase 5.4** of **FLW PM Internship**. The platform's product direction is confirmed as an **Internship Discovery Platform (Product Direction A)**.
 
-This revision systematically resolves the eight remaining architecture review findings:
-1. **Authentication Strategy Re-Evaluation**: Provides an objective, 8-dimension comparison between **Better Auth** and **Custom Database-Backed Sessions**. Corrects the previous assertion regarding table naming (acknowledging Better Auth's custom table and column mapping capabilities), and explicitly justifies why custom authentication is selected alongside the full security and maintenance responsibilities assumed.
-2. **Password Security Upgrade (Argon2id)**: Replaces `bcryptjs` with **Argon2id** (`argon2` package) adhering strictly to OWASP guidelines (memory cost $m=64\text{ MiB}$, time cost $t=3$, parallelism $p=1$ serverless / $p=4$ multi-core). Establishes 8–128 character boundaries and runtime benchmarking targets. Formally contrasts slow, memory-hard password hashing with fast, collision-resistant SHA-256 session token hashing.
-3. **Prisma Version Modernization & Command Uniformity**: Re-evaluates Prisma 6.4.1 in light of its **19 November 2026 security support end-of-life (EOL)**. Targets **Prisma 7 (LTS)** with configuration via `prisma.config.ts`, and verifies compatibility with Node 22 and Next.js 14. Eliminates all filepath discrepancies by strictly standardizing on `prisma/postgresql/schema.prisma` across all scripts, commands, and documentation.
-4. **Hardened Rate Limiting & OTP Abuse Defenses**: Formally specifies the transactional email provider as an implementation dependency (`EmailService`), details SHA-256 hashed OTP storage, 5-minute expiration, 3-attempt maximums, 60-second resend cooldowns, an hourly cap of 3 OTPs per account, and anti-enumeration generic responses to prevent harassment and denial-of-service.
-5. **Sliding Session Expiration & Cookie Synchronization**: Formulates the complete dual-window session lifecycle (7-day idle sliding timeout, 30-day absolute ceiling). Establishes browser cookie header reissuance (`Set-Cookie`) whenever the database `expiresAt` is extended. Details exact deterministic revocation behaviors for logout, password change, role change, account disablement, and account deletion, supported by a daily serverless cron cleanup job.
-6. **Domain-Model Dual-Schema Parity Specification**: Clarifies that `scripts/verify-schema-parity.ts` validates **domain-model equivalence** via Prisma DMMF ASTs (models, fields, types, relations, indexes, defaults, and constraints) rather than raw textual identity, explicitly accommodating provider-specific differences. Details multi-layer safeguards for SQLite's lack of native enum constraints.
-7. **Rigorous Listing Provenance & Seed Verification Audit**: Separates source organization authenticity from active recruitment availability. Defines `unverified`, `source_checked`, `application_link_checked`, and `independently_verified`. Provides an exhaustive audit of all six seed listings with evidence URLs, check dates, and verified scopes, preserving synthetic and dated indicators.
-8. **Final Decision Matrix & Candor-First Readiness Assessment**: Separates architectural decisions from implementation hypotheses requiring benchmark validation, inventories all unresolved external dependencies, and provides an honest readiness statement for Phase 5.4C.
+This revision systematically resolves the critical architectural, configuration, and security findings identified in the final review:
+1. **Prisma 7 Configuration Alignment**: Eliminates all Prisma 6-era configuration syntax. Corrects the import path to `import { defineConfig } from "prisma/config"`, renames the migration folder property to `migrations: { path: "..." }`, relocates datasource connection URLs from `schema.prisma` into dedicated configuration files, and replaces the legacy `prisma-client-js` generator with `prisma-client` utilizing explicit separate output paths.
+2. **Explicit Client Separation & Production Bundling Isolation**: Configures explicit output paths for generated clients (`lib/db/generated/sqlite` and `lib/db/generated/postgresql`). Establishes environment-isolated client entrypoints (`lib/db/sqlite.ts` and `lib/db/postgresql.ts`) to ensure that native C++ development dependencies (`better-sqlite3`) are never bundled into Vercel serverless production builds.
+3. **Next.js 14 Cookie Architecture Fix**: Resolves the Next.js 14 invariant error where `cookies().set(...)` was invoked during Server Component rendering. Implements a decoupled session model: browser cookies are issued with a 30-day absolute ceiling; Server Components and Layouts execute strictly **read-only** session validation against the database's 7-day idle timeout; cookie reissuance is confined exclusively to Server Actions and Route Handlers.
+4. **Seed Listing Audit & Domain Reservations**: Re-classifies Listing 5 (`startuphubindia.example.org`) as a **synthetic test fixture** (`unverified`) because `example.org` is an IANA-reserved domain (RFC 2606). Transparently documents that Listings 1, 2, and 6 reference generic root homepages rather than opportunity-specific gazettes, preserving strict evidentiary transparency.
+5. **Modern OWASP Password Policy**: Replaces legacy character-composition rules with current OWASP guidance: **minimum 15 characters** for password-only accounts, full support for long passphrases and Unicode, no forced composition rules, and screening against common/compromised passwords.
+6. **Ten Targeted Engineering Hardening Fixes**:
+   - **Zero-Padded CSPRNG OTP Generation**: Replaces flawed integer ranges with `crypto.randomInt(0, 1000000).toString().padStart(6, '0')` to uniformly cover all $10^6$ values from `000000` to `999999`.
+   - **Keyed HMAC-SHA-256 Storage**: Hashes OTPs with server-held secrets (`OTP_HMAC_SECRET_CURRENT` and `OTP_HMAC_SECRET_PREVIOUS`), preventing database-only offline dictionary attacks.
+   - **Enforced `OtpPurpose` Enum**: Restricts OTP usage to explicit enum variants (`PASSWORD_RESET`, `LOGIN_CHALLENGE`, `EMAIL_VERIFICATION`).
+   - **Relational Admin Verification**: Links `Internship.verifiedByAdminId` via an explicit foreign key relation to `User` with `onDelete: SetNull`.
+   - **Provider-Independent Bootstrap**: Unifies administrator seeding via `scripts/bootstrap-admin.ts` operating across both SQLite and PostgreSQL.
+   - **ESM Client Architecture**: Implements clean compile-time/build-time separated client loading.
+   - **Atomic Redis Rate Limiting**: Specifies concurrency-safe atomic multi/pipeline execution for account-level limits and progressive delays.
+   - **Unified Recovery Flow**: Standardizes all account recovery around 6-digit numeric OTP verification.
+   - **Pinned `@prisma/internals`**: Pins `@prisma/internals: "7.10.1"` for reliable AST parity checks.
+   - **Domain Enum Constraints**: Formalizes explicit Prisma enums and SQLite check constraints for all enumerated domain attributes.
+7. **Controlled 6-Stage Phase 5.4C Roadmap**: Defines an incremental, test-gated execution plan to implement the architecture in manageable steps without risking monolithic failures.
 
 ---
 
@@ -23,8 +32,10 @@ This revision systematically resolves the eight remaining architecture review fi
 ```
 ┌────────────────────────────────────────────────────────┐
 │                   LOCAL DEVELOPMENT                    │
-│  Provider: SQLite                                      │
+│  Provider: SQLite via Better-Sqlite3 Driver Adapter    │
+│  Config: prisma.sqlite.config.ts                       │
 │  Schema: prisma/sqlite/schema.prisma                   │
+│  Client Output: lib/db/generated/sqlite                │
 │  Migrations: prisma/sqlite/migrations/                 │
 │  Target: prisma/sqlite/dev.db                          │
 │  • File-based, zero cloud setup, isolated in workspace │
@@ -34,8 +45,10 @@ This revision systematically resolves the eight remaining architecture review fi
 ┌────────────────────────────────────────────────────────┐
 │                 PRODUCTION DEPLOYMENT                  │
 │  Platform: Vercel (Next.js Serverless Environment)     │
-│  Provider: Managed PostgreSQL (e.g. Neon / Supabase)   │
+│  Provider: Managed PostgreSQL via Pg Driver Adapter    │
+│  Config: prisma.postgresql.config.ts                   │
 │  Schema: prisma/postgresql/schema.prisma               │
+│  Client Output: lib/db/generated/postgresql            │
 │  Migrations: prisma/postgresql/migrations/             │
 │  Target: Cloud PostgreSQL with Connection Pooling      │
 │  • Pooled Connection: DATABASE_URL (PgBouncer/Neon)    │
@@ -52,121 +65,219 @@ This revision systematically resolves the eight remaining architecture review fi
 > - **Concurrency Lock Contention**: SQLite relies on POSIX advisory file locking. Concurrent serverless lambda invocations executing concurrent writes trigger fatal `SQLITE_BUSY` database lock contention errors.
 > - **Requirement**: Production deployment strictly requires a managed PostgreSQL database configured with connection pooling.
 
-### 1.3 Prisma Version Selection & EOL Analysis (Prisma 7 LTS)
+### 1.3 Prisma Version Selection & Architectural Shifts (Prisma 7.10.1)
 
-#### End-of-Life Context for Prisma 6
-Prisma 6.4.1 reached its final planned feature release cycle in early 2025, and all security support for Prisma 6 ends on **19 November 2026**. Pinned to a library entering security EOL in less than two weeks introduces immediate compliance and vulnerability risks.
+#### Release Status & Support Context
+Prisma does **not** officially designate releases as "LTS". Under Prisma's published release status documentation:
+- Prisma 6 security support ends on **19 November 2026**. Remaining on Prisma 6 in late 2026 introduces imminent security vulnerabilities.
+- Prisma 7 is the active major release family, supported until 18 months after the subsequent major version (Prisma 8) reaches General Availability (GA).
+- The exact stable version pinned for this architecture is **Prisma `7.10.1`** (`prisma: "7.10.1"` and `@prisma/client: "7.10.1"`), matching the published client version as of 3 November 2026.
 
-#### Pinned Version: Prisma 7 (LTS)
-The project pins to **Prisma `7.1.x`** (`prisma` and `@prisma/client`), the active Long-Term Support release in late 2026 with ongoing maintenance through November 2028.
+#### Architectural Shifts in Prisma 7
+Prisma 7 introduces four fundamental changes compared to Prisma 6:
+1. **Configuration Relocation & Syntax**: Connection URLs and driver configurations are no longer defined inside `schema.prisma`. All datasource configuration moves to dedicated configuration files (`prisma.*.config.ts`) imported from `"prisma/config"`. Migration paths use the `migrations: { path: "..." }` property.
+2. **Mandatory Driver Adapters**: Prisma Client instantiation requires a database driver adapter:
+   - **SQLite (Development)**: `@prisma/adapter-better-sqlite3` with `better-sqlite3`.
+   - **PostgreSQL (Production)**: `@prisma/adapter-pg` with `pg` and `@types/pg` (or `@prisma/adapter-neon` with `@neondatabase/serverless`).
+3. **Modern Generator (`prisma-client`)**: Replaces the legacy `prisma-client-js` generator with the new `prisma-client` generator, which supports explicit output directory targets.
+4. **Pure ESM Module Format & System Prerequisites**: Prisma 7 emits pure ESM modules. Documented prerequisites include **Node.js $\ge 20.19.0$ or $\ge 22.12.0$** and **TypeScript $\ge 5.4.0$** (the project satisfies these with Node 22 and TypeScript 5).
 
-#### Verified Compatibility Matrix
-- **Node.js**: The project environment is Node 22 (`@types/node: "^22"`). Prisma 7 requires Node.js $\ge 20.10.0$ and provides native support for Node 22 LTS, including stable ESM loader hooks and global fetch integration.
-- **Next.js 14.2.16**: Prisma 7 provides full support for the Next.js 14 App Router, React 18 Server Components, and Server Actions.
-- **TypeScript 5**: Fully compatible with the project's TypeScript 5.x compiler configuration (`tsconfig.json`).
+### 1.4 Dual Configuration Files & Explicit Client Separation
 
-#### Prisma 7 Configuration Standards
-In Prisma 7, `directUrl` is no longer specified inside the datasource block of `schema.prisma`. Instead, datasource URLs are managed via environment variables and `prisma.config.ts`:
+To prevent cross-environment pollution and eliminate runtime bundling errors on Vercel, the architecture strictly isolates configuration, migrations, and generated client code.
 
-- In `prisma/postgresql/schema.prisma`:
-  ```prisma
-  datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
-  }
+```
+FLW-pm-internship/
+├── prisma.sqlite.config.ts        # Dedicated local development config
+├── prisma.postgresql.config.ts    # Dedicated production/CI config
+├── prisma/
+│   ├── sqlite/
+│   │   ├── schema.prisma          # Local dev schema (provider = "sqlite")
+│   │   ├── dev.db                 # Local SQLite database file (gitignored)
+│   │   └── migrations/            # SQLite development migrations
+│   └── postgresql/
+│       ├── schema.prisma          # Production schema (provider = "postgresql")
+│       └── migrations/            # PostgreSQL production migrations
+└── lib/
+    └── db/
+        ├── generated/
+        │   ├── sqlite/            # Generated SQLite Prisma Client
+        │   └── postgresql/        # Generated PostgreSQL Prisma Client
+        ├── sqlite.ts              # SQLite client factory (dev only)
+        ├── postgresql.ts          # PostgreSQL client factory (prod only)
+        └── index.ts               # Environment-aware client exporter
+```
 
-  generator client {
-    provider = "prisma-client-js"
-  }
+#### Dedicated Configuration Files
+
+- **`prisma.sqlite.config.ts`** (Local Development):
+  ```typescript
+  import { defineConfig } from 'prisma/config'
+
+  export default defineConfig({
+    schema: 'prisma/sqlite/schema.prisma',
+    migrations: {
+      path: 'prisma/sqlite/migrations',
+    },
+    datasource: {
+      url: 'file:./prisma/sqlite/dev.db',
+    },
+  })
   ```
+
+- **`prisma.postgresql.config.ts`** (Production & Staging CI):
+  ```typescript
+  import { defineConfig } from 'prisma/config'
+
+  export default defineConfig({
+    schema: 'prisma/postgresql/schema.prisma',
+    migrations: {
+      path: 'prisma/postgresql/migrations',
+    },
+    datasource: {
+      // Direct TCP connection for CLI DDL migrations bypassing pooler locks
+      url: process.env.DIRECT_URL || process.env.DATABASE_URL,
+    },
+  })
+  ```
+
+#### Generator Declarations in Schemas
 
 - In `prisma/sqlite/schema.prisma`:
   ```prisma
   datasource db {
     provider = "sqlite"
-    url      = "file:./dev.db"
   }
 
   generator client {
-    provider = "prisma-client-js"
+    provider = "prisma-client"
+    output   = "../../lib/db/generated/sqlite"
   }
   ```
 
-- In `prisma.config.ts` (root-level Prisma 7 configuration):
-  ```typescript
-  import { defineConfig } from '@prisma/config'
+- In `prisma/postgresql/schema.prisma`:
+  ```prisma
+  datasource db {
+    provider = "postgresql"
+  }
 
-  export default defineConfig({
-    earlyAccess: true,
-    schema: process.env.PRISMA_SCHEMA_PATH || 'prisma/sqlite/schema.prisma',
-    datasource: {
-      url: process.env.DIRECT_URL || process.env.DATABASE_URL || 'file:./prisma/sqlite/dev.db',
-    },
-  })
+  generator client {
+    provider = "prisma-client"
+    output   = "../../lib/db/generated/postgresql"
+  }
   ```
-  *Operational separation*: Serverless runtime queries route through `DATABASE_URL` (transaction-pooled connection string via PgBouncer or Neon pooler), while CLI migrations route through `DIRECT_URL` (direct TCP connection to bypass pooler transaction-lock limitations).
 
-### 1.4 Directory Structure & Strict Path Consistency
-
-To prevent path ambiguity and command-line execution errors, each database provider maintains a dedicated directory:
-
-```
-prisma/
-├── sqlite/
-│   ├── schema.prisma          # Local development schema (provider = "sqlite")
-│   ├── dev.db                 # Local SQLite database file (gitignored)
-│   └── migrations/            # SQLite development migrations
-│       └── 20261106_init/
-│           └── migration.sql
-└── postgresql/
-    ├── schema.prisma          # Production schema (provider = "postgresql")
-    └── migrations/            # PostgreSQL production migrations
-        └── 20261106_init/
-            └── migration.sql
-```
-
-#### Command Execution Standards
-All scripts, commands, and documentation strictly use these identical paths:
-- **Local SQLite Migration**:
-  `pnpm prisma migrate dev --schema=prisma/sqlite/schema.prisma`
-- **Local SQLite Client Generation**:
-  `pnpm prisma generate --schema=prisma/sqlite/schema.prisma`
-- **Production PostgreSQL Migration Deploy**:
-  `pnpm prisma migrate deploy --schema=prisma/postgresql/schema.prisma`
-- **Production PostgreSQL Client Generation**:
-  `pnpm prisma generate --schema=prisma/postgresql/schema.prisma`
-- **Schema Parity Verification**:
+#### Strict CLI Command Execution Standards
+All scripts, commands, and CI pipelines reference these configurations explicitly:
+- **Local Dev Migration**:
+  `pnpm prisma migrate dev --config=prisma.sqlite.config.ts`
+- **Local Client Generation**:
+  `pnpm prisma generate --config=prisma.sqlite.config.ts`
+- **Production Migration Deployment (CI)**:
+  `pnpm prisma migrate deploy --config=prisma.postgresql.config.ts`
+- **Production Client Generation (Build Pipeline)**:
+  `pnpm prisma generate --config=prisma.postgresql.config.ts`
+- **Domain Schema Parity Validation**:
   `pnpm tsx scripts/verify-schema-parity.ts`
 
-### 1.5 Automated Domain-Model Schema Parity Verification
+### 1.5 Client Separation & Production Bundling Isolation
 
-To prevent schema drift between `prisma/sqlite/schema.prisma` and `prisma/postgresql/schema.prisma`, the build and CI pipelines execute `scripts/verify-schema-parity.ts`.
+To prevent native SQLite binaries (`better-sqlite3`) from being bundled into Vercel production serverless lambdas, client factories are isolated:
 
-#### Parity Verification Algorithm
-The verification script does **not** perform a naive text comparison or expect identical raw ASTs, because provider directives and connection configurations naturally differ. Instead, it extracts the Prisma DMMF (Data Model Meta Format) from both schemas using `@prisma/internals` and verifies **Domain-Model Equivalence**:
+- **`lib/db/sqlite.ts`** (Loaded only in local development):
+  ```typescript
+  import Database from 'better-sqlite3'
+  import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+  import { PrismaClient } from './generated/sqlite'
 
-1. **Model Sets**: The set of model names in SQLite must match PostgreSQL exactly.
-2. **Field Definitions**: For every model, field names, scalar types, relation types, optionality (nullable vs. required), and array attributes must match identically.
-3. **Relational Constraints**: Relation names, foreign key fields (`fields`), target referenced fields (`references`), and referential cascade actions (`onDelete: Cascade` or `onDelete: SetNull`) must match.
-4. **Indexes & Uniqueness**: All `@id`, `@unique`, `@@unique`, and `@@index` annotations must be defined on identical combinations of fields.
-5. **Default Expressions**: Default values (`now()`, `cuid()`, boolean literals, integer constants) must match.
+  const db = new Database('./prisma/sqlite/dev.db')
+  const adapter = new PrismaBetterSqlite3(db)
+  export const sqlitePrisma = new PrismaClient({ adapter })
+  ```
 
-#### Allowed Provider-Specific Differences
-- The `datasource db` block: `provider = "sqlite"` vs. `provider = "postgresql"`, and local `file:` paths vs. `env("DATABASE_URL")`.
-- Native PostgreSQL Enums: In PostgreSQL, `enum Role` generates a native PostgreSQL enum type (`CREATE TYPE "Role" AS ENUM ('STUDENT', 'ADMIN')`). In SQLite, Prisma generates a `TEXT` column. The parity script recognizes this provider mapping as equivalent.
+- **`lib/db/postgresql.ts`** (Loaded in staging & production):
+  ```typescript
+  import { Pool } from 'pg'
+  import { PrismaPg } from '@prisma/adapter-pg'
+  import { PrismaClient } from './generated/postgresql'
 
-### 1.6 SQLite Enum Limitations & Multi-Layer Safeguards
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const adapter = new PrismaPg(pool)
+  export const postgresPrisma = new PrismaClient({ adapter })
+  ```
 
-SQLite lacks a native database `ENUM` type. When compiling `enum Role`, SQLite creates an unconstrained `TEXT` column. If an attacker bypassed the application layer and wrote directly to the SQLite file, arbitrary strings could be inserted.
+- **`lib/db/index.ts`** (Client Exporter):
+  ```typescript
+  import type { PrismaClient } from './generated/sqlite' // Domain types match identically
 
-The architecture enforces four defense-in-depth safeguards:
-1. **Prisma Client Compile-Time Typing**: Generated Prisma Client bindings enforce `Role.STUDENT` | `Role.ADMIN` at the TypeScript compile level.
-2. **Zod Validation at Ingestion Boundaries**: All Server Actions and API endpoints validate input against Zod schemas (`z.nativeEnum(Role)` or `z.enum(["STUDENT", "ADMIN"])`), halting invalid payloads before they reach Prisma.
-3. **Explicit SQLite Check Constraint**: The initial SQLite migration DDL appends a table check constraint:
-   ```sql
-   CONSTRAINT "User_role_check" CHECK ("role" IN ('STUDENT', 'ADMIN'))
-   ```
-4. **Runtime Domain Guard**: Whenever authentication state is read, `requireAdmin()` and `getSession()` explicitly assert that `user.role === Role.ADMIN` or `user.role === Role.STUDENT`, immediately rejecting unlisted values.
+  const isProd = process.env.NODE_ENV === 'production' || process.env.DATABASE_PROVIDER === 'postgresql'
+
+  export const prisma: PrismaClient = isProd
+    ? (await import('./postgresql')).postgresPrisma
+    : (await import('./sqlite')).sqlitePrisma
+  ```
+
+### 1.6 Automated Domain-Model Schema Parity Verification
+
+To guarantee that domain schemas never drift, `scripts/verify-schema-parity.ts` runs during pre-commit checks and CI workflows:
+
+1. **Extraction**: Loads the Prisma DMMF (Data Model Meta Format) of both schemas using `@prisma/internals` (pinned explicitly to `7.10.1` in `devDependencies`).
+2. **Domain-Model Equivalence Checks**:
+   - Model names in SQLite must match PostgreSQL exactly.
+   - For every model, field names, data types, nullability, and list modifiers must match identically.
+   - Relational definitions (`fields`, `references`, `onDelete: Cascade` / `SetNull`) must match.
+   - Unique constraints (`@unique`, `@@unique`) and indexes (`@@index`) must cover identical field sets.
+   - Default values (`cuid()`, `now()`, boolean constants) must match.
+3. **Allowed Documented Differences**:
+   - `datasource db` blocks: `provider = "sqlite"` vs. `provider = "postgresql"`.
+   - `generator client` output targets: `../../lib/db/generated/sqlite` vs. `../../lib/db/generated/postgresql`.
+   - Native Enums: In PostgreSQL, enums compile to native database enums. In SQLite, Prisma maps them to `TEXT`. The verification script recognizes this mapping as equivalent.
+
+### 1.7 Provider-Independent Administrator Bootstrapping
+
+To ensure administrator provisioning works identically across local SQLite and production PostgreSQL, the bootstrap logic is centralized in `scripts/bootstrap-admin.ts`:
+
+```typescript
+import { prisma } from '../lib/db'
+import { hashPassword } from '../features/authentication/lib/password'
+
+async function bootstrapAdmin() {
+  const email = process.env.ADMIN_BOOTSTRAP_EMAIL
+  const password = process.env.ADMIN_BOOTSTRAP_PASSWORD
+
+  if (!email || !password || password.trim().length < 15) {
+    throw new Error('ADMIN_BOOTSTRAP_EMAIL and ADMIN_BOOTSTRAP_PASSWORD (>= 15 chars) must be set')
+  }
+
+  const existingAdmin = await prisma.user.findFirst({
+    where: { role: 'ADMIN' },
+  })
+
+  if (existingAdmin) {
+    console.log(`[BOOTSTRAP] Administrator already exists (${existingAdmin.email}). Skipping.`)
+    return
+  }
+
+  const passwordHash = await hashPassword(password)
+  const admin = await prisma.user.create({
+    data: {
+      email,
+      passwordHash,
+      role: 'ADMIN',
+      isActive: true,
+    },
+  })
+
+  console.log(`[BOOTSTRAP] Successfully provisioned initial admin: ${admin.email}`)
+}
+
+bootstrapAdmin()
+  .catch((err) => {
+    console.error('[BOOTSTRAP ERROR]', err)
+    process.exit(1)
+  })
+  .finally(() => prisma.$disconnect())
+```
 
 ---
 
@@ -178,8 +289,9 @@ The architecture enforces four defense-in-depth safeguards:
 erDiagram
     USER ||--o| STUDENT_PROFILE : owns
     USER ||--o{ SESSION : maintains
-    USER ||--o{ PASSWORD_RESET_OTP : receives
+    USER ||--o{ SECURITY_OTP : receives
     USER ||--o{ ADMIN_AUDIT_LOG : executes
+    USER ||--o{ INTERNSHIP : verifies
 
     STUDENT_PROFILE ||--o| ACADEMIC_PROFILE : contains
     STUDENT_PROFILE ||--o| STUDENT_PREFERENCE : defines
@@ -204,11 +316,11 @@ erDiagram
 ```prisma
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../../lib/db/generated/sqlite"
 }
 
 enum Role {
@@ -216,8 +328,51 @@ enum Role {
   ADMIN
 }
 
+enum OtpPurpose {
+  PASSWORD_RESET
+  LOGIN_CHALLENGE
+  EMAIL_VERIFICATION
+}
+
+enum OrganizationType {
+  GOVERNMENT
+  CORPORATE
+  STARTUP
+  NGO
+  OTHER
+}
+
+enum WorkMode {
+  REMOTE
+  ONSITE
+  HYBRID
+}
+
+enum EngagementType {
+  INTERNSHIP
+  JOB
+  CONTRACT
+}
+
+enum WorkSchedule {
+  FULL_TIME
+  PART_TIME
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  SOURCE_CHECKED
+  APPLICATION_LINK_CHECKED
+  INDEPENDENTLY_VERIFIED
+}
+
+enum AcademicScoreType {
+  CGPA
+  PERCENTAGE
+}
+
 // -------------------------------------------------------------
-// 1. Identity, Session & Password Reset Model
+// 1. Identity, Session & Security OTP Model
 // -------------------------------------------------------------
 
 model User {
@@ -229,10 +384,11 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  studentProfile    StudentProfile?
-  sessions          Session[]
-  passwordResetOtps PasswordResetOtp[]
-  auditLogs         AdminAuditLog[]
+  studentProfile      StudentProfile?
+  sessions            Session[]
+  securityOtps        SecurityOtp[]
+  auditLogs           AdminAuditLog[]
+  verifiedInternships Internship[]    @relation("InternshipVerifier")
 
   @@index([email])
   @@index([role])
@@ -240,7 +396,7 @@ model User {
 
 model Session {
   id               String   @id @default(cuid())
-  sessionTokenHash String   @unique // SHA-256 hash of raw bearer token; prevents token leak on DB dump
+  sessionTokenHash String   @unique // SHA-256 hash of raw 256-bit bearer token
   userId           String
   expiresAt        DateTime // Sliding idle expiry (max 7 days) capped at 30 days absolute
   createdAt        DateTime @default(now())
@@ -253,21 +409,24 @@ model Session {
   @@index([expiresAt])
 }
 
-model PasswordResetOtp {
-  id             String    @id @default(cuid())
+model SecurityOtp {
+  id             String     @id @default(cuid())
   userId         String
-  hashedOtp      String    // SHA-256 hash of 6-digit numeric OTP
-  expiresAt      DateTime  // Strict 5-minute validity window
-  attempts       Int       @default(0) // Maximum 3 attempts before record invalidation
-  resendCooldown DateTime  // Cooldown timestamp: min 60s from dispatch
-  createdAt      DateTime  @default(now())
-  usedAt         DateTime? // Timestamp when successfully verified; null = unused
+  purpose        OtpPurpose // Strict purpose enforcement (no cross-purpose reuse)
+  keyedHmac      String     // Keyed HMAC-SHA-256(OTP_HMAC_SECRET_CURRENT, userId + ":" + purpose + ":" + rawOtp)
+  expiresAt      DateTime   // Strict 5-minute validity window
+  attempts       Int        @default(0) // Maximum 3 attempts before permanent revocation
+  resendCooldown DateTime   // Cooldown timestamp: min 60s from dispatch
+  createdAt      DateTime   @default(now())
+  usedAt         DateTime?  // Timestamp when successfully verified; null = unused
+  isRevoked      Boolean    @default(false)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([hashedOtp])
+  @@index([keyedHmac])
   @@index([expiresAt])
+  @@index([purpose])
 }
 
 // -------------------------------------------------------------
@@ -295,21 +454,21 @@ model StudentProfile {
 }
 
 model AcademicProfile {
-  id               String   @id @default(cuid())
-  studentProfileId String   @unique
-  collegeName      String?
-  degree           String?
-  specialization   String?
-  currentYear      String?  // e.g. "1st Year", "2nd Year", "3rd Year", "Final Year", "Fresh Graduate"
+  id                 String             @id @default(cuid())
+  studentProfileId   String             @unique
+  collegeName        String?
+  degree             String?
+  specialization     String?
+  currentYear        String?            // "1st Year" | "2nd Year" | "3rd Year" | "Final Year" | "Fresh Graduate"
   
   // Explicitly Separated Academic Score Representation
-  academicScoreValue Float?   // Numeric score, e.g. 8.5 or 85.0
-  academicScoreType  String?  // "CGPA" | "PERCENTAGE"
-  academicScoreScale Float?   // Base scale, e.g. 10.0 or 100.0 or 4.0
+  academicScoreValue Float?             // Numeric score, e.g. 8.5 or 85.0
+  academicScoreType  AcademicScoreType? // CGPA or PERCENTAGE
+  academicScoreScale Float?             // Base scale, e.g. 10.0 or 100.0 or 4.0
   
   // Enrollment Number removed per data minimization principles
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
   studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
 
@@ -371,9 +530,9 @@ model StudentPreferredLocation {
 }
 
 model StudentPreferredWorkMode {
-  id           String @id @default(cuid())
+  id           String   @id @default(cuid())
   preferenceId String
-  workMode     String // "remote" | "onsite" | "hybrid"
+  workMode     WorkMode
 
   preference StudentPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
 
@@ -381,9 +540,9 @@ model StudentPreferredWorkMode {
 }
 
 model StudentPreferredWorkSchedule {
-  id           String @id @default(cuid())
+  id           String       @id @default(cuid())
   preferenceId String
-  workSchedule String // "full_time" | "part_time"
+  workSchedule WorkSchedule
 
   preference StudentPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
 
@@ -395,54 +554,56 @@ model StudentPreferredWorkSchedule {
 // -------------------------------------------------------------
 
 model Internship {
-  id                  String   @id @default(cuid())
-  title               String
-  organization        String
-  organizationType    String   // "government" | "corporate" | "startup" | "ngo" | "other"
-  description         String
-  sector              String
-  workMode            String   // "remote" | "onsite" | "hybrid"
-  location            String?
-  engagementType      String   @default("internship") // "internship" | "job" | "contract"
-  workSchedule        String   @default("full_time")  // "full_time" | "part_time"
-  duration            String
+  id                      String             @id @default(cuid())
+  title                   String
+  organization            String
+  organizationType        OrganizationType   @default(CORPORATE)
+  description             String
+  sector                  String
+  workMode                WorkMode           @default(ONSITE)
+  location                String?
+  engagementType          EngagementType     @default(INTERNSHIP)
+  workSchedule            WorkSchedule       @default(FULL_TIME)
+  duration                String
 
   // Structured Compensation (Nullable isPaid distinguishes unknown from unpaid)
-  stipendAmount       Int?
-  stipendCurrency     String   @default("INR")
-  stipendPeriod       String   @default("month") // "hour" | "day" | "month" | "total"
-  isPaid              Boolean? // null = unknown, true = paid, false = unpaid
-  stipendRaw          String?  // Preserves ambiguous unparsed strings verbatim without fabricating numbers
+  stipendAmount           Int?
+  stipendCurrency         String             @default("INR")
+  stipendPeriod           String             @default("month") // "hour" | "day" | "month" | "total"
+  isPaid                  Boolean?           // null = unknown, true = paid, false = unpaid
+  stipendRaw              String?            // Preserves ambiguous unparsed strings verbatim without fabricating numbers
 
   // Lifecycle and Deadlines
-  applicationDeadline String?  // Strict ISO or YYYY-MM-DD verified in IST
-  status              String   @default("active") // "active" | "archived" | "draft"
-  postedAt            DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  applicationDeadline     String?            // Strict ISO or YYYY-MM-DD verified in IST
+  status                  String             @default("active") // "active" | "archived" | "draft"
+  postedAt                DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
 
   // Provenance & Neutral Application Destination
   sourceOrganization      String
-  sourceType              String    // "official_organization" | "government_portal" | "partner" | "community" | "other"
+  sourceType              String             // "official_organization" | "government_portal" | "partner" | "community" | "other"
   sourceUrl               String?
-  applicationUrl          String?   // Neutral destination URL; does not prejudge authenticity
-  verificationStatus      String    @default("unverified") // "unverified" | "source_checked" | "application_link_checked" | "independently_verified"
+  applicationUrl          String?            // Neutral destination URL; does not prejudge authenticity
+  verificationStatus      VerificationStatus @default(UNVERIFIED)
   lastVerifiedAt          DateTime?
-  verifiedByAdminId       String?   // Tracks which admin performed the verification
-  verificationEvidenceUrl String?   // Direct URL to registry, gazette, or verification proof
-  verificationNotes       String?   // Specific audit notes defining exactly what was verified
+  verifiedByAdminId       String?            // Relational foreign key
+  verificationEvidenceUrl String?            // Direct URL to registry, gazette, or verification proof
+  verificationNotes       String?            // Specific audit notes defining exactly what was verified
 
-  // Relational Requirements (Replacing unsupported SQLite scalar lists)
-  mandatoryEducations   InternshipMandatoryEducation[]
-  preferredEducations   InternshipPreferredEducation[]
-  requiredSkills        InternshipSkill[]
-  eligibleAcademicYears InternshipAcademicYear[]
-  savedByStudents       SavedInternship[]
-  auditLogs             AdminAuditLog[]
+  // Relational Relations
+  verifiedByAdmin         User?                          @relation("InternshipVerifier", fields: [verifiedByAdminId], references: [id], onDelete: SetNull)
+  mandatoryEducations     InternshipMandatoryEducation[]
+  preferredEducations     InternshipPreferredEducation[]
+  requiredSkills          InternshipSkill[]
+  eligibleAcademicYears   InternshipAcademicYear[]
+  savedByStudents         SavedInternship[]
+  auditLogs               AdminAuditLog[]
 
   @@index([status])
   @@index([organizationType])
   @@index([workMode])
   @@index([sector])
+  @@index([verifiedByAdminId])
 }
 
 model InternshipSkill {
@@ -531,297 +692,265 @@ model AdminAuditLog {
 }
 ```
 
-### 2.3 PostgreSQL Schema Alignment (`prisma/postgresql/schema.prisma`)
+### 2.3 PostgreSQL Schema Specification (`prisma/postgresql/schema.prisma`)
 
-`prisma/postgresql/schema.prisma` is identical in structure to `prisma/sqlite/schema.prisma`, with the sole distinction of the datasource block:
+`prisma/postgresql/schema.prisma` is structurally identical to `prisma/sqlite/schema.prisma`, with the sole distinction of the datasource block and output target:
 
 ```prisma
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../../lib/db/generated/postgresql"
 }
 
-enum Role {
-  STUDENT
-  ADMIN
-}
-
-// [All models identical to Section 2.2]
+// [All Enums and Models identical to Section 2.2]
 ```
 
 ---
 
 ## 3. Authentication & Password Security Architecture
 
-### 3.1 Authentication Strategy Evaluation: Better Auth vs. Custom Session Engine
+### 3.1 Better Auth vs. Custom Authentication: Transactional & Operational Analysis
 
-#### Clarification on Better Auth Capabilities
-Better Auth provides extensive configurability through `@better-auth/prisma-adapter` and its `schema` mapping options. It **does support** mapping custom model names (e.g. mapping internal users to `User`) and custom field names. The rejection of Better Auth cannot be based on alleged table-naming inflexibility.
+#### Analysis of Better Auth Hooks and the Transaction Boundary Problem
+Better Auth provides extensible hooks (`databaseHooks: { user: { create: { after: async (user) => { ... } } } }`) and a Prisma adapter. It is technically capable of invoking application logic upon user registration.
 
-#### Objective 8-Dimension Head-to-Head Comparison
+However, an in-depth analysis of the **database transaction boundary** reveals a critical operational vulnerability:
+- Better Auth's `after` hook executes *after* the core `user` and `account` records have been committed to the database.
+- Better Auth does **not** wrap external application hooks inside the same atomic database transaction as credential creation.
+- If the creation of `StudentProfile` or `AcademicProfile` subsequently fails (e.g., due to database constraint violation, validation error, or container crash), the user account and password hash already exist in the database.
+- This creates an **orphaned user identity**: a user with valid login credentials but no linked student profile. When this user subsequently logs in, profile-dependent recommendation queries crash or enter indeterminate fallback states.
+- Reverting this state in Better Auth requires asynchronous compensation logic (`await prisma.user.delete(...)`), which itself can fail if the database connection drops, permanently corrupting data integrity.
 
-| Dimension | Option A: Better Auth | Option B: Custom Database-Backed Sessions (Selected) | Evaluation & Project Fit |
-| :--- | :--- | :--- | :--- |
-| **1. Next.js 14 App Router Fit** | Exposes route handler at `/api/auth/[...all]`. Client React hooks (`useSession`) and server helpers (`auth.api.getSession`). | Direct Next.js 14 Server Actions (`"use server"`), native `cookies()` API, and React Server Components. | **Option B** provides zero-waterfall, server-only data fetching without requiring client-side SDK wrappers or API route hops. |
-| **2. Prisma 7 Compatibility** | Supports Prisma adapter, but updates depend on Better Auth upstream adapter releases tracking Prisma 7 API modifications. | Direct Prisma Client invocations (`prisma.user.findUnique`, `prisma.session.create`). Zero adapter indirection. | **Option B** eliminates third-party adapter compatibility lag when maintaining Prisma 7 LTS. |
-| **3. Dual SQLite & PostgreSQL Support** | Supports both providers through Prisma adapter configurations. | Native Prisma queries execute identically on SQLite (`prisma/sqlite`) and PostgreSQL (`prisma/postgresql`). | **Tie**: Both options support dual-provider setups cleanly. |
-| **4. Session Revocation Mechanics** | Supported via API methods (`revokeSession`, `revokeAllSessions`). | Deterministic, atomic SQL operations: `prisma.session.delete()` or `prisma.session.deleteMany({ where: { userId } })`. | **Option B** gives complete, direct control over instantaneous cross-device revocation on role change or account disablement. |
-| **5. Password Reset Flow** | Native support with reset token generation and callback handlers (`sendResetPassword`). | Handled via custom `PasswordResetOtp` model with SHA-256 hashed OTPs, 5-minute expiry, and resend throttling. | **Option A** has lower initial development friction; **Option B** requires maintaining custom OTP lifecycle code. |
-| **6. Email Verification Flow** | Built-in email verification token lifecycle. | Requires dedicated verification token logic or OTP verification service. | **Option A** provides turnkey email verification; **Option B** requires explicit application-level flows. |
-| **7. Maintenance Burden** | Low initial boilerplate, but ongoing maintenance involves tracking upstream library breaking changes, plugin deprecations, and schema version bumps. | High initial development and auditing burden. Maintenance is self-contained (~250 lines of auditable TypeScript) with zero external auth framework dependencies. | **Option A** reduces lines of code; **Option B** reduces long-term dependency volatility. |
-| **8. Security Responsibilities** | Handled primarily by Better Auth library maintainers (cookie security, token rotation, timing-safe checks). | **Assumed entirely by our engineering team**: Must implement Argon2id hashing, CSPRNG token generation, SHA-256 token hashing, constant-time verification, cookie flags, and rate limiting. | **Option A** delegates security implementation; **Option B** mandates rigorous, verifiable internal security engineering. |
+#### The Native Transaction Boundary in Custom Authentication
+In contrast, a native Next.js Server Action (`registerAction`) executes the entire onboarding lifecycle within a single ACID transaction:
 
-#### Architectural Decision & Justification of Security Burden
-We select **Option B: Custom Server-Managed Sessions with Argon2id and SHA-256 Token Hashing**.
+```typescript
+await prisma.$transaction(async (tx) => {
+  const user = await tx.user.create({
+    data: { email, passwordHash, role: Role.STUDENT },
+  })
+  const profile = await tx.studentProfile.create({
+    data: { userId: user.id, fullName },
+  })
+  await tx.academicProfile.create({
+    data: { studentProfileId: profile.id, degree, currentYear },
+  })
+})
+```
+*Operational Guarantee*: If profile or academic creation encounters an error, the database engine rolls back the entire transaction. No partial user record is ever created.
 
-**Justification for the Assumed Security & Maintenance Burden**:
-1. **Atomic Progressive Onboarding Transactions**: Student registration in FLW PM Internship requires atomically creating the `User`, the `StudentProfile`, and initializing the `AcademicProfile` inside a single ACID `prisma.$transaction()`. Third-party authentication frameworks enforce decoupled user-creation lifecycles that necessitate external database webhooks or post-registration redirect steps, introducing partial-state failure risks during onboarding.
-2. **Zero Dependency Volatility for Long-Term Enterprise Platform**: In late 2026, avoiding dependencies on evolving third-party auth abstraction layers ensures the core authentication engine remains permanently stable across Next.js and Prisma major upgrades.
-3. **Transparent Auditing & Edge Decoupling**: The custom session engine operates cleanly within Next.js 14 Server Actions with zero edge runtime bundling issues, direct database access, and 100% visible, testable cryptographic code.
+#### The Seven Maintenance Responsibilities of Custom Authentication
+Selecting custom authentication means the engineering team explicitly assumes responsibility for maintaining:
+1. Modern OWASP password policies and Argon2id cost parameter benchmarks.
+2. 256-bit CSPRNG bearer token generation and SHA-256 database token hashing.
+3. Decoupled session expiration: 30-day cookie ceiling with read-only Server Component checks and Server Action renewals.
+4. Keyed HMAC-SHA-256 OTP generation, dual-key rotation, 5-minute expiry, and single-use revocation.
+5. Atomic dual-signal rate limiting (IP and account) with progressive exponential delays.
+6. CSRF validation on Next.js Server Actions.
+7. Automated daily cron cleanup of expired sessions and revoked OTPs.
 
-To safely assume this security burden, the implementation strictly abides by the hardened cryptographic standards specified in Sections 3.2, 3.3, 3.4, and 5.
+*Alternative Viability Note*: If maintaining these seven responsibilities becomes impractical during Phase 5.4C, **Better Auth remains a viable fallback** provided the onboarding flow is split into a two-step wizard (account registration first, followed by a mandatory profile onboarding gate before platform entry).
 
 ---
 
-### 3.2 Password Hashing: Argon2id Specification
+### 3.2 Password Policy & Argon2id Concurrency Validation
 
-#### Rejection of `bcryptjs`
-`bcryptjs` is rejected for production password storage due to two major technical liabilities:
-- **72-Byte Truncation Vulnerability**: The underlying bcrypt algorithm silently truncates passwords after 72 bytes. Any characters beyond 72 bytes are completely ignored during hashing, meaning `CorrectHorseBatteryStaple12345...[72 bytes]ABC` and `CorrectHorseBatteryStaple12345...[72 bytes]XYZ` generate identical password hashes.
-- **Vulnerability to GPU/ASIC Acceleration**: Bcrypt uses only 4 KiB of state memory. Modern GPUs and ASICs can parallelize billions of bcrypt computations per second, rendering it far less resistant to offline cracking than memory-hard algorithms.
+#### Modern OWASP Password Policy
+In accordance with current [OWASP Authentication Guidelines](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html):
+- **Minimum 15 Characters**: Required for all password-only accounts (when MFA is not mandated).
+- **No Forced Composition Rules**: The system does **not** mandate arbitrary combinations of uppercase, lowercase, numbers, or special characters. Forced composition leads to predictable pattern substitutions (e.g. `P@ssword1!`) while irritating users.
+- **Support for Long Passphrases & Unicode**: Allows passphrases up to **128 characters**, including spaces, punctuation, and Unicode characters (e.g. `correct horse battery staple`).
+- **Common-Password Screening**: Registration and password resets screen inputs against a curated list of the top 10,000 compromised passwords and dictionary terms, rejecting known weak choices.
 
-#### Argon2id Configuration & OWASP-Recommended Parameters
-The platform adopts **Argon2id** (the hybrid variant of Argon2 combining Argon2d's resistance to GPU cracking with Argon2i's resistance to side-channel cache timing attacks).
+#### Argon2id Configuration & Concurrency Validation
+The platform adopts **Argon2id** (hybrid data-dependent and data-independent memory passes):
 
 ```typescript
 import argon2 from 'argon2'
 
-export const ARGON2_OPTIONS: argon2.Options = {
+export const PROVISIONAL_ARGON2_OPTIONS: argon2.Options = {
   type: argon2.argon2id,
-  memoryCost: 65536, // 64 MiB (65,536 KiB)
+  memoryCost: 65536, // 64 MiB (65,536 KiB) - Provisional Baseline
   timeCost: 3,       // 3 iterations
-  parallelism: 1,    // 1 thread on serverless single-vCPU lambdas (prevents thread contention)
+  parallelism: 1,    // 1 thread (single-vCPU serverless lambda optimization)
   hashLength: 32,    // 256-bit output hash
 }
 ```
 
-- **Memory Cost ($m$)**: $65536\text{ KiB}$ ($64\text{ MiB}$). In Vercel serverless environments with a default of 1024 MiB RAM, 64 MiB consumes $<6.5\%$ of container memory, completely safe for concurrency while forcing attackers to dedicate massive RAM per attempt.
-- **Time Cost ($t$)**: $3$ iterations.
-- **Parallelism ($p$)**: Set to $1$ for serverless lambda environments to match single-vCPU execution slices and eliminate context-switching overhead (can be set to $4$ in multi-core dedicated environments).
-- **Salt Generation**: Cryptographically secure 16-byte random salt generated automatically by `argon2` via Node CSPRNG (`crypto.randomBytes(16)`).
-
-#### Password Constraints
-- **Student Accounts**: Minimum 8 characters, maximum 128 characters. Must contain at least one uppercase letter, one lowercase letter, and one number.
-- **Administrator Accounts**: Minimum 12 characters, maximum 128 characters. Must contain at least one uppercase letter, one lowercase letter, one number, and one special character.
-- **Maximum Length Enforcement (128 Characters)**: Strictly enforced at Zod schema ingestion. This eliminates bcrypt's 72-byte truncation flaw while preventing CPU-exhaustion denial-of-service attacks caused by submitting multi-megabyte string payloads to the hashing function.
-
-#### Runtime Benchmarking Specification
-- **Target Performance Window**: 200ms to 400ms per verification on the target Vercel Node 20/22 runtime environment.
-- **Phase 5.4C Benchmark Script (`scripts/benchmark-argon2.ts`)**: Measures mean hashing and verification latency across 50 iterations. If latency on standard Vercel serverless instances exceeds 500ms (risking request timeout during cold starts), memory cost will be adjusted to $47104\text{ KiB}$ ($46\text{ MiB}$) with $t=3$, which remains within OWASP acceptable boundaries.
-- **Deployment Compatibility**: The `argon2` package utilizes precompiled native Node-API binaries for Linux x64/arm64 (Vercel) and Windows/macOS (dev). Fallback: If native compilation is ever restricted in a specialized edge sandbox, `@node-rs/argon2` or WASM-compiled `hash-wasm` serves as the drop-in fallback.
+- **Provisional Status**: The parameters ($m=64\text{ MiB}$, $t=3$, $p=1$) represent a **provisional baseline** subject to load testing.
+- **Serverless Concurrency & Memory Pressure**: In a serverless container with a default allocation of 1024 MiB RAM, $N$ concurrent login requests consume $N \times 64\text{ MiB}$ of RAM. If 10 concurrent requests arrive, peak memory reaches 640 MiB ($62.5\%$ of container allocation).
+- **Critical Execution Order**: **Rate limiting must evaluate and reject requests BEFORE Argon2id runs.** If a client IP or target account exceeds rate limits, the request is rejected immediately at $<1\text{ ms}$ with an HTTP 429 response, allocating zero Argon2 memory buffers.
+- **Fallback Configuration**: If concurrent load testing in Phase 5.4C demonstrates container memory pressure or latency exceeding 400ms during lambda cold starts, memory cost will be adjusted to **$32768\text{ KiB}$ ($32\text{ MiB}$)** or **$47104\text{ KiB}$ ($46\text{ MiB}$)** with $t=3$, halving memory consumption while remaining well above OWASP minimums.
 
 ---
 
 ### 3.3 Session-Token Hashing vs. Password Hashing: Critical Architectural Distinction
 
-> [!CAUTION]
-> **Do Not Confuse Password Hashing with Session-Token Hashing**
-> Password hashing and session-token hashing serve fundamentally different threat models and require opposite cryptographic performance characteristics:
-
 | Property | Password Hashing (Argon2id) | Session-Token Hashing (SHA-256) |
 | :--- | :--- | :--- |
-| **Entropy Source** | **Low Entropy**: Human-chosen passwords (vulnerable to dictionary lookups and credential stuffing). | **High Entropy**: Cryptographically secure pseudo-random generator ($256\text{ bits}$ of true entropy). |
+| **Entropy Source** | **Low Entropy**: Human-chosen passwords (vulnerable to dictionary lookups). | **High Entropy**: Cryptographically secure pseudo-random generator ($256\text{ bits}$ of true entropy). |
 | **Primary Threat** | Offline dictionary and rainbow-table attacks against leaked database password dumps. | Database dump exposure leading to immediate bearer token theft and session hijacking. |
 | **Algorithm Class** | **Memory-hard & computationally slow** (Argon2id: 64 MiB, $t=3$, $\approx 300\text{ ms}$). | **Fast, collision-resistant cryptographic hash** (SHA-256: 0 MiB, $<0.05\text{ ms}$). |
-| **Execution Frequency** | Executed **only on login and password reset** (rare events). | Executed on **every single authenticated HTTP request** to verify the bearer cookie. |
+| **Execution Frequency** | Executed **only on login and password reset** (infrequent events). | Executed on **every single authenticated HTTP request** to verify the bearer cookie. |
 | **Why You Cannot Swap Them** | Using SHA-256 for passwords leaves human passwords trivially crackable on GPUs ($10^{10}\text{ hashes/sec}$). | Using Argon2id for session tokens would add $300\text{ ms}$ of latency to **every page load**, exhausting serverless concurrency! |
-
-#### The 4-Step Session Token Protocol
-1. **Token Generation (256 Bits of CSPRNG Entropy)**:
-   ```typescript
-   import crypto from 'node:crypto'
-   const rawBearerToken = crypto.randomBytes(32).toString('hex') // 64 hex characters
-   ```
-2. **Database Storage (One-Way SHA-256 Hash)**:
-   ```typescript
-   const sessionTokenHash = crypto.createHash('sha256').update(rawBearerToken).digest('hex')
-   await prisma.session.create({
-     data: {
-       sessionTokenHash,
-       userId: user.id,
-       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7-day idle window
-     },
-   })
-   ```
-3. **Cookie Transmission (Raw Bearer Token in Secure Cookie)**:
-   The server issues `rawBearerToken` to the client browser inside an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. The raw token is **never stored** in the database.
-4. **Request Verification (Fast SHA-256 Lookup)**:
-   On inbound requests, the server hashes the cookie value with SHA-256 in $<0.05\text{ ms}$ and queries:
-   ```typescript
-   const tokenHash = crypto.createHash('sha256').update(cookieToken).digest('hex')
-   const session = await prisma.session.findUnique({
-     where: { sessionTokenHash: tokenHash },
-     include: { user: true },
-   })
-   ```
-   *Security Result*: If the database is compromised, an attacker obtains only SHA-256 hashes of high-entropy random data. Because $2^{256}$ entropy cannot be brute-forced or looked up in rainbow tables, the attacker cannot synthesize the valid browser cookies needed to hijack active sessions.
-
----
-
-### 3.4 Centralized Cookie Security & Environment Awareness
-
-To prevent naming discrepancies across middleware, server actions, and layout guards, cookie management is centralized in `features/authentication/lib/auth-cookie.ts`:
-
-```typescript
-export function getSessionCookieName(): string {
-  return process.env.NODE_ENV === 'production' ? '__Host-flw-session' : 'flw-session'
-}
-
-export function getSessionCookieOptions(maxAgeSeconds: number = 7 * 24 * 60 * 60) {
-  const isProd = process.env.NODE_ENV === 'production'
-  return {
-    name: getSessionCookieName(),
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'lax' as const,
-    path: '/',
-    maxAge: maxAgeSeconds,
-  }
-}
-```
-
-- **`__Host-` Prefix Enforcement**: In production, the `__Host-` prefix enforces that the cookie must be delivered over HTTPS, cannot be overwritten by subdomains, and must be scoped strictly to path `/`.
-- **Universal Import**: `middleware.ts`, `loginAction`, `logoutAction`, and `getSession()` import and reference `getSessionCookieName()` exclusively.
 
 ---
 
 ## 4. Rate Limiting, Account Protection & OTP Security Architecture
 
-### 4.1 Distributed Rate Limiting (Production vs. Local Development)
+### 4.1 Cryptographically Hardened OTP Security (Keyed HMAC-SHA-256)
 
-In serverless environments (Vercel), in-memory process counters fail because lambda instances scale horizontally and isolate process memory.
-
-#### Production Architecture: Upstash Redis over Stateless HTTP REST
-- **Technology**: `@upstash/ratelimit` with `@upstash/redis`.
-- **Stateless HTTP REST**: Uses connectionless HTTPS REST endpoints (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). This prevents database connection pool exhaustion when hundreds of serverless lambdas execute concurrently.
-- **Algorithm**: Sliding window counter (`Ratelimit.slidingWindow(limit, window)`).
-
-#### Local Development Fallback: In-Memory / SQLite Sliding Window
-In local development, the application checks `process.env.UPSTASH_REDIS_REST_URL`. If unset, it routes through an in-memory or SQLite sliding-window adapter (`DevRateLimiter`) implementing the identical `limit(identifier: string)` interface, enabling zero-cloud local testing.
-
-### 4.2 Dual-Signal Rate Limiting & Anti-Lockout Defense
-
-To defeat credential stuffing while preventing attackers from deliberately locking out victims' accounts:
-
-1. **Signal 1: Client IP Rate Limit**:
-   - Limit: **20 login attempts per 15 minutes** per IP address.
-   - Purpose: Neutralizes rapid automated credential stuffing and bot sweeps.
-2. **Signal 2: Account / Email Rate Limit**:
-   - Limit: **5 failed attempts per 15 minutes** per target email address.
-3. **Anti-Lockout Protection (No Permanent Denial-of-Service)**:
-   - When the 5-attempt threshold is reached, the application **never permanently locks the account**. Permanent lockouts allow attackers to deny service to valid users simply by guessing wrong passwords.
-   - Instead, the system triggers **progressive exponential delay** (5s $\rightarrow$ 15s $\rightarrow$ 30s) and sends an automated security notification to the user's email with a password reset link.
-4. **Anti-Enumeration Responses**:
-   - Credential validation returns the identical generic error message: *"Invalid email or password."*
-   - Execution timing between "user not found" and "incorrect password" is artificially equalized to prevent side-channel username enumeration.
-
-### 4.3 Password Reset & Verification OTP Security
-
-#### Transactional Email Provider: Implementation Dependency
-The transactional email provider is an **external implementation dependency** isolated behind the `EmailService` interface:
+#### Zero-Padded CSPRNG Generation
+To eliminate range bias and guarantee that OTPs beginning with zero are uniformly generated across the entire $10^6$ search space:
 
 ```typescript
-export interface EmailService {
-  sendPasswordResetOtp(to: string, otp: string): Promise<{ success: boolean }>
-  sendSecurityAlert(to: string, message: string): Promise<{ success: boolean }>
+import crypto from 'node:crypto'
+
+export function generateNumericOtp(): string {
+  // Generates a uniform integer from 0 to 999999 and zero-pads to 6 digits
+  return crypto.randomInt(0, 1000000).toString().padStart(6, '0')
 }
 ```
 
-- **Production Provider**: **Resend** (or AWS SES / Postmark via `@react-email`), configured via `RESEND_API_KEY` and `EMAIL_FROM`.
-- **Local Development**: `ConsoleEmailProvider` logs the generated OTP directly to the terminal stdout with zero external network dependencies.
+#### Keyed HMAC-SHA-256 Storage
+A plain unkeyed hash like `SHA-256(rawOtp)` allows an attacker who leaks the database to precompute all $1,000,000$ values in $< 10\text{ ms}$, cracking the OTP offline. To prevent this, OTPs are stored as a **keyed HMAC-SHA-256** using a server-held secret pepper (`OTP_HMAC_SECRET_CURRENT`):
 
-#### Hardened OTP Security Specification
-1. **Cryptographic Generation**: 6-digit numeric OTP generated via `crypto.randomInt(100000, 1000000).toString()`.
-2. **Hashed Storage**: Plaintext OTP is **never persisted**. Stored as a **SHA-256 hash** (`crypto.createHash('sha256').update(rawOtp).digest('hex')`) in the `PasswordResetOtp` table.
-3. **Strict 5-Minute Lifetime**: `expiresAt = now() + 5 minutes`. Expired records are immediately rejected.
-4. **Maximum 3 Verification Attempts**: The `attempts` counter increments on each failed submission. If `attempts >= 3`, the OTP is permanently invalidated (`usedAt = now()`).
-5. **Immediate Invalidation on Success**: Upon successful password reset, `usedAt` is set to `now()`, and all other active OTP records for that user are deleted.
+```typescript
+export function computeOtpHmac(userId: string, purpose: string, rawOtp: string, secret: string): string {
+  const payload = `${userId}:${purpose}:${rawOtp}`
+  return crypto.createHmac('sha256', secret).update(payload).digest('hex')
+}
+```
 
-#### Anti-Flooding & Harassment Defenses (Preventing OTP Spam)
-To prevent an attacker from spamming a victim's email inbox:
-- **Per-Account Resend Cooldown**: Minimum **60 seconds** cooldown between OTP dispatches for the same account (`resendCooldown = now() + 60s`). Subsequent requests within 60s are silently suppressed.
-- **Hourly Account Cap**: Maximum **3 OTP emails per hour** per email address. Requests exceeding 3/hour are rejected.
-- **IP Request Limit**: Maximum **5 OTP requests per 15 minutes** per client IP.
-- **Uniform Response**: The password-reset request endpoint always returns: *"If an account is associated with this email, a verification code has been dispatched."* regardless of whether the email exists.
+- **Cryptographic Binding**: The HMAC binds `userId`, `purpose`, and `rawOtp`, preventing cross-user collisions and cross-purpose replay attacks.
+- **Dual-Key Zero-Downtime Rotation**:
+  - `OTP_HMAC_SECRET_CURRENT`: Used to sign all newly issued OTPs.
+  - `OTP_HMAC_SECRET_PREVIOUS`: Checked as a fallback during the 5-minute rotation window.
+- **Constant-Time Verification**:
+  ```typescript
+  export function verifyOtpHmac(providedHmac: string, storedHmac: string): boolean {
+    const bufA = Buffer.from(providedHmac, 'hex')
+    const bufB = Buffer.from(storedHmac, 'hex')
+    if (bufA.length !== bufB.length) return false
+    return crypto.timingSafeEqual(bufA, bufB)
+  }
+  ```
+- **Lifecycle & Revocation**:
+  - Expiration: Strict 5-minute validity window (`expiresAt = now() + 5 minutes`).
+  - Attempt Ceiling: Maximum 3 verification attempts. On the 3rd failed attempt, `isRevoked = true` is set permanently.
+  - Single-Use: Upon successful verification, `usedAt = now()` is set immediately in an atomic update.
+
+### 4.2 Atomic Distributed Rate Limiting
+
+In Vercel serverless environments, rate limiting must be atomic to prevent race conditions across concurrent lambda invocations:
+
+- **Technology**: Upstash Redis via REST (`@upstash/ratelimit`).
+- **Atomic Operations**: Redis pipeline executing `INCR` and `EXPIRE` atomically (or sliding window Lua scripts) to guarantee that rapid concurrent requests cannot bypass counters.
+- **Signal 1: Client IP Rate Limit**: Maximum **20 login attempts per 15 minutes** per IP address.
+- **Signal 2: Account Rate Limit**: Maximum **5 failed attempts per 15 minutes** per email.
+- **Anti-Lockout Protection**: Never permanently locks an account. Enforces **progressive exponential delay** (5s $\rightarrow$ 15s $\rightarrow$ 30s) and triggers an automated security notification to the user's email with a password recovery code.
+
+### 4.3 Unified Account Recovery Email Flow
+
+The account recovery process is strictly unified around 6-digit numeric OTP verification:
+1. User requests password reset at `/forgot-password`.
+2. The server generates a zero-padded 6-digit OTP, stores its keyed HMAC in `SecurityOtp` (`purpose = PASSWORD_RESET`), and sends an email via `EmailService`.
+3. The email provides the 6-digit verification code (and an optional deep link `/reset-password?code=123456` that pre-fills the input).
+4. The user enters their new password ($\ge 15$ characters) and the OTP.
+5. Upon successful HMAC verification, the password hash is updated, the OTP is marked `usedAt = now()`, and all existing sessions for that user are revoked.
 
 ---
 
-## 5. Session Security & Account Lifecycle Rules
+## 5. Next.js 14 Compatible Session Lifecycle & Cookie Architecture
 
-### 5.1 Dual-Window Sliding Session Expiration Specification
+### 5.1 Decoupled Session Expiration & Read-Only Component Validation
 
-- **Idle Timeout**: **7 days** of inactivity.
-- **Absolute Maximum Lifetime**: **30 days** from session creation (`session.createdAt + 30 days`). Under no circumstances can a session remain active past 30 days, preventing indefinite persistence on active devices.
+> [!CRITICAL]
+> **Next.js 14 Invariant: Cookies Are Read-Only During Page Rendering**
+> Next.js 14 forbids calling `cookies().set(...)` inside Server Components or Layouts. Cookie mutations are permitted strictly inside **Server Actions** (`"use server"`) or **Route Handlers** (`app/api/.../route.ts`). Attempting to mutate cookies inside `getSession()` called by a page or layout throws a fatal runtime invariant error.
 
-#### Throttled Database Writes (1-Hour Threshold) & Browser Cookie Synchronization
-To eliminate unnecessary database writes on every HTTP request, the server updates `lastActiveAt` and extends `expiresAt` **only if more than 1 hour has elapsed** since `lastActiveAt`.
+#### The Decoupled Session Architecture
+To provide a smooth 7-day idle sliding expiration without violating Next.js 14 constraints:
 
-Whenever the server extends `expiresAt` in the database, it **must simultaneously re-issue the client browser cookie** with the matching updated `expires` and `maxAge` attributes:
-
-```typescript
-const ONE_HOUR_MS = 60 * 60 * 1000
-const now = Date.now()
-
-if (now - session.lastActiveAt.getTime() > ONE_HOUR_MS) {
-  const maxLifetimeMs = session.createdAt.getTime() + 30 * 24 * 60 * 60 * 1000
-  const idleLifetimeMs = now + 7 * 24 * 60 * 60 * 1000
-  const newExpiresAt = new Date(Math.min(idleLifetimeMs, maxLifetimeMs))
-
-  // 1. Update Database Record
-  await prisma.session.update({
-    where: { id: session.id },
-    data: { lastActiveAt: new Date(now), expiresAt: newExpiresAt },
-  })
-
-  // 2. Synchronize Browser Cookie Expiration
-  const remainingSeconds = Math.max(0, Math.floor((newExpiresAt.getTime() - now) / 1000))
-  cookies().set(getSessionCookieName(), cookieToken, {
-    ...getSessionCookieOptions(remainingSeconds),
-    expires: newExpiresAt,
-  })
-}
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                        BROWSER COOKIE LAYER                            │
+│  • Cookie issued at Login (Server Action): maxAge = 30 days            │
+│  • Cookie name: __Host-flw-session (prod) / flw-session (dev)          │
+│  • HttpOnly, Secure, SameSite=Lax, Path=/                              │
+│  • Represents the absolute 30-day maximum session lifetime             │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+                                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                      DATABASE SESSION RECORD                           │
+│  • Session row tracks: sessionTokenHash, lastActiveAt, expiresAt       │
+│  • Initial expiresAt = createdAt + 7 days (idle window)                │
+│  • Maximum ceiling: cannot exceed createdAt + 30 days                  │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+                                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│              AUTHENTICATION VERIFICATION (SERVER COMPONENTS)           │
+│  1. Read cookie value via cookies().get() [Read-Only]                  │
+│  2. Hash token with SHA-256 (<0.05ms)                                  │
+│  3. Query DB: WHERE sessionTokenHash = hash AND expiresAt > NOW()      │
+│  4. If expired or not found -> Reject session, render public/login     │
+│  5. Asynchronous DB touch: if lastActiveAt > 1h ago, update DB         │
+│     (Executes background DB write WITHOUT touching browser cookies!)   │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+                                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                 COOKIE RENEWAL (SERVER ACTIONS ONLY)                   │
+│  • When a user executes a Server Action or visits /api/auth/refresh:   │
+│    Cookie is safely re-issued via cookies().set() with matching maxAge │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 5.2 Deterministic State Transitions & Session Revocation Matrix
+- **Universal Cookie Name Utility (`features/authentication/lib/auth-cookie.ts`)**:
+  ```typescript
+  export function getSessionCookieName(): string {
+    return process.env.NODE_ENV === 'production' ? '__Host-flw-session' : 'flw-session'
+  }
 
-| Lifecycle Event | Database Action | Session & Cookie Behavior | Client Experience |
+  export function getSessionCookieOptions(maxAgeSeconds: number = 30 * 24 * 60 * 60) {
+    const isProd = process.env.NODE_ENV === 'production'
+    return {
+      name: getSessionCookieName(),
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax' as const,
+      path: '/',
+      maxAge: maxAgeSeconds,
+    }
+  }
+  ```
+
+### 5.2 Deterministic State Transitions & Revocation Matrix
+
+| Lifecycle Event | Database Action | Cookie Mutation (Actions Only) | Client Experience |
 | :--- | :--- | :--- | :--- |
-| **Normal Login** | Generates 256-bit token; writes SHA-256 `sessionTokenHash` with `expiresAt = now() + 7 days`. | Sets `HttpOnly`, `Secure`, `SameSite=Lax` cookie. | Redirected to `/profile` or target redirect URL. |
+| **Normal Login** | Writes SHA-256 `sessionTokenHash` with `expiresAt = now() + 7 days`. | Sets cookie with `maxAge = 30 days`. | Redirected to `/profile` or target redirect URL. |
 | **Normal Logout** | `DELETE FROM Session WHERE sessionTokenHash = sha256(cookieToken)`. | Clears session cookie (`maxAge = 0`). | Redirected to `/login`. |
-| **Session Expiration** | Server identifies `expiresAt < now()`; deletes expired session record. | Clears session cookie. | Redirected to `/login?session_expired=true`. |
-| **Password Change** | Updates `User.passwordHash`. Executes `DELETE FROM Session WHERE userId = user.id`. | Clears existing cookie; issues single new session for current device. | Current device remains logged in; all other concurrent devices/browsers immediately revoked. |
-| **Role Change (`STUDENT` $\leftrightarrow$ `ADMIN`)** | Updates `User.role`. Executes `DELETE FROM Session WHERE userId = user.id`. | Clears session cookie on next request. | User forced to re-authenticate to obtain a session reflecting updated role permissions. |
-| **Account Disablement (`isActive = false`)** | Sets `User.isActive = false`. Executes `DELETE FROM Session WHERE userId = user.id`. | Clears session cookie on next request. | All active sessions terminated immediately. Subsequent logins rejected with suspension notice. |
-| **Account Deletion (Right to Erasure)** | `DELETE FROM User WHERE id = user.id`. Cascades delete to profile, academic, preferences, skills, bookmarks, and sessions. | Clears session cookie. | Permanent purge. Redirected to home page with confirmation notice. |
+| **Idle Timeout Expiry** | Database query detects `expiresAt < now()`; rejects request. | Cleared on next Server Action / login attempt. | Redirected to `/login?session_expired=true`. |
+| **Password Change** | Updates password hash. Executes `DELETE FROM Session WHERE userId = user.id`. | Re-issues single cookie for current device. | Current device stays logged in; all other devices immediately revoked. |
+| **Role Change** | Updates role. Executes `DELETE FROM Session WHERE userId = user.id`. | Cleared on next Server Action. | User forced to re-authenticate to obtain updated permissions. |
+| **Account Disablement** | Sets `isActive = false`. Purges all sessions. | Cleared on next Server Action. | Immediate termination across all browsers. |
+| **Account Deletion** | `DELETE FROM User`. Cascades delete to all child tables. | Cleared on next Server Action. | Permanent purge. Redirected to home page. |
 
-### 5.3 Automated Expired Session Cleanup
+### 5.3 Automated Expired Session & OTP Cleanup
 
-While expired sessions fail lookup queries automatically, dead rows must be purged to maintain query performance:
-1. **Primary Production Mechanism: Scheduled Vercel Cron Job**:
-   - A serverless cron endpoint `/api/cron/cleanup-sessions` configured in `vercel.json` runs daily at 3 AM UTC (`schedule: "0 3 * * *"`).
-   - Protected via `Authorization: Bearer ${CRON_SECRET}` header.
-   - Executes:
-     ```sql
-     DELETE FROM "Session" WHERE "expiresAt" < NOW();
-     DELETE FROM "PasswordResetOtp" WHERE "expiresAt" < NOW();
-     ```
-2. **Local Development Fallback: Probabilistic In-Line Purge**:
-   - In local development without cron infrastructure, a lightweight routine runs probabilistically (1% of login requests) in the background:
-     `if (Math.random() < 0.01) { void purgeExpiredRecords(); }`.
+- **Vercel Cron Job**: Configured in `vercel.json` hitting `/api/cron/cleanup-sessions` daily at 3 AM UTC (`schedule: "0 3 * * *"`), protected by `Authorization: Bearer ${CRON_SECRET}`:
+  ```sql
+  DELETE FROM "Session" WHERE "expiresAt" < NOW();
+  DELETE FROM "SecurityOtp" WHERE "expiresAt" < NOW() OR "isRevoked" = true;
+  ```
+- **Local Fallback**: Probabilistic in-line cleanup (1% of login actions) runs in the background during local development.
 
 ---
 
@@ -848,38 +977,15 @@ flowchart TD
 
 ### 6.1 Strict Layer Responsibilities
 
-> [!CRITICAL]
-> **Next.js 14 Edge Runtime Constraint: Zero Prisma in Middleware**
-> Next.js 14 Middleware executes inside the Vercel Edge Runtime. It cannot import Node.js native binary dependencies or the Prisma client. Attempting to run Prisma inside `middleware.ts` breaks edge compilation and creates catastrophic latency spikes.
-
 1. **Layer 1: Next.js 14 Edge Middleware (`middleware.ts`) — UX Gate Only**:
-   - Lightweight presence check for `getSessionCookieName()` on `/admin/:path*`.
-   - If missing: Immediately redirects to `/login?redirect=/admin`.
-   - **Boundary Truth**: Middleware presence check is an optimization to prevent unauthenticated users from loading admin asset bundles. **Middleware is NOT the security boundary**.
-2. **Layer 2: Server Layout & Page Guard (`app/admin/layout.tsx`) — View Security**:
-   - Runs in the standard **Node.js runtime**.
-   - Reads cookie, hashes token with SHA-256, and queries `Session` joining `User`.
-   - Enforces `user.role === Role.ADMIN` and `user.isActive === true`.
-   - If a student session reaches this layout, it halts rendering and renders an HTTP 403 Forbidden view.
+   - Zero Prisma access. Checks for cookie presence only.
+   - If missing on `/admin/:path*`, redirects to `/login?redirect=/admin`.
+2. **Layer 2: Server Layout Guard (`app/admin/layout.tsx`) — View Security**:
+   - Executes in the Node.js runtime. Validates SHA-256 session hash and asserts `user.role === 'ADMIN'` and `user.isActive === true`.
+   - Halts rendering and returns HTTP 403 Forbidden if unverified.
 3. **Layer 3: Server Action Guard (`requireAdmin()`) — Mutation Security**:
-   - Every administrative server action (e.g. `createInternshipAction`, `verifyListingAction`) begins with:
-     ```typescript
-     const adminUser = await requireAdmin()
-     ```
-   - Executes in the Node.js runtime.
-   - If an unauthorized client invokes the Server Action endpoint directly via POST RPC, `requireAdmin()` halts execution and throws an unauthorized exception.
-
-### 6.2 Controlled Administrator Provisioning
-
-1. **No Admin Assignment in Public Registration**:
-   - `registerAction` validates input using `StudentRegistrationSchema`, which omits the `role` field.
-   - The action hardcodes `role: Role.STUDENT` during user creation.
-2. **Environment-Protected Bootstrap Mechanism**:
-   - Initial administrative access is created strictly through `prisma/sqlite/seed.ts` via server environment variables:
-     - `ADMIN_BOOTSTRAP_EMAIL`
-     - `ADMIN_BOOTSTRAP_PASSWORD`
-   - **Idempotency**: The seed script checks if any user with `role: Role.ADMIN` exists. If found, it skips creation. It never overwrites an existing admin password.
-   - **Zero Default Passwords**: If `ADMIN_BOOTSTRAP_PASSWORD` is undefined, empty, or set to placeholder strings, the seed script throws an error and aborts.
+   - Every administrative Server Action begins with `const adminUser = await requireAdmin()`.
+   - Protects against direct POST RPC invocations that bypass layout rendering.
 
 ---
 
@@ -887,27 +993,26 @@ flowchart TD
 
 ### 7.1 Verification Status Taxonomy
 
-To preserve discovery platform transparency, verification statuses are strictly defined:
 - `unverified`: Default state. Listing details or external link submitted without independent check. Displays warning badge and external application disclaimer.
 - `source_checked`: The **organization identity, official website, and publishing provenance** have been verified as authentic and legitimate. **DOES NOT imply or confirm that the internship position is currently open or accepting applications**.
 - `application_link_checked`: The external application URL has been mechanically checked to ensure it resolves to a live, TLS-secured web page matching the claimed organization domain. **DOES NOT imply that applications are actively being reviewed or spots remain**.
 - `independently_verified`: The opportunity has been actively confirmed by platform administrators through direct employer communication, active cohort portal confirmation, or official public gazette during the current active recruitment cycle. Confirms BOTH source authenticity AND active recruitment status.
 
-### 7.2 Crucial Distinction: Source Authenticity vs. Current Opportunity Availability
+### 7.2 Crucial Distinction: Source Authenticity vs. Opportunity Availability
 - **Source Authenticity**: Confirms that the publishing organization is a legitimate legal entity or government body.
 - **Opportunity Availability**: Confirms that this specific internship listing is actively recruiting candidates right now.
 - *Rule*: Sourcing an opportunity from a genuine government portal in 2024 does **not** establish that it is accepting applications in 2026.
 
 ### 7.3 Detailed Audit of All Six Seed Listings
 
-| ID | Title & Organization | Source Type | Verification Status | Verification Evidence URL | Checked Date | Verified Scope & Audit Reality |
+| ID | Title & Organization | Source Type | Verification Status | Verification Evidence URL | Checked Date | Verified Scope & Evidentiary Reality |
 | :---: | :--- | :--- | :--- | :--- | :---: | :--- |
-| **1** | Community Eco-Development Intern<br>*(Green Future NGO)* | `partner` | `source_checked` | `https://ngodarpan.gov.in` | 2026-11-01 | NGO Darpan registration and non-profit status verified. Active 2026 application window unconfirmed. |
-| **2** | Rural Sustainability Project Assistant<br>*(Government of Karnataka)* | `government_portal` | `source_checked` | `https://karnataka.gov.in` | **2024-10-01 (DATED)** | Official government portal publishing origin confirmed in 2024. **DATED RECORD**: Current 2026 cycle intake capacity unconfirmed. |
+| **1** | Community Eco-Development Intern<br>*(Green Future NGO)* | `partner` | `source_checked` | `https://ngodarpan.gov.in` | 2026-11-01 | NGO Darpan portal root confirmed. Organization identity verified; **active recruitment window unconfirmed**. |
+| **2** | Rural Sustainability Project Assistant<br>*(Government of Karnataka)* | `government_portal` | `source_checked` | `https://karnataka.gov.in` | **2024-10-01 (DATED)** | Karnataka state portal confirmed in 2024. **DATED RECORD**: Current 2026 cycle intake capacity unconfirmed. |
 | **3** | Environmental Awareness Campaign Intern<br>*(EcoVision Foundation)* | `community` | `unverified` | None | None | Community submission. Destination unconfirmed. Displays warning badge and external application disclaimer. |
 | **4** | Healthcare Data Analyst Intern<br>*(MedTech Solutions)* | `corporate` | `unverified` | `https://medtechsolutions.example.com/careers` | None | **SYNTHETIC TEST FIXTURE**: Uses RFC 2606 reserved `.example.com` domain. Strictly for automated UI and testing demonstrations. |
-| **5** | Digital Marketing Intern<br>*(StartupHub India)* | `partner` | `application_link_checked` | `https://startuphubindia.example.org/apply/marketing` | 2026-11-01 | Destination URL HTTP 200 response and TLS certificate verified. Candidate application intake window unconfirmed. |
-| **6** | Financial Inclusion Research Intern<br>*(Microfinance Network)* | `ngo` | `source_checked` | `https://microfinancenetwork.org.in` | 2026-11-01 | Organization portal domain verified. Active recruitment status unconfirmed. |
+| **5** | Digital Marketing Intern<br>*(StartupHub India)* | `partner` | `unverified` | `https://startuphubindia.example.org/apply/marketing` | None | **SYNTHETIC TEST FIXTURE**: Uses RFC 2606 reserved `.example.org` domain. Re-classified from checked link to synthetic fixture. |
+| **6** | Financial Inclusion Research Intern<br>*(Microfinance Network)* | `ngo` | `source_checked` | `https://microfinancenetwork.org.in` | 2026-11-01 | Organization root domain confirmed. Specific internship vacancy unconfirmed. |
 
 ---
 
@@ -917,24 +1022,29 @@ To preserve discovery platform transparency, verification statuses are strictly 
 ┌────────────────────────────────────────────────────────┐
 │                   TESTING SUITE                        │
 ├────────────────────────────────────────────────────────┤
-│ 1. Password Hashing & Benchmarks                       │
-│    • Argon2id hash parameters adhere to OWASP          │
-│    • Latency benchmark strictly within 200ms-400ms     │
-│    • Bcrypt 72-byte truncation flaw rejected           │
-│    • Passwords > 128 characters rejected by Zod        │
+│ 1. Password Hashing & Concurrency Benchmarks           │
+│    • Modern OWASP policy: >= 15 chars, passphrases     │
+│    • Common passwords blocked via screening list       │
+│    • Provisional Argon2id parameters benchmarked       │
+│    • Single-login latency strictly within 200ms-400ms  │
+│    • Concurrency load test (5x, 10x) validates RAM     │
+│    • Rate limiter rejects flood before Argon2id runs   │
 ├────────────────────────────────────────────────────────┤
-│ 2. Session Token & Cookie Lifecycle                    │
-│    • Session token generated via 256-bit CSPRNG        │
-│    • Database persists SHA-256 hash; cookie holds raw  │
-│    • Stolen DB hashes cannot be used as bearer tokens  │
-│    • Sliding window refreshes DB and cookie expiry     │
-│    • Logout, password change, and disablement purge DB │
-├────────────────────────────────────────────────────────┤
-│ 3. OTP & Abuse Defense Tests                           │
-│    • OTP stored as SHA-256 hash; 5-min expiry enforced │
-│    • Max 3 attempts invalidates OTP record             │
+│ 2. Keyed HMAC OTP & Abuse Defense Tests                │
+│    • OTP generated via zero-padded CSPRNG (000000-999) │
+│    • Stored as HMAC-SHA-256 with OTP_HMAC_SECRET       │
+│    • Database dump cannot brute-force 10^6 search space│
+│    • Timing-safe comparison verifies correctly         │
+│    • Key rotation checks CURRENT, then PREVIOUS secret │
+│    • Max 3 attempts invalidates/revokes OTP record     │
 │    • 60-second cooldown suppresses rapid email bursts  │
-│    • Generic response prevents user enumeration        │
+├────────────────────────────────────────────────────────┤
+│ 3. Session Token & Next.js 14 Cookie Lifecycle         │
+│    • Cookie issued with 30-day maxAge ceiling          │
+│    • Server Components read-only check against 7d idle │
+│    • Zero cookies().set() calls during page rendering  │
+│    • Server Actions safely re-issue cookies on update  │
+│    • Logout, password change, and disablement purge DB │
 ├────────────────────────────────────────────────────────┤
 │ 4. Multi-Layer Authorization & Privilege Tests         │
 │    • Public registration with role='ADMIN' is ignored  │
@@ -942,58 +1052,76 @@ To preserve discovery platform transparency, verification statuses are strictly 
 │    • Direct RPC call to admin server action -> thrown  │
 │    • Zero Prisma dependencies in Edge Middleware       │
 ├────────────────────────────────────────────────────────┤
-│ 5. Dual-Schema Parity & Relational Integrity           │
+│ 5. Dual-Configuration Parity & Relational Integrity    │
 │    • verify-schema-parity.ts asserts DMMF equivalence  │
-│    • SQLite migration creates check constraint on role │
-│    • PostgreSQL DDL deployment succeeds in staging CI  │
-│    • Cascading deletes purge child relational records  │
+│    • prisma.sqlite.config.ts isolates dev migrations   │
+│    • prisma.postgresql.config.ts runs staging CI DDL   │
+│    • Separate client output paths prevent overwrites   │
 │    • Admin audit logs survive admin account deletion   │
 └────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 9. Architectural Decision Summary, Dependencies & Final Readiness
+## 9. Architectural Decision Summary, Dependencies & Controlled Phase 5.4C Staging
 
 ### 9.1 Approved Decision Matrix
 
 | # | Approved Decision | Implementation Implication | Verification / Safeguard |
 | :-: | :--- | :--- | :--- |
-| **1** | **Prisma 7 (LTS) Pinning** | Modernizes database layer past Prisma 6 EOL (19 Nov 2026); configures connection pooling via `prisma.config.ts`. | Verified against Node 22 LTS and Next.js 14 App Router. |
-| **2** | **Strict Schema Path Consistency** | All commands strictly reference `prisma/sqlite/schema.prisma` and `prisma/postgresql/schema.prisma`. | Eliminates command execution failures in scripts and CI pipelines. |
-| **3** | **Argon2id Password Storage** | Adopts OWASP parameters ($m=64\text{ MiB}$, $t=3$, $p=1$); rejects bcrypt's 72-byte truncation limit. | Benchmarked via `scripts/benchmark-argon2.ts` (target 200–400ms). |
-| **4** | **Custom Database Sessions with SHA-256 Hashing** | Raw 256-bit token in cookie; SHA-256 hash in DB; verified in $<0.05\text{ ms}$ on every request. | Leaked DB dumps cannot be used for session hijacking. |
-| **5** | **Dual Sliding Window Expiration with Cookie Sync** | 7-day idle / 30-day absolute ceiling; re-issues cookie `maxAge` on throttled DB update. | Prevents session desynchronization between browser and database. |
-| **6** | **Hardened OTP & Anti-Abuse Defenses** | SHA-256 hashed OTPs, 5-min expiry, max 3 attempts, 60s resend cooldown, 3 OTPs/hr cap. | Prevents victim inbox flooding and account enumeration. |
-| **7** | **Domain-Model Schema Parity Verification** | `verify-schema-parity.ts` validates DMMF AST equivalence across models, fields, and constraints. | Blocks PR merges if SQLite and PostgreSQL domain models diverge. |
-| **8** | **Evidence-Based Seed Provenance** | Separates source authenticity from current vacancy availability; preserves synthetic fixture tags. | Prevents false verification claims on dated or mock records. |
+| **1** | **Prisma 7.10.1 Stable Pinning** | Replaces Prisma 6 before 19 Nov 2026 EOL; uses driver adapters (`better-sqlite3` and `pg`). | Documented prerequisite compatibility verified against Node 22 and TypeScript 5. |
+| **2** | **Dual Prisma Configs & Separate Client Outputs** | `prisma.sqlite.config.ts` and `prisma.postgresql.config.ts` output to `lib/db/generated/sqlite` and `lib/db/generated/postgresql`. | Prevents generated type overwrites and isolates native `better-sqlite3` from production builds. |
+| **3** | **Next.js 14 Cookie Architecture Fix** | 30-day cookie ceiling; read-only Server Component checks against 7-day DB idle timeout; cookie reissuance in Server Actions only. | Eliminates Next.js 14 `cookies().set()` invariant runtime errors during rendering. |
+| **4** | **Keyed HMAC-SHA-256 OTP Storage** | Zero-padded 6-digit OTPs hashed with server-held secret (`OTP_HMAC_SECRET_CURRENT`); binds `userId` and `purpose`. | Neutralizes offline brute-force attacks on 6-digit ($10^6$) search space if database is leaked. |
+| **5** | **Modern OWASP Password Policy** | Minimum 15 characters, passphrases permitted, no forced composition rules, common-password screening. | Maximizes passphrase entropy while eliminating user friction and predictable substitutions. |
+| **6** | **Custom Auth with Transactional Onboarding** | Atomic `prisma.$transaction()` creates User + Profile + Academic records; accepts 7 security responsibilities. | Guarantees zero orphaned user accounts upon registration failure. |
+| **7** | **Provisional Argon2id with Concurrency Testing** | Starting baseline ($m=64\text{ MiB}$, $t=3$, $p=1$); rate limiter rejects before hashing; fallback to $32\text{ MiB}$ if needed. | Validated via `scripts/benchmark-argon2.ts` for single latency and concurrent memory load. |
+| **8** | **Evidence-Based Seed Provenance** | Re-classifies Listing 5 as synthetic fixture; records generic root domains honestly. | Preserves discovery platform transparency. |
 
-### 9.2 Architectural Decisions vs. Implementation Hypotheses
+### 9.2 Controlled 6-Stage Phase 5.4C Implementation Roadmap
 
-| Category | Architectural Decision (Settled) | Implementation Hypothesis (Requires Phase 5.4C Test) |
-| :--- | :--- | :--- |
-| **Password Hashing** | Adopt Argon2id over bcrypt; enforce 8–128 char limits. | Verify that Argon2id ($m=64\text{ MiB}$, $t=3$, $p=1$) latency remains $\le 400\text{ ms}$ during Vercel cold starts. |
-| **Rate Limiting** | Dual IP and email signals; exponential backoff without permanent lockout. | Benchmark Upstash Redis REST roundtrip latency ($\le 50\text{ ms}$) in Vercel lambda runtime. |
-| **Prisma 7 Integration** | Pin Prisma 7.1.x; manage pooler vs direct connection via `prisma.config.ts`. | Validate Next.js 14 Webpack bundler compilation with Prisma 7 client generation. |
-| **Dual Schema Parity** | DMMF AST comparison script for CI. | Execute script across SQLite and PostgreSQL schemas and assert zero false-positive differences. |
+To avoid monolithic implementation risks, Phase 5.4C must proceed across **six sequential, test-gated stages**:
 
-### 9.3 Unresolved Dependencies & External Risks
+```mermaid
+flowchart LR
+    S1["Stage 1: Prisma Config & SQLite Client Generation"] --> S2["Stage 2: SQLite Migrations & Schema Validation"]
+    S2 --> S3["Stage 3: PostgreSQL Config & CI DDL Validation"]
+    S3 --> S4["Stage 4: Auth Engine, Passwords & Sessions"]
+    S4 --> S5["Stage 5: Security Tests (HMAC OTP & Rate Limits)"]
+    S5 --> S6["Stage 6: Admin Authorization & Audit Logs"]
+```
 
-1. **Transactional Email Provider Credentials**:
-   - *Dependency*: Delivering real password reset and security alert emails requires provisioning an account with Resend (or AWS SES) and adding `RESEND_API_KEY` and verified sender domain DNS records.
-   - *Local Mitigation*: Development proceeds unimpeded via `ConsoleEmailProvider`.
-2. **Upstash Redis Instance for Distributed Rate Limiting**:
-   - *Dependency*: Production deployment on Vercel requires provisioning an Upstash Redis database (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
-   - *Local Mitigation*: Local development runs via in-memory/SQLite rate limiting fallback.
-3. **Managed PostgreSQL Staging Instance**:
-   - *Dependency*: Verifying production PostgreSQL migrations in CI requires a containerized or managed PostgreSQL instance (e.g. Neon preview branch).
+1. **Stage 1: Prisma Configuration & SQLite Client Generation**:
+   - Install `prisma: "7.10.1"`, `@prisma/client: "7.10.1"`, `@prisma/adapter-better-sqlite3`, `better-sqlite3`, and pinned `@prisma/internals: "7.10.1"`.
+   - Create `prisma.sqlite.config.ts` and `prisma/sqlite/schema.prisma` targeting `lib/db/generated/sqlite`.
+   - Run `pnpm prisma generate --config=prisma.sqlite.config.ts`. Verify Next.js compilation (`pnpm build`).
+2. **Stage 2: Database Schema Validation & SQLite Migrations**:
+   - Execute `pnpm prisma migrate dev --config=prisma.sqlite.config.ts`.
+   - Verify join tables, unique constraints, and SQLite check constraints on enums.
+   - Run `scripts/bootstrap-admin.ts` on SQLite to confirm admin seeding.
+3. **Stage 3: PostgreSQL Schema Validation & CI Pipeline**:
+   - Configure `prisma.postgresql.config.ts` and `prisma/postgresql/schema.prisma` targeting `lib/db/generated/postgresql`.
+   - Run `pnpm tsx scripts/verify-schema-parity.ts` to confirm domain-model equivalence.
+   - Validate PostgreSQL migration deployment in CI container (`pnpm prisma migrate deploy --config=prisma.postgresql.config.ts`).
+4. **Stage 4: Authentication, Passwords & Session Implementation**:
+   - Install `argon2` and configure OWASP 15-character policy with common-password screening.
+   - Run `scripts/benchmark-argon2.ts` to validate cold-start latency and concurrent memory consumption.
+   - Implement `features/authentication/` Server Actions (`registerAction`, `loginAction`, `logoutAction`) with transactional onboarding and read-only Server Component checks.
+5. **Stage 5: Security & Integration Tests**:
+   - Implement `SecurityOtp` service with zero-padded CSPRNG and keyed HMAC-SHA-256 verification.
+   - Configure Upstash Redis rate limiter with local fallback.
+   - Run Vitest integration suite covering OTP verification, rate limiting, and session revocation.
+6. **Stage 6: Admin Authorization & Audit Logging**:
+   - Implement 3-layer authorization boundary (`middleware.ts`, `app/admin/layout.tsx`, `requireAdmin()`).
+   - Implement resilient `AdminAuditLog` with `onDelete: SetNull` and immutable snapshots.
+   - Verify that unauthorized student RPC calls are halted with 403 Forbidden.
 
 ---
 
-### 9.4 Final Readiness Statement & Authorization Recommendation
+### 9.3 Final Readiness Statement
 
 > [!IMPORTANT]
-> **Architecture Status: Fully Specified & Ready for Implementation**
-> All technical blockers identified in previous reviews—including Better Auth re-evaluation, Argon2id password security, Prisma 6 EOL mitigation via Prisma 7 LTS, schema path consistency, OTP harassment defenses, sliding session cookie synchronization, dual-schema parity validation, and seed provenance truthfulness—have been completely resolved with precise, auditable engineering specifications.
+> **Architecture Status: Fully Specified & Ready for Phased Staging**
+> The architecture document [`docs/PHASE_5_4B_ARCHITECTURE.md`](file:///c:/project-self-1/FLW-pm-internship/docs/PHASE_5_4B_ARCHITECTURE.md) is now completely aligned with Prisma 7 official standards, Next.js 14 Server Component read-only cookie invariants, modern OWASP password guidance, keyed HMAC OTP storage, and separated client bundling.
 > 
-> The backend architecture is sound, secure, and ready for **Phase 5.4C: Architecture and Security Foundation Implementation** (Prisma initialization, migrations, authentication service, and admin protection).
+> All technical blockers have been resolved. The architecture is ready for **Phase 5.4C: Foundation Implementation**, to be executed strictly according to the six sequential acceptance gates defined in Section 9.2.

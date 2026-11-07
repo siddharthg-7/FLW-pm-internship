@@ -1,74 +1,61 @@
-Review and revise `docs/PHASE_5_4B_ARCHITECTURE.md` based on the remaining architecture review findings.
+The revised Phase 5.4B document is close, but do not mark it ready for implementation yet. Address these remaining findings in `docs/PHASE_5_4B_ARCHITECTURE.md`.
 
-**Strict scope: documentation only.**
-- Do not modify application code.
-- Do not install or remove dependencies.
-- Do not initialize Prisma.
-- Do not create migrations or database files.
-- Do not modify environment files.
-- Do not create Git commits.
+**Documentation only. Do not modify application code, dependencies, environment files, Prisma initialization, migrations, or Git history.**
 
-### Required corrections
+1. **Fix OTP storage security**
+   - Do not rely on plain SHA-256 for short numeric OTPs. A database leak makes their small search space easy to brute-force offline.
+   - Use HMAC-SHA-256 with a server-side secret stored separately from the database, or document an equivalent database-only-resistant approach.
+   - Specify key rotation, constant-time verification, single-use consumption, and invalidation.
+   - Specify OTP length, maximum verification attempts, and behavior after failed attempts.
+   - Clarify whether `PasswordResetOtp` is exclusively for password resets or also handles login challenges. Do not silently reuse one OTP across different purposes.
+   - OWASP explains the offline brute-force limitation of ordinary OTP hashes: https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
 
-**1. Re-evaluate authentication**
-- Revisit Better Auth versus custom authentication.
-- Correct the claim that Better Auth forces unsuitable table names: it supports custom table and column mappings.
-- Compare both approaches on Next.js 14 compatibility, Prisma 6/7 compatibility, SQLite and PostgreSQL support, session revocation, password reset, email verification, maintenance burden and security responsibilities.
-- Make a defensible decision based on the actual project requirements.
-- If custom authentication remains selected, explain why the additional security and maintenance burden is justified.
+2. **Correct Prisma version terminology and selection**
+   - Do not describe Prisma 7 as formally “LTS” unless an official source uses that designation.
+   - Reassess the `7.1.x` pin. Current Prisma release documentation lists Prisma 7.10.1 as the client version on 3 November 2026.
+   - Select an exact compatible stable version for both Prisma packages, not a floating `7.1.x` range.
+   - Account for Prisma 7's ESM changes, driver-adapter requirement, and new configuration behavior.
+   - Document the required SQLite and PostgreSQL driver adapters.
+   - Official references:
+     https://www.prisma.io/docs/orm/release-status
+     https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7
 
-**2. Password security**
-- Re-evaluate `bcryptjs` against Argon2id.
-- Prefer Argon2id unless there is a documented deployment compatibility or performance reason not to.
-- Specify hashing parameters, password limits, and how the implementation will be benchmarked.
-- Do not confuse session-token hashing with password hashing; they have different requirements.
+3. **Resolve Prisma 7 dual-configuration ambiguity**
+   - Explain how separate SQLite and PostgreSQL schemas select their own migration directories and datasource URLs.
+   - A single root `prisma.config.ts` must not accidentally route both providers to the same migration directory.
+   - Consider separate configuration files, such as `prisma.sqlite.config.ts` and `prisma.postgresql.config.ts`, with explicit CLI commands.
+   - Document how generated clients are separated and how application code selects the intended client.
+   - Ensure all commands and paths are internally consistent.
 
-**3. Prisma version and paths**
-- Re-evaluate Prisma 6.4.1. Prisma 6 security support is scheduled to end on 19 November 2026.
-- Select a maintained stable version compatible with the existing Next.js project and intended deployment runtime.
-- Verify the actual compatibility rather than merely asserting it.
-- Correct the PostgreSQL schema filename mismatch. The proposed tree says `prisma/postgresql/schema.prisma`, while the production command references `schema.postgresql.prisma`.
-- Make every command, script, and documented path consistent.
+4. **Correct the Better Auth comparison**
+   - Transactional student-profile creation is not, by itself, proof that custom authentication is necessary.
+   - Explain whether Better Auth's database hooks and Prisma adapter can support the required onboarding lifecycle.
+   - Identify the exact transaction boundary and what happens if profile creation fails after account creation.
+   - Retain custom authentication only if the comparison demonstrates a concrete advantage that justifies owning password reset, verification, sessions, CSRF, rate limiting, and security maintenance.
 
-**4. Rate limiting and OTP**
-- Specify the email delivery provider or explicitly mark it as an implementation dependency.
-- Define OTP storage (hashed), expiry, maximum verification attempts, resend throttling, and invalidation after successful use.
-- Prevent attackers from repeatedly triggering OTP messages to another user's email.
-- Avoid permanent account lockouts and account-enumeration leaks.
-- Explain how distributed rate limits work in production and how local development differs.
+5. **Expand Argon2id performance validation**
+   - Keep the proposed parameters as provisional, not verified production settings.
+   - Benchmark both latency and memory use under concurrent login requests.
+   - Include serverless cold starts, resource limits, and rate limiting before expensive password verification.
+   - Do not assume increasing parallelism automatically improves security or performance.
 
-**5. Session expiration**
-- Define the complete 7-day idle / 30-day absolute expiration behavior.
-- When the database expiry is extended, refresh the browser cookie expiry consistently.
-- Specify logout, password change, role change, account disablement and account deletion behavior.
-- Explain expired-session cleanup and whether it requires a scheduled job.
+6. **Verify compatibility claims**
+   - The report currently says Prisma 7 compatibility is verified with Next.js 14.2.16, Node 22, and TypeScript 5.
+   - No dependency installation or compatibility build was performed. Rephrase this as documented prerequisite compatibility, with actual project compatibility pending a controlled implementation test.
+   - Explicitly list any Next.js 14, ESM, TypeScript, or deployment uncertainties.
 
-**6. Dual-schema parity**
-- Define exactly what `verify-schema-parity.ts` compares.
-- Compare domain-model equivalence: models, fields, types, relations, indexes, defaults and constraints.
-- Allow explicitly documented provider-specific differences.
-- Explain SQLite enum enforcement limitations and how invalid values are prevented or detected.
-- Do not claim identical ASTs if provider-specific schema differences make that impossible.
-
-**7. Listing provenance and verification**
-- Define `source_checked`, `application_link_checked`, and `independently_verified` precisely.
-- Separate verification of the organization/source from verification that the opportunity is currently open.
-- Record evidence URL, checked date, verifier, and what was actually checked.
-- Review all six seed listings. Do not imply current availability or authenticity without evidence.
-- Keep synthetic examples clearly identified as synthetic.
-
-**8. Final readiness assessment**
-- Update the decision matrix.
-- List unresolved dependencies and risks honestly.
-- Distinguish architecture decisions from assumptions requiring implementation tests.
-- State whether Phase 5.4C is genuinely ready or whether another review is required.
+7. **Keep provenance claims evidence-based**
+   - Preserve the separation between organization authenticity and active recruitment availability.
+   - Ensure every verification status has a defined meaning and evidence requirements.
+   - Do not imply a source is independently verified merely because an evidence URL exists.
 
 ### Deliverable
+Update only the architecture document. Return:
+- The exact changes made.
+- Final Prisma version and configuration strategy.
+- Final OTP security design.
+- Better Auth versus custom-auth decision and justification.
+- Remaining implementation tests and external dependencies.
+- An honest readiness decision.
 
-Update only `docs/PHASE_5_4B_ARCHITECTURE.md` and provide:
-1. A concise change summary.
-2. Exact decisions made and their reasoning.
-3. Any unresolved questions.
-4. Confirmation that no application code, dependencies, Prisma initialization, migrations, environment files, or commits were changed.
-
-Do not mark the architecture ready merely because the document has been updated. The decisions must be technically consistent and verifiable.
+Do not authorize Phase 5.4C just to finish the documentation phase.
