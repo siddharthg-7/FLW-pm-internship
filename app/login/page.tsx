@@ -8,17 +8,25 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Header } from "@/components/header"
 import { loginAction } from "@/features/authentication/actions/login"
 import { toast } from "sonner"
-import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react"
+import { Loader2, AlertCircle, CheckCircle2, ShieldAlert, GraduationCap } from "lucide-react"
 
 function LoginForm() {
   const { t } = useLanguage()
   const router = useRouter()
   const searchParams = useSearchParams()
+
+  const redirectParam = searchParams.get("redirect")
+  const isDirectingToAdmin = redirectParam?.startsWith("/admin")
+
+  const [activeTab, setActiveTab] = useState<"student" | "admin">(
+    isDirectingToAdmin ? "admin" : "student"
+  )
 
   const [formData, setFormData] = useState({
     email: "",
@@ -34,12 +42,15 @@ function LoginForm() {
       setRegisteredSuccess(true)
       toast.success("Account created successfully! Please sign in with your credentials.")
     }
-  }, [searchParams])
+
+    if (redirectParam?.startsWith("/admin")) {
+      setActiveTab("admin")
+    }
+  }, [searchParams, redirectParam])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Client-side quick check
     if (!formData.email.trim() || !formData.password) {
       const err = "Please enter both your email address and password."
       setErrorMessage(err)
@@ -67,9 +78,16 @@ function LoginForm() {
         return
       }
 
+      // Check role authorization when logging into Admin tab
+      if (activeTab === "admin" && result.user?.role !== "ADMIN") {
+        const adminDeniedMsg = "Access denied: This student account does not have administrator privileges."
+        setErrorMessage(adminDeniedMsg)
+        toast.error(adminDeniedMsg)
+        return
+      }
+
       toast.success("Signed in successfully!")
 
-      const redirectParam = searchParams.get("redirect")
       if (redirectParam && redirectParam.startsWith("/")) {
         router.push(redirectParam)
       } else if (result.user?.role === "ADMIN") {
@@ -87,14 +105,46 @@ function LoginForm() {
     }
   }
 
+  const isAdminMode = activeTab === "admin"
+
   return (
     <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl font-bold text-gray-900">{t.login.title}</CardTitle>
-        <CardDescription>{t.login.subtitle}</CardDescription>
+      <CardHeader className="text-center pb-4">
+        {/* Role Toggle Tabs */}
+        <div className="flex justify-center mb-3">
+          <Tabs
+            value={activeTab}
+            onValueChange={(val) => {
+              setActiveTab(val as "student" | "admin")
+              setErrorMessage(null)
+              setFieldErrors({})
+            }}
+            className="w-full"
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="student" className="gap-2">
+                <GraduationCap className="h-4 w-4" />
+                Student
+              </TabsTrigger>
+              <TabsTrigger value="admin" className="gap-2">
+                <ShieldAlert className="h-4 w-4" />
+                Administrator
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <CardTitle className="text-2xl font-bold text-gray-900">
+          {isAdminMode ? "Admin Portal Login" : t.login.title}
+        </CardTitle>
+        <CardDescription>
+          {isAdminMode
+            ? "Authorized government scheme officials and administrators"
+            : t.login.subtitle}
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        {registeredSuccess && (
+        {registeredSuccess && !isAdminMode && (
           <Alert className="mb-4 border-green-200 bg-green-50 text-green-900">
             <CheckCircle2 className="h-4 w-4 text-green-600" />
             <AlertDescription>
@@ -112,14 +162,16 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">{t.login.email}</Label>
+            <Label htmlFor="email">
+              {isAdminMode ? "Official Email ID" : t.login.email}
+            </Label>
             <Input
               id="email"
               type="email"
               autoComplete="email"
               value={formData.email}
               onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-              placeholder="you@example.com"
+              placeholder={isAdminMode ? "admin@pminternship.gov.in" : "you@example.com"}
               disabled={isSubmitting}
               required
               aria-invalid={Boolean(fieldErrors.email)}
@@ -146,7 +198,7 @@ function LoginForm() {
           </div>
           <Button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700"
+            className={`w-full ${isAdminMode ? "bg-slate-900 hover:bg-slate-800" : "bg-blue-600 hover:bg-blue-700"}`}
             disabled={isSubmitting}
           >
             {isSubmitting ? (
@@ -155,14 +207,21 @@ function LoginForm() {
                 Signing in...
               </>
             ) : (
-              t.login.login
+              isAdminMode ? "Sign In to Admin Portal" : t.login.login
             )}
           </Button>
         </form>
+
         <div className="mt-6 text-center space-y-2">
-          <Link href="/register" className="text-blue-600 hover:text-blue-700 text-sm">
-            {t.login.register}
-          </Link>
+          {!isAdminMode ? (
+            <Link href="/register" className="text-blue-600 hover:text-blue-700 text-sm">
+              {t.login.register}
+            </Link>
+          ) : (
+            <p className="text-xs text-gray-500">
+              Government Administrative Access Only. Provisioned accounts only.
+            </p>
+          )}
           <div>
             <Link href="/forgot-password" className="text-gray-600 hover:text-gray-900 text-sm">
               {t.login.forgotPassword}
