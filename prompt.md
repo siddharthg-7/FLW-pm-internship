@@ -1,83 +1,140 @@
-# Phase 5.4D.1 — OTP Attempt Counter Concurrency Correction
+# Phase 5.5A — Connect Login and Registration to the Real Backend
+
+## Project
+`C:\project-self-1\FLW-pm-internship`
 
 ## Objective
+Connect the existing Login and Registration UI to the implemented backend Server Actions.
 
-Review and fix the remaining OTP failed-attempt concurrency issue identified during review of Phase 5.4D.
+This is an implementation task, not a planning or documentation-only task.
 
-Do not begin Phase 5.5 until this correction is implemented and tested.
+**Preserve the existing UI design. Do not redesign the pages or introduce unnecessary dependencies.**
 
-### 1. Fix Atomic Failed-Attempt Increment
+## Stage 1 — Inspect Before Editing
 
-Inspect `features/security/lib/otp.ts`.
+Inspect:
+- `app/login/page.tsx`
+- `app/register/page.tsx`
+- Authentication Server Actions under `features/authentication/actions/`
+- Authentication validation schemas
+- Existing response and error types
+- Session and cookie implementation
+- Existing tests and test utilities
 
-The existing implementation reads `freshRecord.attempts`, calculates `attempts + 1`, and writes the calculated value.
+Understand the actual Server Action contracts before connecting the forms.
 
-This can cause lost updates under concurrent requests.
+Do not invent new backend functions if existing ones already satisfy the requirement.
 
-Replace it with a database-level atomic increment using Prisma's increment operation and conditional `updateMany` constraints.
+## Stage 2 — Implement Login
+
+Connect the existing login form to `loginAction`.
 
 Requirements:
+1. Submit email and password to the real Server Action.
+2. Display meaningful validation errors.
+3. Display a generic invalid-credentials message without revealing whether an account exists.
+4. Prevent repeated submissions while processing.
+5. Show a loading state.
+6. Redirect successfully authenticated students to the appropriate student landing page.
+7. Handle rate limiting using the actual backend response.
+8. Never log passwords, session tokens, or sensitive form data.
+9. Preserve the existing visual design and responsive layout.
 
-- OTP must not be consumed.
-- OTP must not be revoked.
-- OTP must not be expired.
-- Attempt count must be below the configured maximum.
-- Increment must happen atomically.
-- OTP must become revoked when the maximum is reached.
+## Stage 3 — Implement Registration
 
-### 2. Harden Successful OTP Consumption
+Connect the existing registration form to `registerAction`.
 
-Review the existing Compare-And-Swap operation.
+Requirements:
+1. Preserve the existing student and academic information fields.
+2. Add password and confirm-password inputs.
+3. Enforce the existing minimum 15-character password policy.
+4. Display password requirements clearly.
+5. Validate password confirmation.
+6. Validate all required fields on the server as well as the client.
+7. Handle duplicate email addresses and other validation errors.
+8. Prevent duplicate submissions.
+9. Show loading and success states.
+10. On successful registration, redirect to `/login?registered=true` unless the existing backend supports a secure automatic-login flow.
 
-Ensure successful consumption also checks:
+Public registration must never allow users to select the ADMIN role.
 
-- `usedAt: null`
-- `isRevoked: false`
-- `expiresAt > now`
-- `attempts < MAX_VERIFICATION_ATTEMPTS`
+## Stage 4 — Security Review
 
-Exactly one concurrent successful verification must be possible.
+Verify:
+- Passwords are never logged or exposed in responses.
+- Authentication errors do not disclose sensitive account information.
+- Existing Argon2id password hashing remains unchanged.
+- Existing rate limiting remains active.
+- Session cookies retain their existing security configuration.
+- Registration cannot create administrator accounts.
+- No client-side code can bypass server-side validation.
 
-### 3. Test Concurrent Scenarios
+Do not weaken existing security controls to make the UI integration easier.
 
-Add regression tests for:
+## Stage 5 — Testing
 
-1. Three simultaneous incorrect OTP attempts.
-2. Concurrent incorrect attempts starting from an existing attempt count.
-3. A correct OTP request racing with an incorrect OTP request.
-4. A correct OTP request racing with another correct OTP request.
-5. An expired OTP racing with a verification request.
-6. An OTP reaching its maximum attempts while another request tries to consume it.
+Add or update tests for:
 
-Verify the actual final database state, not just returned responses.
+### Login
+- Valid credentials.
+- Invalid credentials.
+- Empty fields.
+- Rate-limited requests.
+- Successful redirect.
+- Session cookie issuance.
 
-Run tests against the local SQLite database. If possible, also test the relevant transaction behavior against PostgreSQL.
+### Registration
+- Valid registration.
+- Duplicate email.
+- Password shorter than 15 characters.
+- Password confirmation mismatch.
+- Missing required fields.
+- Attempt to submit an ADMIN role.
 
-### 4. Validation
+Also verify:
+- No password or sensitive-data console logs.
+- No TypeScript errors.
+- No ESLint errors.
+- Existing automated tests still pass.
+- Production build succeeds.
 
-Run:
+If browser automation is available, test both flows in the browser against the local database.
 
-- `pnpm test`
-- `pnpm tsc --noEmit`
-- `pnpm next lint`
-- `pnpm build`
-- `pnpm db:verify:parity`
+Do not claim browser verification if only unit tests were executed.
 
-Fix all failures.
+## Stage 6 — Documentation and Git
 
-### 5. Documentation and Git
+Update the relevant implementation documentation.
 
-Update `docs/PHASE_5_4D_SECURITY_AUDIT.md`.
+Then:
+1. Review the complete Git diff.
+2. Remove temporary debugging code.
+3. Confirm no secrets or environment files are committed.
+4. Commit the completed work.
+5. Push to `origin/main`.
 
-Record:
-- The lost-update concurrency issue.
-- The correction.
-- The new regression tests.
-- Exact final test counts.
-- Any remaining database-specific limitations.
+Suggested commit:
 
-Create a meaningful commit and push it to `origin/main`.
+`feat(auth): connect login and registration UI to backend`
 
-Do not claim PostgreSQL concurrency verification unless it was actually executed against PostgreSQL.
+## Completion Report
 
-Do not stop after writing a plan. Implement, test, fix, document, commit, and push.
+Provide:
+
+1. Files changed.
+2. Features implemented.
+3. Tests added.
+4. Exact test results.
+5. TypeScript, lint and build results.
+6. Browser testing results, if performed.
+7. Commit hash and push status.
+8. Remaining limitations.
+
+Clearly distinguish:
+- Implemented and tested.
+- Implemented but not integration-tested.
+- Not implemented.
+
+Do not mark Phase 5.5A complete if either form still uses mock behavior or console logging instead of the real backend.
+
+**Execute the changes. Do not stop after producing a plan.**

@@ -138,3 +138,6 @@ export async function registerStudentAction(input: RegisterInput): Promise<AuthA
     user: createdUser,
   }
 }
+
+export const registerAction = registerStudentAction
+

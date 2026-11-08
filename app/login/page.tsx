@@ -1,77 +1,187 @@
 "use client"
 
 import type React from "react"
-
-import { useState } from "react"
+import { useState, useEffect, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Header } from "@/components/header"
-import type { LoginCredentials } from "@/features/authentication/types"
+import { loginAction } from "@/features/authentication/actions/login"
+import { toast } from "sonner"
+import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react"
 
-export default function LoginPage() {
+function LoginForm() {
   const { t } = useLanguage()
-  const [formData, setFormData] = useState<LoginCredentials>({
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  const [formData, setFormData] = useState({
     email: "",
     password: "",
   })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>({})
+  const [registeredSuccess, setRegisteredSuccess] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (searchParams.get("registered") === "true") {
+      setRegisteredSuccess(true)
+      toast.success("Account created successfully! Please sign in with your credentials.")
+    }
+  }, [searchParams])
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Handle login logic here
-    console.log("[v0] Login attempt:", formData)
+
+    // Client-side quick check
+    if (!formData.email.trim() || !formData.password) {
+      const err = "Please enter both your email address and password."
+      setErrorMessage(err)
+      toast.error(err)
+      return
+    }
+
+    setIsSubmitting(true)
+    setErrorMessage(null)
+    setFieldErrors({})
+
+    try {
+      const result = await loginAction({
+        email: formData.email.trim(),
+        password: formData.password,
+      })
+
+      if (!result.success) {
+        const errorText = result.error || "Invalid email or password."
+        setErrorMessage(errorText)
+        if (result.fieldErrors) {
+          setFieldErrors(result.fieldErrors)
+        }
+        toast.error(errorText)
+        return
+      }
+
+      toast.success("Signed in successfully!")
+
+      const redirectParam = searchParams.get("redirect")
+      if (redirectParam && redirectParam.startsWith("/")) {
+        router.push(redirectParam)
+      } else if (result.user?.role === "ADMIN") {
+        router.push("/admin")
+      } else {
+        router.push("/")
+      }
+      router.refresh()
+    } catch {
+      const genericError = "An unexpected error occurred during login. Please try again."
+      setErrorMessage(genericError)
+      toast.error(genericError)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
+  return (
+    <Card className="w-full max-w-md">
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl font-bold text-gray-900">{t.login.title}</CardTitle>
+        <CardDescription>{t.login.subtitle}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {registeredSuccess && (
+          <Alert className="mb-4 border-green-200 bg-green-50 text-green-900">
+            <CheckCircle2 className="h-4 w-4 text-green-600" />
+            <AlertDescription>
+              Account created successfully! Please enter your credentials to log in.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {errorMessage && (
+          <Alert variant="destructive" className="mb-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{errorMessage}</AlertDescription>
+          </Alert>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">{t.login.email}</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={formData.email}
+              onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+              placeholder="you@example.com"
+              disabled={isSubmitting}
+              required
+              aria-invalid={Boolean(fieldErrors.email)}
+            />
+            {fieldErrors.email?.[0] && (
+              <p className="text-xs text-red-600">{fieldErrors.email[0]}</p>
+            )}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">{t.login.password}</Label>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={formData.password}
+              onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+              disabled={isSubmitting}
+              required
+              aria-invalid={Boolean(fieldErrors.password)}
+            />
+            {fieldErrors.password?.[0] && (
+              <p className="text-xs text-red-600">{fieldErrors.password[0]}</p>
+            )}
+          </div>
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              t.login.login
+            )}
+          </Button>
+        </form>
+        <div className="mt-6 text-center space-y-2">
+          <Link href="/register" className="text-blue-600 hover:text-blue-700 text-sm">
+            {t.login.register}
+          </Link>
+          <div>
+            <Link href="/forgot-password" className="text-gray-600 hover:text-gray-900 text-sm">
+              {t.login.forgotPassword}
+            </Link>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
       <div className="flex items-center justify-center py-12 px-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold text-gray-900">{t.login.title}</CardTitle>
-            <CardDescription>{t.login.subtitle}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">{t.login.email}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">{t.login.password}</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700">
-                {t.login.login}
-              </Button>
-            </form>
-            <div className="mt-6 text-center space-y-2">
-              <Link href="/register" className="text-blue-600 hover:text-blue-700 text-sm">
-                {t.login.register}
-              </Link>
-              <div>
-                <Link href="/forgot-password" className="text-gray-600 hover:text-gray-900 text-sm">
-                  {t.login.forgotPassword}
-                </Link>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <Suspense fallback={<div className="text-center text-sm text-gray-500">Loading login...</div>}>
+          <LoginForm />
+        </Suspense>
       </div>
     </div>
   )

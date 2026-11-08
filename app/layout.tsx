@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { Analytics } from "@vercel/analytics/next"
 import { LanguageProvider } from "@/hooks/use-language"
+import { Toaster } from "@/components/ui/sonner"
 import { Suspense } from "react"
 import "./globals.css"
 
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
         <Suspense fallback={<div>Loading...</div>}>
           <LanguageProvider>{children}</LanguageProvider>
+          <Toaster position="top-right" richColors />
           {process.env.VERCEL === "1" && <Analytics />}
         </Suspense>
       </body>
