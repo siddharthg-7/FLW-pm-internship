@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/db'
-import { createSecurityOtp, verifySecurityOtp } from '@/features/security/lib/otp'
+import { createSecurityOtp, verifySecurityOtp, computeOtpHmac } from '@/features/security/lib/otp'
 import { getEmailService } from '@/features/notifications/lib/email-service'
 import { hashPassword, validatePasswordStrength } from '../lib/password'
 import { revokeAllUserSessions } from '../lib/session'
@@ -21,8 +21,10 @@ export async function requestPasswordResetAction(emailInput: string): Promise<{ 
     where: { email },
   })
 
-  // Silent success if user not found to prevent account enumeration
+  // Equalize timing and return generic message if user not found or inactive to prevent account enumeration
   if (!user || !user.isActive) {
+    // Perform dummy constant-time HMAC calculation matching the computational weight of an existing user
+    computeOtpHmac('dummy-constant-time-user-id', 'PASSWORD_RESET', '000000')
     return { success: true, message: genericMessage }
   }
 

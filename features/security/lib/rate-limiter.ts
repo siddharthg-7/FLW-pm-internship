@@ -162,9 +162,15 @@ export function getRateLimiter(): RateLimiter {
 
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN
+  const isProd = process.env.NODE_ENV === 'production'
 
   if (upstashUrl && upstashToken) {
     activeRateLimiter = new UpstashRateLimiter(upstashUrl, upstashToken)
+  } else if (isProd) {
+    throw new Error(
+      'FATAL: Production rate limiting requires UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. ' +
+      'Cannot silently downgrade to ephemeral in-memory rate limiting in production.'
+    )
   } else {
     activeRateLimiter = new DevRateLimiter()
   }

@@ -22,11 +22,21 @@ export function setSessionCookie(token: string, maxAgeSeconds?: number) {
 }
 
 export function clearSessionCookie() {
+  const cookieStore = cookies()
   const options = getSessionCookieOptions(0)
-  cookies().set(options.name, '', { ...options, maxAge: 0 })
+  cookieStore.set(options.name, '', { ...options, maxAge: 0 })
+  // Purge alternate name as well to prevent token persistence across environment changes
+  const fallbackName = options.name === '__Host-flw-session' ? 'flw-session' : '__Host-flw-session'
+  try {
+    cookieStore.set(fallbackName, '', { ...options, name: fallbackName, maxAge: 0 })
+  } catch {}
 }
 
 export function readSessionCookie(): string | undefined {
   const cookieName = getSessionCookieName()
-  return cookies().get(cookieName)?.value
+  const primary = cookies().get(cookieName)?.value
+  if (primary) return primary
+  // Fallback to secondary name to handle environment switching
+  const secondaryName = cookieName === '__Host-flw-session' ? 'flw-session' : '__Host-flw-session'
+  return cookies().get(secondaryName)?.value
 }

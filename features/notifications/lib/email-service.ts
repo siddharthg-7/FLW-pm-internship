@@ -79,10 +79,17 @@ export class ResendEmailProvider implements EmailService {
   }
 }
 
+let activeEmailService: EmailService | null = null
+
 export function getEmailService(): EmailService {
+  if (activeEmailService) return activeEmailService
+
   const resendApiKey = process.env.RESEND_API_KEY
   if (resendApiKey && resendApiKey.trim() !== '') {
-    return new ResendEmailProvider(resendApiKey, process.env.EMAIL_FROM)
+    activeEmailService = new ResendEmailProvider(resendApiKey, process.env.EMAIL_FROM)
+  } else {
+    activeEmailService = new ConsoleEmailProvider()
   }
-  return new ConsoleEmailProvider()
+
+  return activeEmailService
 }

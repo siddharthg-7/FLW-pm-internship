@@ -116,6 +116,12 @@ export async function registerStudentAction(input: RegisterInput): Promise<AuthA
       }
     })
   } catch (err) {
+    if ((err as { code?: string })?.code === 'P2002') {
+      return {
+        success: false,
+        error: 'An account with this email address already exists. Please log in instead.',
+      }
+    }
     console.error('Registration transaction failure:', err)
     return {
       success: false,

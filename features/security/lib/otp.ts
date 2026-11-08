@@ -183,27 +183,55 @@ export async function verifySecurityOtp(
   }
 
   if (isMatch) {
-    // Single-use consumption
-    await prisma.securityOtp.update({
-      where: { id: record.id },
-      data: { usedAt: new Date(now) },
-    })
-    return { valid: true }
-  } else {
-    // Increment attempt counter
-    const updatedAttempts = record.attempts + 1
-    const isNowRevoked = updatedAttempts >= MAX_VERIFICATION_ATTEMPTS
-
-    await prisma.securityOtp.update({
-      where: { id: record.id },
+    // Atomic Compare-And-Swap (CAS) single-use consumption:
+    // Guarantees that even under simultaneous concurrent verification requests,
+    // exactly one request can successfully consume the OTP.
+    const updateResult = await prisma.securityOtp.updateMany({
+      where: {
+        id: record.id,
+        usedAt: null,
+        isRevoked: false,
+      },
       data: {
-        attempts: updatedAttempts,
-        isRevoked: isNowRevoked,
+        usedAt: new Date(now),
       },
     })
 
-    const attemptsRemaining = Math.max(0, MAX_VERIFICATION_ATTEMPTS - updatedAttempts)
-    const errorMsg = isNowRevoked
+    if (updateResult.count === 0) {
+      return {
+        valid: false,
+        error: 'Verification code has already been consumed or invalidated.',
+      }
+    }
+
+    return { valid: true }
+  } else {
+    // Atomic increment of attempt counter within transaction to prevent concurrency bypass
+    const updated = await prisma.$transaction(async (tx) => {
+      const freshRecord = await tx.securityOtp.findUnique({
+        where: { id: record.id },
+      })
+
+      if (!freshRecord || freshRecord.isRevoked || freshRecord.usedAt !== null) {
+        return { attempts: MAX_VERIFICATION_ATTEMPTS, isNowRevoked: true }
+      }
+
+      const updatedAttempts = freshRecord.attempts + 1
+      const isNowRevoked = updatedAttempts >= MAX_VERIFICATION_ATTEMPTS
+
+      await tx.securityOtp.update({
+        where: { id: record.id },
+        data: {
+          attempts: updatedAttempts,
+          isRevoked: isNowRevoked,
+        },
+      })
+
+      return { attempts: updatedAttempts, isNowRevoked }
+    })
+
+    const attemptsRemaining = Math.max(0, MAX_VERIFICATION_ATTEMPTS - updated.attempts)
+    const errorMsg = updated.isNowRevoked
       ? 'Incorrect verification code. Maximum attempts exceeded. Code has been revoked.'
       : `Incorrect verification code. ${attemptsRemaining} attempt(s) remaining.`
 
