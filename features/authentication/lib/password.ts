@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import * as argon2 from 'argon2'
 
 export const PROVISIONAL_ARGON2_OPTIONS: argon2.HashOptions & { raw: false } = {
@@ -86,4 +87,26 @@ export async function verifyPassword(hash: string, password: string): Promise<bo
   } catch {
     return false
   }
+}
+
+let cachedDummyHash: string | null = null
+
+/**
+ * Performs a constant-time dummy Argon2id verification for nonexistent accounts.
+ * Avoids hardcoding any static hash string or secret in source code by deriving
+ * a synthetic dynamic hash on startup with cryptographically random entropy.
+ */
+export async function verifyDummyPassword(password: string): Promise<boolean> {
+  if (!cachedDummyHash) {
+    const syntheticEntropy = crypto.randomBytes(32).toString('hex')
+    cachedDummyHash = await argon2.hash(syntheticEntropy, PROVISIONAL_ARGON2_OPTIONS)
+  }
+
+  try {
+    await argon2.verify(cachedDummyHash, password)
+  } catch {
+    // Ignore verification errors
+  }
+
+  return false
 }

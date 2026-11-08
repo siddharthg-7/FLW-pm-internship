@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers'
 import { prisma } from '@/lib/db'
-import { verifyPassword } from '../lib/password'
+import { verifyPassword, verifyDummyPassword } from '../lib/password'
 import { createSession } from '../lib/session'
 import { setSessionCookie } from '../lib/auth-cookie'
 import { getRateLimiter } from '@/features/security/lib/rate-limiter'
@@ -48,7 +48,7 @@ export async function loginAction(input: LoginInput): Promise<AuthActionResult> 
 
   // Equalize failure timing / response message to prevent account enumeration
   if (!user) {
-    await verifyPassword('$argon2id$v=19$m=65536,t=3,p=1$c29tZXNhbHQ$dGVzdGhhc2g', password)
+    await verifyDummyPassword(password)
     await rateLimiter.recordFailedAttempt(clientIp, email)
     return {
       success: false,
