@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,12 +9,19 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { SearchableCombobox, type ComboboxOption } from "@/components/ui/searchable-combobox"
 import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Header } from "@/components/header"
 import { registerStudentAction } from "@/features/authentication/actions/register"
+import {
+  INDIAN_STATES_AND_UTS,
+  ACADEMIC_QUALIFICATIONS,
+  SPECIALIZATIONS_LIST,
+  INDIAN_INSTITUTIONS_DIRECTORY,
+} from "@/features/student/data/academic-directory"
 import { toast } from "sonner"
-import { Loader2, AlertCircle, CheckCircle2, ShieldCheck } from "lucide-react"
+import { Loader2, AlertCircle, CheckCircle2, ShieldCheck, GraduationCap } from "lucide-react"
 
 export default function RegisterPage() {
   const { t } = useLanguage()
@@ -35,8 +42,11 @@ export default function RegisterPage() {
     pinCode: "",
     // Educational Details
     collegeName: "",
+    customCollege: "",
     degree: "",
+    customDegree: "",
     specialization: "",
+    customSpecialization: "",
     currentYear: "",
     enrollmentNumber: "",
     academicPerformance: "",
@@ -46,9 +56,23 @@ export default function RegisterPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>({})
 
+  // Prepare institution options for the combobox with state tags and type markers
+  const institutionOptions: ComboboxOption[] = useMemo(() => {
+    return INDIAN_INSTITUTIONS_DIRECTORY.map((inst) => {
+      let tagLabel = "College"
+      if (inst.type === "POLYTECHNIC_DIPLOMA") tagLabel = "Diploma / Polytechnic"
+      else if (inst.type === "UNIVERSITY") tagLabel = "University"
+
+      return {
+        value: inst.name,
+        label: `${inst.name} (${inst.state})`,
+        tag: tagLabel,
+      }
+    })
+  }, [])
+
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
-    // Clear field-specific error as user types
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
     }
@@ -73,19 +97,38 @@ export default function RegisterPage() {
     }
   }
 
+  const isOtherCollege = formData.collegeName === "Other"
+  const isOtherDegree = formData.degree === "Other"
+  const isOtherSpecialization = formData.specialization === "Other"
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // 1. Client-side validations
+    // 1. Resolve custom inputs for "Other" choices
+    const resolvedCollege = isOtherCollege
+      ? formData.customCollege.trim()
+      : formData.collegeName.trim()
+
+    const resolvedDegree = isOtherDegree
+      ? formData.customDegree.trim()
+      : formData.degree.trim()
+
+    const resolvedSpecialization = isOtherSpecialization
+      ? formData.customSpecialization.trim()
+      : formData.specialization.trim()
+
+    // 2. Client-side validations
     if (!formData.fullName.trim()) {
-      setErrorMessage("Please enter your full name.")
-      toast.error("Please enter your full name.")
+      const err = "Please enter your full name."
+      setErrorMessage(err)
+      toast.error(err)
       return
     }
 
     if (!formData.emailId.trim()) {
-      setErrorMessage("Please enter your email address.")
-      toast.error("Please enter your email address.")
+      const err = "Please enter your email address."
+      setErrorMessage(err)
+      toast.error(err)
       return
     }
 
@@ -105,6 +148,20 @@ export default function RegisterPage() {
       return
     }
 
+    if (isOtherCollege && !resolvedCollege) {
+      const err = "Please enter your College / Institute name."
+      setErrorMessage(err)
+      toast.error(err)
+      return
+    }
+
+    if (isOtherDegree && !resolvedDegree) {
+      const err = "Please enter your Degree / Diploma program."
+      setErrorMessage(err)
+      toast.error(err)
+      return
+    }
+
     setIsSubmitting(true)
     setErrorMessage(null)
     setFieldErrors({})
@@ -119,9 +176,9 @@ export default function RegisterPage() {
         contactNumber: formData.contactNumber.trim() || null,
         city: formData.city.trim() || null,
         state: formData.state.trim() || null,
-        collegeName: formData.collegeName.trim() || null,
-        degree: formData.degree.trim() || null,
-        specialization: formData.specialization.trim() || null,
+        collegeName: resolvedCollege || null,
+        degree: resolvedDegree || null,
+        specialization: resolvedSpecialization || null,
         currentYear: formData.currentYear.trim() || null,
         ...academicParsed,
       })
@@ -155,7 +212,7 @@ export default function RegisterPage() {
       <Header />
       <div className="py-12 px-4">
         <div className="max-w-2xl mx-auto">
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl font-bold text-gray-900">{t.register.title}</CardTitle>
               <CardDescription>{t.register.subtitle}</CardDescription>
@@ -319,16 +376,21 @@ export default function RegisterPage() {
                         disabled={isSubmitting}
                       />
                     </div>
+
+                    {/* Searchable State Dropdown (All 36 Indian States & UTs) */}
                     <div className="space-y-2">
                       <Label htmlFor="state">{t.register.state}</Label>
-                      <Input
+                      <SearchableCombobox
                         id="state"
+                        options={INDIAN_STATES_AND_UTS}
                         value={formData.state}
-                        onChange={(e) => handleInputChange("state", e.target.value)}
-                        placeholder="State"
+                        onChange={(val) => handleInputChange("state", val)}
+                        placeholder="Search state or union territory..."
                         disabled={isSubmitting}
+                        otherOptionLabel="Other (Specify State)"
                       />
                     </div>
+
                     <div className="space-y-2 md:col-span-2">
                       <Label htmlFor="pinCode">{t.register.pinCode}</Label>
                       <Input
@@ -346,48 +408,108 @@ export default function RegisterPage() {
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">{t.register.educationalDetails}</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Searchable College / Polytechnic Combobox with "Other" */}
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="collegeName">{t.register.collegeName}</Label>
-                      <Input
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="collegeName">{t.register.collegeName} *</Label>
+                        <span className="text-[11px] text-gray-500">
+                          Search by college, university, or polytechnic
+                        </span>
+                      </div>
+
+                      <SearchableCombobox
                         id="collegeName"
+                        options={institutionOptions}
                         value={formData.collegeName}
-                        onChange={(e) => handleInputChange("collegeName", e.target.value)}
-                        placeholder="College or University Name"
+                        onChange={(val) => handleInputChange("collegeName", val)}
+                        placeholder="Type to search College, University, or Polytechnic..."
+                        otherOptionLabel="Other (Institute not in list - Enter manually)"
                         disabled={isSubmitting}
                       />
+
+                      {/* Conditional Custom College Input when "Other" is chosen */}
+                      {isOtherCollege && (
+                        <div className="mt-2 pl-3 border-l-2 border-blue-500 bg-blue-50/60 p-3 rounded-r-md">
+                          <Label htmlFor="customCollege" className="text-xs font-semibold text-blue-900">
+                            Enter your official College / Polytechnic / Institute Name *
+                          </Label>
+                          <Input
+                            id="customCollege"
+                            value={formData.customCollege}
+                            onChange={(e) => handleInputChange("customCollege", e.target.value)}
+                            placeholder="e.g., Government Polytechnic, Nagpur or St. Xavier's College"
+                            required
+                            className="mt-1 bg-white"
+                            disabled={isSubmitting}
+                          />
+                        </div>
+                      )}
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="degree">{t.register.degree}</Label>
-                      <Select
+
+                    {/* Searchable Degree / Diploma Combobox with "Other" */}
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="degree">{t.register.degree} *</Label>
+                      <SearchableCombobox
+                        id="degree"
+                        options={ACADEMIC_QUALIFICATIONS}
                         value={formData.degree}
-                        onValueChange={(value) => handleInputChange("degree", value)}
-                        disabled={isSubmitting}
-                      >
-                        <SelectTrigger id="degree">
-                          <SelectValue placeholder="Select degree" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="B.Tech">B.Tech</SelectItem>
-                          <SelectItem value="B.Sc">B.Sc</SelectItem>
-                          <SelectItem value="B.Com">B.Com</SelectItem>
-                          <SelectItem value="B.A">B.A</SelectItem>
-                          <SelectItem value="M.Tech">M.Tech</SelectItem>
-                          <SelectItem value="M.Sc">M.Sc</SelectItem>
-                          <SelectItem value="MBA">MBA</SelectItem>
-                          <SelectItem value="M.A">M.A</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="specialization">{t.register.specialization}</Label>
-                      <Input
-                        id="specialization"
-                        value={formData.specialization}
-                        onChange={(e) => handleInputChange("specialization", e.target.value)}
-                        placeholder="e.g., Computer Science, IT, ECE"
+                        onChange={(val) => handleInputChange("degree", val)}
+                        placeholder="Select Degree or Polytechnic Diploma..."
+                        otherOptionLabel="Other Degree / Diploma (Specify)"
                         disabled={isSubmitting}
                       />
+
+                      {/* Conditional Custom Degree Input */}
+                      {isOtherDegree && (
+                        <div className="mt-2 pl-3 border-l-2 border-blue-500 bg-blue-50/60 p-3 rounded-r-md">
+                          <Label htmlFor="customDegree" className="text-xs font-semibold text-blue-900">
+                            Specify your Degree / Diploma Name *
+                          </Label>
+                          <Input
+                            id="customDegree"
+                            value={formData.customDegree}
+                            onChange={(e) => handleInputChange("customDegree", e.target.value)}
+                            placeholder="e.g., Post Graduate Diploma in Advanced Computing"
+                            required
+                            className="mt-1 bg-white"
+                            disabled={isSubmitting}
+                          />
+                        </div>
+                      )}
                     </div>
+
+                    {/* Searchable Specialization / Branch Combobox with "Other" */}
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="specialization">{t.register.specialization}</Label>
+                      <SearchableCombobox
+                        id="specialization"
+                        options={SPECIALIZATIONS_LIST}
+                        value={formData.specialization}
+                        onChange={(val) => handleInputChange("specialization", val)}
+                        placeholder="Search specialization or branch (e.g., CSE, Mechanical, Finance)..."
+                        otherOptionLabel="Other Specialization (Specify)"
+                        disabled={isSubmitting}
+                      />
+
+                      {/* Conditional Custom Specialization Input */}
+                      {isOtherSpecialization && (
+                        <div className="mt-2 pl-3 border-l-2 border-blue-500 bg-blue-50/60 p-3 rounded-r-md">
+                          <Label htmlFor="customSpecialization" className="text-xs font-semibold text-blue-900">
+                            Specify your Specialization / Branch *
+                          </Label>
+                          <Input
+                            id="customSpecialization"
+                            value={formData.customSpecialization}
+                            onChange={(e) => handleInputChange("customSpecialization", e.target.value)}
+                            placeholder="e.g., Mechatronics & Automation"
+                            required
+                            className="mt-1 bg-white"
+                            disabled={isSubmitting}
+                          />
+                        </div>
+                      )}
+                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="currentYear">{t.register.currentYear}</Label>
                       <Select
@@ -404,10 +526,11 @@ export default function RegisterPage() {
                           <SelectItem value="3rd Year">3rd Year</SelectItem>
                           <SelectItem value="4th Year">4th Year</SelectItem>
                           <SelectItem value="Final Year">Final Year</SelectItem>
-                          <SelectItem value="Graduate">Graduate</SelectItem>
+                          <SelectItem value="Graduate">Recent Graduate / Passed Out</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="enrollmentNumber">{t.register.enrollmentNumber}</Label>
                       <Input
@@ -418,6 +541,7 @@ export default function RegisterPage() {
                         disabled={isSubmitting}
                       />
                     </div>
+
                     <div className="space-y-2 md:col-span-2">
                       <Label htmlFor="academicPerformance">{t.register.academicPerformance}</Label>
                       <Input
@@ -433,7 +557,7 @@ export default function RegisterPage() {
 
                 <Button
                   type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  className="w-full bg-blue-600 hover:bg-blue-700 h-11 text-base font-semibold"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
