@@ -12,7 +12,8 @@
     "db:generate:postgres": "prisma generate --config=prisma.postgresql.config.ts",
     "db:migrate:dev": "prisma migrate dev --config=prisma.sqlite.config.ts",
     "db:migrate:deploy": "prisma migrate deploy --config=prisma.postgresql.config.ts",
-    "db:verify:parity": "tsx scripts/verify-schema-parity.ts"
+    "db:verify:parity": "tsx scripts/verify-schema-parity.ts",
+    "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
