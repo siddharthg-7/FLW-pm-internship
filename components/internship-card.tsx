@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -13,26 +14,33 @@ import {
   ExternalLink,
   ShieldCheck,
   AlertCircle,
+  Bookmark,
 } from "lucide-react"
 import type { ScoredInternship } from "@/features/recommendations/types"
+import { isSafeHttpsUrl } from "@/features/internships/utils/url"
 
 export function isValidExternalUrl(url?: string): boolean {
   if (!url || typeof url !== "string") return false
   const trimmed = url.trim()
   try {
     const parsed = new URL(trimmed)
-    return parsed.protocol === "http:" || parsed.protocol === "https:"
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      !trimmed.toLowerCase().startsWith("javascript:") &&
+      !trimmed.toLowerCase().startsWith("data:")
+    )
   } catch {
     return false
   }
 }
 
 interface InternshipCardProps {
-  internship: ScoredInternship
-  onApply: (internshipId: string) => void
+  internship: ScoredInternship & { isSaved?: boolean }
+  onApply?: (internshipId: string) => void
+  onToggleBookmark?: (internshipId: string) => void
 }
 
-export function InternshipCard({ internship, onApply }: InternshipCardProps) {
+export function InternshipCard({ internship, onApply, onToggleBookmark }: InternshipCardProps) {
   const { t } = useLanguage()
 
   const workMode = internship.workMode ?? internship.type ?? "onsite"
@@ -89,7 +97,7 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
 
   const verification = getVerificationBadge()
   const applicationUrl = internship.provenance?.officialApplicationUrl
-  const hasValidUrl = isValidExternalUrl(applicationUrl)
+  const hasValidUrl = isSafeHttpsUrl(applicationUrl)
 
   const getApplyButtonDetails = () => {
     if (!hasValidUrl) {
@@ -127,7 +135,14 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-lg leading-tight text-balance">{internship.title}</h3>
+            <h3 className="font-semibold text-lg leading-tight text-balance">
+              <Link
+                href={`/internships/${internship.id}`}
+                className="hover:text-blue-600 transition-colors"
+              >
+                {internship.title}
+              </Link>
+            </h3>
             <div className="flex items-center gap-1 mt-1 text-muted-foreground">
               <Building className="h-4 w-4 flex-shrink-0" />
               <span className="text-sm truncate">{internship.organization}</span>
@@ -138,14 +153,41 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
               )}
             </div>
           </div>
-          <div className="flex flex-col items-end gap-1.5">
-            <Badge className={getModeColor(workMode)} variant="secondary">
-              {workMode}
-            </Badge>
-            <Badge variant="outline" className={`text-[11px] px-1.5 py-0.5 flex items-center ${verification.className}`}>
-              {verification.icon}
-              {verification.label}
-            </Badge>
+          <div className="flex items-center gap-2">
+            <div className="flex flex-col items-end gap-1.5">
+              <Badge className={getModeColor(workMode)} variant="secondary">
+                {workMode}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={`text-[11px] px-1.5 py-0.5 flex items-center ${verification.className}`}
+              >
+                {verification.icon}
+                {verification.label}
+              </Badge>
+            </div>
+            {onToggleBookmark && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-blue-600 focus-visible:ring-1"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onToggleBookmark(internship.id)
+                }}
+                title={internship.isSaved ? "Remove bookmark" : "Save opportunity"}
+                aria-label={internship.isSaved ? "Remove bookmark" : "Save opportunity"}
+              >
+                <Bookmark
+                  className={`h-4 w-4 ${
+                    internship.isSaved
+                      ? "fill-blue-600 text-blue-600"
+                      : "text-gray-400 hover:text-blue-600"
+                  }`}
+                />
+              </Button>
+            )}
           </div>
         </div>
       </CardHeader>
@@ -173,7 +215,9 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
         </div>
 
         {/* Description */}
-        <p className="text-sm text-muted-foreground text-pretty">{internship.description}</p>
+        <p className="text-sm text-muted-foreground text-pretty line-clamp-2">
+          {internship.description}
+        </p>
 
         {/* Scoring Coverage & Match Reasons */}
         <div className="space-y-2">
@@ -184,7 +228,7 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
             </div>
           )}
 
-          {internship.matchReasons.length > 0 && (
+          {internship.matchReasons && internship.matchReasons.length > 0 && (
             <div className="space-y-1">
               <div className="flex items-center gap-1 text-sm font-medium text-green-700">
                 <CheckCircle className="h-4 w-4" />
@@ -205,24 +249,37 @@ export function InternshipCard({ internship, onApply }: InternshipCardProps) {
           )}
         </div>
 
-        {/* External Application Button */}
-        {applyButton.enabled ? (
-          <Button asChild className="w-full mt-4" size="sm" onClick={() => onApply(internship.id)}>
-            <a
-              href={applicationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5"
+        {/* Actions: View Details and External Application Button */}
+        <div className="flex flex-col sm:flex-row items-center gap-2 pt-2">
+          <Button asChild variant="outline" size="sm" className="w-full sm:w-auto flex-1">
+            <Link href={`/internships/${internship.id}`}>
+              View Details
+            </Link>
+          </Button>
+
+          {applyButton.enabled ? (
+            <Button
+              asChild
+              className="w-full sm:w-auto flex-1"
+              size="sm"
+              onClick={() => onApply?.(internship.id)}
             >
-              <span>{applyButton.label}</span>
-              <ExternalLink className="h-4 w-4" />
-            </a>
-          </Button>
-        ) : (
-          <Button disabled className="w-full mt-4" size="sm" variant="outline">
-            <span>{applyButton.label}</span>
-          </Button>
-        )}
+              <a
+                href={applicationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5"
+              >
+                <span className="truncate">{applyButton.label}</span>
+                <ExternalLink className="h-4 w-4 flex-shrink-0" />
+              </a>
+            </Button>
+          ) : (
+            <Button disabled className="w-full sm:w-auto flex-1" size="sm" variant="outline">
+              <span className="truncate">{applyButton.label}</span>
+            </Button>
+          )}
+        </div>
       </CardContent>
     </Card>
   )

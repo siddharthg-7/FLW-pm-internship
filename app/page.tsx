@@ -17,7 +17,14 @@ import type { InternshipFilterState } from "@/features/internships/types"
 
 export default function HomePage() {
   const { t } = useLanguage()
-  const { recommendations, loading, error, getRecommendations, clearRecommendations } = useRecommendations()
+  const {
+    recommendations,
+    loading,
+    error,
+    getRecommendations,
+    clearRecommendations,
+    handleToggleBookmark,
+  } = useRecommendations()
   const [showResults, setShowResults] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [filters, setFilters] = useState<InternshipFilterState>({
@@ -36,9 +43,13 @@ export default function HomePage() {
     setShowResults(true)
   }
 
-  const handleApply = (internshipId: string) => {
-    // In a real app, this would redirect to application page or open modal
-    alert(`Applying for internship: ${internshipId}`)
+  const handleBrowseAll = async () => {
+    await getRecommendations()
+    setShowResults(true)
+  }
+
+  const handleApply = (_internshipId: string) => {
+    // Official application redirects are performed directly via verified external HTTPS links
   }
 
   const handleBackToForm = () => {
@@ -65,7 +76,17 @@ export default function HomePage() {
             <div className="max-w-4xl mx-auto">
               <div className="text-center mb-12">
                 <h2 className="text-3xl font-bold text-gray-900 mb-4 text-balance">{t.findInternships}</h2>
-                <p className="text-lg text-gray-600 text-pretty max-w-2xl mx-auto">{t.description}</p>
+                <p className="text-lg text-gray-600 text-pretty max-w-2xl mx-auto mb-6">{t.description}</p>
+                <div className="flex justify-center">
+                  <Button
+                    variant="outline"
+                    onClick={handleBrowseAll}
+                    disabled={loading}
+                    className="border-blue-600 text-blue-700 hover:bg-blue-50 bg-white"
+                  >
+                    Browse All Database Opportunities
+                  </Button>
+                </div>
               </div>
 
               <InternshipForm onSubmit={handleFormSubmit} loading={loading} />
@@ -101,6 +122,7 @@ export default function HomePage() {
               loading={loading}
               error={error}
               onApply={handleApply}
+              onToggleBookmark={handleToggleBookmark}
               filters={filters}
             />
           </div>

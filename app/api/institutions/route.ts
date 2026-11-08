@@ -43,7 +43,6 @@ export async function GET(request: NextRequest) {
     count: results.length,
     institutions: results,
     metadata: {
-      hasDataGovKey: Boolean(process.env.DATA_GOV_IN_API_KEY),
       statesCount: INDIAN_STATES_AND_UTS.length,
       qualificationsCount: ACADEMIC_QUALIFICATIONS.length,
       specializationsCount: SPECIALIZATIONS_LIST.length,

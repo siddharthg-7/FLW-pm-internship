@@ -8,14 +8,22 @@ import { AlertCircle, Sparkles } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 interface ResultsSectionProps {
-  recommendations: ScoredInternship[]
+  recommendations: (ScoredInternship & { isSaved?: boolean })[]
   loading: boolean
   error: string | null
   onApply: (internshipId: string) => void
+  onToggleBookmark?: (internshipId: string) => void
   filters?: InternshipFilterState
 }
 
-export function ResultsSection({ recommendations, loading, error, onApply, filters }: ResultsSectionProps) {
+export function ResultsSection({
+  recommendations,
+  loading,
+  error,
+  onApply,
+  onToggleBookmark,
+  filters,
+}: ResultsSectionProps) {
   const { t } = useLanguage()
 
   const filteredRecommendations = recommendations.filter((internship) => {
@@ -192,7 +200,12 @@ export function ResultsSection({ recommendations, loading, error, onApply, filte
 
       <div className="space-y-4">
         {sortedRecommendations.map((internship) => (
-          <InternshipCard key={internship.id} internship={internship} onApply={onApply} />
+          <InternshipCard
+            key={internship.id}
+            internship={internship}
+            onApply={onApply}
+            onToggleBookmark={onToggleBookmark}
+          />
         ))}
       </div>
     </div>

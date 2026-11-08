@@ -1,5 +1,14 @@
-// Comprehensive, Official Directory for Indian Higher Education & Vocational Training
-// Sourced from AISHE (Ministry of Education) & AICTE (Technical & Polytechnic Education)
+/**
+ * Curated Directory of Major Indian Universities, Technical Colleges, and AICTE Polytechnics.
+ * 
+ * Source Provenance:
+ * - Selected from publicly available directories published under AISHE (Ministry of Education) and AICTE.
+ * - Scope: Covers major central, state, and deemed universities, top NIRF colleges, and state polytechnics.
+ * - Completeness Note: This is a curated reference dataset and does not claim exhaustive 100% coverage
+ *   of all 45,000+ local affiliated colleges across India.
+ * - Unlisted Institutions: Students from institutions not included in this reference list select "Other"
+ *   to supply their institution name manually, which is stored with user-submitted provenance.
+ */
 
 export interface InstitutionEntry {
   name: string
