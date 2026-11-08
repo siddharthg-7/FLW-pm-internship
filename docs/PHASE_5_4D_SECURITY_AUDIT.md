@@ -3,7 +3,7 @@
 **Audit Date:** 8 November 2026  
 **Audited Baseline:** Commit `7427628`  
 **Audit Status:** Completed & Remediated  
-**Test Suite Status:** 93 / 93 Tests Passed  
+**Test Suite Status:** 94 / 94 Tests Passed  
 **Build & Types Status:** 0 TypeScript Errors, 0 ESLint Warnings/Errors, 12 Next.js Production Routes Compiled  
 
 ---
@@ -93,14 +93,7 @@ The audit identified **4 confirmed security and concurrency defects** in the ini
 
 ### Finding 3: Password Reset Timing Side-Channel [MEDIUM]
 - **Vulnerability:** Nonexistent email addresses returned immediately in ~1ms, while valid users triggered HMAC generation and email dispatch (~50-100ms), exposing user presence via timing analysis.
-- **Remediation:** Executed dummy constant-time HMAC calculation matching the computational weight of an existing user before returning the generic response:
-  ```ts
-  if (!user || !user.isActive) {
-    computeOtpHmac('dummy-constant-time-user-id', 'PASSWORD_RESET', '000000')
-    return { success: true, message: genericMessage }
-  }
-  ```
-- **Validation Test:** Confirmed identical generic anti-enumeration response and cryptographic execution.
+- **Remediation & Assessment:** Executed dummy constant-time HMAC calculation matching the computational weight of an existing user before returning the generic response. *Status: Treated strictly as a mitigation against gross offline brute-force enumeration; full end-to-end timing uniformity across network and database tiers will be further evaluated during live infrastructure testing.*
 
 ### Finding 4: Session Absolute Ceiling Top-Level Validation [MEDIUM]
 - **Vulnerability:** The absolute 30-day session maximum relied on sliding-window throttle conditions rather than an explicit top-level assertion in `validateSession`.
@@ -117,6 +110,11 @@ The audit identified **4 confirmed security and concurrency defects** in the ini
   ```
 - **Validation Test:** Created session artificially backdated by 31 days. Confirmed `validateSession` rejected and deleted the session row.
 
+### Finding 5: Production Cookie Prefix Strictly Enforced [LOW]
+- **Vulnerability:** In local dev and SSL testing, fallback reading between prefixed and non-prefixed cookies risked accepting an insecure non-prefixed cookie in production.
+- **Remediation:** In `auth-cookie.ts` and `middleware.ts`, production strictly enforces the `__Host-` prefix and rejects non-prefixed cookies.
+- **Validation Test:** Tested `readSessionCookie()` under `NODE_ENV === 'production'`: insecure non-prefixed `flw-session` cookie is rejected; only `__Host-flw-session` is accepted.
+
 ---
 
 ## 4. Test Results & Validation Summary
@@ -124,13 +122,13 @@ The audit identified **4 confirmed security and concurrency defects** in the ini
 ### Test Suite Execution
 - **Command:** `pnpm test` (`vitest run`)
 - **Total Test Files:** 7
-- **Total Tests:** 93
-- **Passed:** 93 (100%)
+- **Total Tests:** 94
+- **Passed:** 94 (100%)
 - **Failed:** 0
 
 | Test File | Tests | Status | Scope |
 | :--- | :---: | :---: | :--- |
-| `features/security/__tests__/phase-5-4d-audit.test.ts` | 9 | **PASS** | OTP concurrency CAS, attempt tracking, rate limiter fail-closed, absolute session ceiling, concurrent registration collision, cross-tenant student isolation, full integrated lifecycle journey |
+| `features/security/__tests__/phase-5-4d-audit.test.ts` | 10 | **PASS** | OTP concurrency CAS, attempt tracking, rate limiter fail-closed, absolute session ceiling, concurrent registration collision, cross-tenant student isolation, strict production cookie prefix enforcement, full integrated lifecycle journey |
 | `features/authentication/__tests__/auth-session.test.ts` | 11 | **PASS** | OWASP password policies, Argon2id hashing, session token SHA-256 storage, sliding window, revocation, registration atomic rollback |
 | `features/security/__tests__/otp-rate-limiting.test.ts` | 9 | **PASS** | Zero-padded CSPRNG, keyed HMAC verification, constant-time math, single-use invalidation, cooldown, dual-signal IP/account backoff |
 | `features/admin/__tests__/admin-auth.test.ts` | 9 | **PASS** | Layer 2/3 admin authorization, unauthenticated/student/deactivated rejection, audit logging, `onDelete: SetNull`, idempotent bootstrap |
