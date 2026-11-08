@@ -49,8 +49,6 @@ export default function HomePage() {
 
   const handleFiltersChange = (newFilters: InternshipFilterState) => {
     setFilters(newFilters)
-    // In a real app, this would filter the recommendations
-    console.log("[v0] Filters updated:", newFilters)
   }
 
   return (

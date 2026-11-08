@@ -24,7 +24,7 @@ export default function RootLayout({
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
         <Suspense fallback={<div>Loading...</div>}>
           <LanguageProvider>{children}</LanguageProvider>
-          <Analytics />
+          {process.env.VERCEL === "1" && <Analytics />}
         </Suspense>
       </body>
     </html>

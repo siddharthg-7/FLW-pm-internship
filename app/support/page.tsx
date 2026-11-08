@@ -25,7 +25,6 @@ export default function SupportPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("[v0] Support request:", formData)
     // Handle support request submission
   }
 

@@ -5,9 +5,6 @@ import { useLanguage } from "@/hooks/use-language"
 export function StatsSection() {
   const { t } = useLanguage()
 
-  console.log("[v0] StatsSection t object:", t)
-  console.log("[v0] StatsSection t.stats:", t?.stats)
-
   const stats = [
     {
       value: "50,000+",
