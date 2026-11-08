@@ -109,7 +109,7 @@ describe('Phase 5.4D: Independent Backend & Security Audit Suite', () => {
       expect(failureCount).toBe(1)
 
       const failedResult = !res1.valid ? res1 : res2
-      expect(failedResult.error).toContain('already been consumed or invalidated')
+      expect(failedResult.error).toContain('already been consumed')
 
       // Database record must have usedAt timestamp set
       const dbRecord = await prisma.securityOtp.findUnique({
@@ -118,7 +118,7 @@ describe('Phase 5.4D: Independent Backend & Security Audit Suite', () => {
       expect(dbRecord?.usedAt).not.toBeNull()
     })
 
-    it('enforces atomic attempt tracking and prevents concurrent attempt race conditions', async () => {
+    it('enforces atomic attempt tracking and prevents concurrent attempt race conditions (3 simultaneous incorrect guesses)', async () => {
       const user = await prisma.user.create({
         data: {
           email: 'concurrent-attempts@example.com',
@@ -146,9 +146,144 @@ describe('Phase 5.4D: Independent Backend & Security Audit Suite', () => {
         where: { id: otpResult.otpId },
       })
 
-      // Must have recorded 3 attempts and revoked the OTP
+      // Must have recorded exactly 3 attempts and revoked the OTP atomically
       expect(dbRecord?.attempts).toBe(3)
       expect(dbRecord?.isRevoked).toBe(true)
+    })
+
+    it('handles concurrent incorrect attempts starting from an existing attempt count (initial attempts: 1)', async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: 'concurrent-from-one@example.com',
+          passwordHash: 'dummy-hash',
+          role: 'STUDENT',
+        },
+      })
+
+      const otpResult = await createSecurityOtp(user.id, 'PASSWORD_RESET')
+      expect(otpResult.success).toBe(true)
+      if (!otpResult.success) return
+
+      // Manually set initial attempts to 1
+      await prisma.securityOtp.update({
+        where: { id: otpResult.otpId },
+        data: { attempts: 1 },
+      })
+
+      // Dispatch 2 concurrent incorrect guesses: 1 + 2 = 3 (reaches threshold)
+      const [res1, res2] = await Promise.all([
+        verifySecurityOtp(user.id, 'PASSWORD_RESET', '888888'),
+        verifySecurityOtp(user.id, 'PASSWORD_RESET', '999999'),
+      ])
+
+      expect(res1.valid).toBe(false)
+      expect(res2.valid).toBe(false)
+
+      const dbRecord = await prisma.securityOtp.findUnique({
+        where: { id: otpResult.otpId },
+      })
+
+      expect(dbRecord?.attempts).toBe(3)
+      expect(dbRecord?.isRevoked).toBe(true)
+    })
+
+    it('handles a correct OTP request racing with an incorrect OTP request cleanly', async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: 'race-correct-incorrect@example.com',
+          passwordHash: 'dummy-hash',
+          role: 'STUDENT',
+        },
+      })
+
+      const otpResult = await createSecurityOtp(user.id, 'PASSWORD_RESET')
+      expect(otpResult.success).toBe(true)
+      if (!otpResult.success) return
+
+      const rawOtp = otpResult.rawOtp
+
+      // Dispatch 1 correct and 1 incorrect verification simultaneously
+      const [correctRes, incorrectRes] = await Promise.all([
+        verifySecurityOtp(user.id, 'PASSWORD_RESET', rawOtp),
+        verifySecurityOtp(user.id, 'PASSWORD_RESET', '000000'),
+      ])
+
+      const dbRecord = await prisma.securityOtp.findUnique({
+        where: { id: otpResult.otpId },
+      })
+
+      // If correct request won the race: usedAt is set, incorrect request gets rejected
+      // If incorrect request won the race: attempts incremented, correct request consumes
+      if (correctRes.valid) {
+        expect(dbRecord?.usedAt).not.toBeNull()
+      } else {
+        expect(incorrectRes.valid).toBe(false)
+        expect(dbRecord?.attempts).toBeGreaterThanOrEqual(1)
+      }
+    })
+
+    it('rejects an expired OTP racing with a verification request via database-level expiresAt constraint', async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: 'expired-race@example.com',
+          passwordHash: 'dummy-hash',
+          role: 'STUDENT',
+        },
+      })
+
+      const otpResult = await createSecurityOtp(user.id, 'PASSWORD_RESET')
+      expect(otpResult.success).toBe(true)
+      if (!otpResult.success) return
+
+      const rawOtp = otpResult.rawOtp
+
+      // Artificially backdate expiresAt into the past
+      await prisma.securityOtp.update({
+        where: { id: otpResult.otpId },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      })
+
+      const verifyRes = await verifySecurityOtp(user.id, 'PASSWORD_RESET', rawOtp)
+      expect(verifyRes.valid).toBe(false)
+      expect(verifyRes.error).toContain('expired')
+
+      const dbRecord = await prisma.securityOtp.findUnique({
+        where: { id: otpResult.otpId },
+      })
+      expect(dbRecord?.usedAt).toBeNull()
+      expect(dbRecord?.isRevoked).toBe(true)
+    })
+
+    it('prevents consuming an OTP when attempt limit has reached maximum attempts', async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: 'exhausted-otp@example.com',
+          passwordHash: 'dummy-hash',
+          role: 'STUDENT',
+        },
+      })
+
+      const otpResult = await createSecurityOtp(user.id, 'PASSWORD_RESET')
+      expect(otpResult.success).toBe(true)
+      if (!otpResult.success) return
+
+      const rawOtp = otpResult.rawOtp
+
+      // Set attempts to 3 (exhausted) without isRevoked set yet
+      await prisma.securityOtp.update({
+        where: { id: otpResult.otpId },
+        data: { attempts: 3 },
+      })
+
+      // Even submitting the correct OTP must be rejected because attempts >= 3
+      const verifyRes = await verifySecurityOtp(user.id, 'PASSWORD_RESET', rawOtp)
+      expect(verifyRes.valid).toBe(false)
+      expect(verifyRes.error).toContain('Maximum verification attempts exceeded')
+
+      const dbRecord = await prisma.securityOtp.findUnique({
+        where: { id: otpResult.otpId },
+      })
+      expect(dbRecord?.usedAt).toBeNull()
     })
 
     it('validates secret rotation using OTP_HMAC_SECRET_PREVIOUS fallback', async () => {

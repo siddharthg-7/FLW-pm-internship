@@ -151,8 +151,8 @@ export async function verifySecurityOtp(
 
   // Check expiration
   if (record.expiresAt.getTime() <= now) {
-    await prisma.securityOtp.update({
-      where: { id: record.id },
+    await prisma.securityOtp.updateMany({
+      where: { id: record.id, isRevoked: false },
       data: { isRevoked: true },
     })
     return { valid: false, error: 'Verification code has expired. Please request a new code.' }
@@ -160,8 +160,8 @@ export async function verifySecurityOtp(
 
   // Check attempt limit
   if (record.attempts >= MAX_VERIFICATION_ATTEMPTS) {
-    await prisma.securityOtp.update({
-      where: { id: record.id },
+    await prisma.securityOtp.updateMany({
+      where: { id: record.id, isRevoked: false },
       data: { isRevoked: true },
     })
     return {
@@ -182,56 +182,77 @@ export async function verifySecurityOtp(
     isMatch = verifyOtpHmac(prevHmac, record.keyedHmac)
   }
 
+  const nowObj = new Date(now)
+
   if (isMatch) {
     // Atomic Compare-And-Swap (CAS) single-use consumption:
-    // Guarantees that even under simultaneous concurrent verification requests,
-    // exactly one request can successfully consume the OTP.
+    // Enforces:
+    // 1. usedAt: null (not previously consumed)
+    // 2. isRevoked: false (not revoked)
+    // 3. expiresAt > now (not expired)
+    // 4. attempts < MAX_VERIFICATION_ATTEMPTS (not exhausted)
     const updateResult = await prisma.securityOtp.updateMany({
       where: {
         id: record.id,
         usedAt: null,
         isRevoked: false,
+        expiresAt: { gt: nowObj },
+        attempts: { lt: MAX_VERIFICATION_ATTEMPTS },
       },
       data: {
-        usedAt: new Date(now),
+        usedAt: nowObj,
       },
     })
 
     if (updateResult.count === 0) {
       return {
         valid: false,
-        error: 'Verification code has already been consumed or invalidated.',
+        error: 'Verification code has already been consumed, expired, or revoked.',
       }
     }
 
     return { valid: true }
   } else {
-    // Atomic increment of attempt counter within transaction to prevent concurrency bypass
-    const updated = await prisma.$transaction(async (tx) => {
-      const freshRecord = await tx.securityOtp.findUnique({
-        where: { id: record.id },
-      })
-
-      if (!freshRecord || freshRecord.isRevoked || freshRecord.usedAt !== null) {
-        return { attempts: MAX_VERIFICATION_ATTEMPTS, isNowRevoked: true }
-      }
-
-      const updatedAttempts = freshRecord.attempts + 1
-      const isNowRevoked = updatedAttempts >= MAX_VERIFICATION_ATTEMPTS
-
-      await tx.securityOtp.update({
-        where: { id: record.id },
-        data: {
-          attempts: updatedAttempts,
-          isRevoked: isNowRevoked,
-        },
-      })
-
-      return { attempts: updatedAttempts, isNowRevoked }
+    // Database-level atomic increment with conditional constraints to prevent lost-update races
+    const incResult = await prisma.securityOtp.updateMany({
+      where: {
+        id: record.id,
+        usedAt: null,
+        isRevoked: false,
+        expiresAt: { gt: nowObj },
+        attempts: { lt: MAX_VERIFICATION_ATTEMPTS },
+      },
+      data: {
+        attempts: { increment: 1 },
+      },
     })
 
-    const attemptsRemaining = Math.max(0, MAX_VERIFICATION_ATTEMPTS - updated.attempts)
-    const errorMsg = updated.isNowRevoked
+    if (incResult.count === 0) {
+      // The OTP was already revoked, consumed, expired, or reached max attempts
+      return {
+        valid: false,
+        error: 'Maximum verification attempts exceeded or code has been invalidated. Please request a new code.',
+        attemptsRemaining: 0,
+      }
+    }
+
+    // Fetch the post-increment state to determine remaining attempts and trigger revocation
+    const updatedRecord = await prisma.securityOtp.findUnique({
+      where: { id: record.id },
+    })
+
+    const currentAttempts = updatedRecord?.attempts ?? MAX_VERIFICATION_ATTEMPTS
+    const isNowExhausted = currentAttempts >= MAX_VERIFICATION_ATTEMPTS
+
+    if (isNowExhausted) {
+      await prisma.securityOtp.updateMany({
+        where: { id: record.id, isRevoked: false },
+        data: { isRevoked: true },
+      })
+    }
+
+    const attemptsRemaining = Math.max(0, MAX_VERIFICATION_ATTEMPTS - currentAttempts)
+    const errorMsg = isNowExhausted
       ? 'Incorrect verification code. Maximum attempts exceeded. Code has been revoked.'
       : `Incorrect verification code. ${attemptsRemaining} attempt(s) remaining.`
 

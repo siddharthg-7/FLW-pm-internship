@@ -3,7 +3,7 @@
 **Audit Date:** 8 November 2026  
 **Audited Baseline:** Commit `7427628`  
 **Audit Status:** Completed & Remediated  
-**Test Suite Status:** 94 / 94 Tests Passed  
+**Test Suite Status:** 98 / 98 Tests Passed  
 **Build & Types Status:** 0 TypeScript Errors, 0 ESLint Warnings/Errors, 12 Next.js Production Routes Compiled  
 
 ---
@@ -34,7 +34,7 @@ The audit identified **4 confirmed security and concurrency defects** in the ini
 | | `features/authentication/actions/logout.ts` | Verified database session deletion and HTTP-only cookie clearing. |
 | | `features/authentication/actions/change-password.ts` | Verified all-device session revocation and single-device re-issuance. |
 | | `features/authentication/actions/password-reset.ts` | **Remediated Finding 3:** Added constant-time dummy HMAC computation for nonexistent/inactive users to eliminate timing side-channels. |
-| **Security & Rate Limiting** | `features/security/lib/otp.ts` | **Remediated Finding 1:** Replaced non-atomic update with atomic Compare-And-Swap (CAS) `updateMany({ where: { id, usedAt: null, isRevoked: false } })` and atomic attempt increment inside transactions. |
+| **Security & Rate Limiting** | `features/security/lib/otp.ts` | **Remediated Findings 1 & 1b:** Hardened single-use CAS with full database-level constraints (`usedAt: null`, `isRevoked: false`, `expiresAt: { gt: now }`, `attempts: { lt: 3 }`) and replaced JavaScript read-then-write counter with database-level atomic increment `attempts: { increment: 1 }` to eliminate lost-update races under concurrent failed attempts. |
 | | `features/security/lib/rate-limiter.ts` | **Remediated Finding 2:** Enforced fail-closed behavior in `NODE_ENV === 'production'`. Throws a fatal configuration error if Redis credentials are missing, preventing silent local-memory degradation. |
 | | `features/notifications/lib/email-service.ts` | Cached singleton email service instance and verified `ConsoleEmailProvider` / `ResendEmailProvider` abstractions. |
 | **Administration** | `features/admin/lib/guard.ts` | Verified `requireAdmin()` rejects unauthenticated, student, and deactivated accounts. |
@@ -56,23 +56,49 @@ The audit identified **4 confirmed security and concurrency defects** in the ini
 
 ### Finding 1: OTP Single-Use Concurrency Race Condition [CRITICAL]
 - **Vulnerability:** In `verifySecurityOtp`, the active OTP was retrieved via `findFirst` and then updated via `prisma.securityOtp.update`. Two concurrent requests with the identical OTP could both read `usedAt: null` and both return `{ valid: true }`, allowing double consumption.
-- **Remediation:** Replaced non-atomic update with an atomic Compare-And-Swap (CAS) update at the database engine level:
+- **Remediation:** Replaced non-atomic update with an atomic Compare-And-Swap (CAS) update at the database engine level, enforcing all state boundaries concurrently:
   ```ts
   const updateResult = await prisma.securityOtp.updateMany({
     where: {
       id: record.id,
       usedAt: null,
       isRevoked: false,
+      expiresAt: { gt: nowObj },
+      attempts: { lt: MAX_VERIFICATION_ATTEMPTS },
     },
     data: {
-      usedAt: new Date(now),
+      usedAt: nowObj,
     },
   })
   if (updateResult.count === 0) {
-    return { valid: false, error: 'Verification code has already been consumed or invalidated.' }
+    return { valid: false, error: 'Verification code has already been consumed, expired, or revoked.' }
   }
   ```
-- **Validation Test:** `phase-5-4d-audit.test.ts` launched 2 simultaneous verification promises for the same OTP. Exactly 1 succeeded; the second returned `{ valid: false }` with `'already been consumed or invalidated'`.
+- **Validation Test:** `phase-5-4d-audit.test.ts` launched 2 simultaneous verification promises for the same OTP. Exactly 1 succeeded; the second returned `{ valid: false }` with `'already been consumed, expired, or revoked.'`.
+
+### Finding 1b: Lost-Update Concurrency Race on Failed OTP Attempt Counter [CRITICAL]
+- **Vulnerability:** When handling incorrect OTP guesses, reading `freshRecord.attempts` in application code, incrementing in JavaScript (`attempts + 1`), and writing back to the database caused a classic lost-update concurrency anomaly under standard database isolation levels (`READ COMMITTED`). Two simultaneous incorrect guesses reading `attempts = 1` would both write back `attempts = 2`, effectively giving an attacker additional attempts before triggering revocation.
+- **Remediation:** Replaced the JavaScript read-modify-write pattern with a database-level atomic increment query with conditional guards:
+  ```ts
+  const incResult = await prisma.securityOtp.updateMany({
+    where: {
+      id: record.id,
+      usedAt: null,
+      isRevoked: false,
+      expiresAt: { gt: nowObj },
+      attempts: { lt: MAX_VERIFICATION_ATTEMPTS },
+    },
+    data: {
+      attempts: { increment: 1 },
+    },
+  })
+  ```
+  This is followed by immediate atomic revocation if post-increment `currentAttempts >= MAX_VERIFICATION_ATTEMPTS`. If the record already reached 3 attempts or was invalidated, `incResult.count === 0` immediately halts further processing without incrementing.
+- **Validation Tests:** Added 4 comprehensive concurrency tests in `phase-5-4d-audit.test.ts`:
+  1. 3 simultaneous incorrect guesses from 0 attempts: database records exactly `attempts: 3` and `isRevoked: true`.
+  2. 2 concurrent incorrect guesses starting from an existing count of 1: records exactly `attempts: 3` and `isRevoked: true`.
+  3. Correct OTP racing simultaneously against an incorrect OTP: cleanly arbitrated without double-state contamination.
+  4. Correct OTP rejected when attempts already reached maximum (even prior to revocation flag).
 
 ### Finding 2: Production Rate Limiter Silent Degradation [HIGH]
 - **Vulnerability:** In `getRateLimiter()`, if `NODE_ENV === 'production'` but `UPSTASH_REDIS_REST_URL` or `UPSTASH_REDIS_REST_TOKEN` was missing, it silently fell back to `new DevRateLimiter()`. Because serverless lambdas do not share memory across instances, rate limiting would be silently defeated in production.
@@ -122,13 +148,13 @@ The audit identified **4 confirmed security and concurrency defects** in the ini
 ### Test Suite Execution
 - **Command:** `pnpm test` (`vitest run`)
 - **Total Test Files:** 7
-- **Total Tests:** 94
-- **Passed:** 94 (100%)
+- **Total Tests:** 98
+- **Passed:** 98 (100%)
 - **Failed:** 0
 
 | Test File | Tests | Status | Scope |
 | :--- | :---: | :---: | :--- |
-| `features/security/__tests__/phase-5-4d-audit.test.ts` | 10 | **PASS** | OTP concurrency CAS, attempt tracking, rate limiter fail-closed, absolute session ceiling, concurrent registration collision, cross-tenant student isolation, strict production cookie prefix enforcement, full integrated lifecycle journey |
+| `features/security/__tests__/phase-5-4d-audit.test.ts` | 14 | **PASS** | OTP concurrency CAS, database atomic attempt increment, rate limiter fail-closed, absolute session ceiling, concurrent registration collision, cross-tenant student isolation, strict production cookie prefix enforcement, full integrated lifecycle journey |
 | `features/authentication/__tests__/auth-session.test.ts` | 11 | **PASS** | OWASP password policies, Argon2id hashing, session token SHA-256 storage, sliding window, revocation, registration atomic rollback |
 | `features/security/__tests__/otp-rate-limiting.test.ts` | 9 | **PASS** | Zero-padded CSPRNG, keyed HMAC verification, constant-time math, single-use invalidation, cooldown, dual-signal IP/account backoff |
 | `features/admin/__tests__/admin-auth.test.ts` | 9 | **PASS** | Layer 2/3 admin authorization, unauthenticated/student/deactivated rejection, audit logging, `onDelete: SetNull`, idempotent bootstrap |
