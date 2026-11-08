@@ -47,6 +47,7 @@
     "@radix-ui/react-toggle-group": "1.1.1",
     "@radix-ui/react-tooltip": "1.1.6",
     "@vercel/analytics": "latest",
+    "argon2": "^0.45.2",
     "better-sqlite3": "^13.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -90,6 +91,7 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
+      "argon2",
       "better-sqlite3",
       "@prisma/engines",
       "prisma",
