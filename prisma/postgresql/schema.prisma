@@ -1,0 +1,370 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../lib/db/generated/postgresql"
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum OtpPurpose {
+  PASSWORD_RESET
+  LOGIN_CHALLENGE
+  EMAIL_VERIFICATION
+}
+
+enum OrganizationType {
+  GOVERNMENT
+  CORPORATE
+  STARTUP
+  NGO
+  OTHER
+}
+
+enum WorkMode {
+  REMOTE
+  ONSITE
+  HYBRID
+}
+
+enum EngagementType {
+  INTERNSHIP
+  JOB
+  CONTRACT
+}
+
+enum WorkSchedule {
+  FULL_TIME
+  PART_TIME
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  SOURCE_CHECKED
+  APPLICATION_LINK_CHECKED
+  INDEPENDENTLY_VERIFIED
+}
+
+enum AcademicScoreType {
+  CGPA
+  PERCENTAGE
+}
+
+// -------------------------------------------------------------
+// 1. Identity, Session & Security OTP Model
+// -------------------------------------------------------------
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(STUDENT)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  studentProfile      StudentProfile?
+  sessions            Session[]
+  securityOtps        SecurityOtp[]
+  auditLogs           AdminAuditLog[]
+  verifiedInternships Internship[]    @relation("InternshipVerifier")
+
+  @@index([email])
+  @@index([role])
+}
+
+model Session {
+  id               String   @id @default(cuid())
+  sessionTokenHash String   @unique
+  userId           String
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+  lastActiveAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionTokenHash])
+  @@index([expiresAt])
+}
+
+model SecurityOtp {
+  id             String     @id @default(cuid())
+  userId         String
+  purpose        OtpPurpose
+  keyedHmac      String
+  expiresAt      DateTime
+  attempts       Int        @default(0)
+  resendCooldown DateTime
+  createdAt      DateTime   @default(now())
+  usedAt         DateTime?
+  isRevoked      Boolean    @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([keyedHmac])
+  @@index([expiresAt])
+  @@index([purpose])
+}
+
+// -------------------------------------------------------------
+// 2. Student & Academic Profile Model
+// -------------------------------------------------------------
+
+model StudentProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  fullName      String
+  contactNumber String?
+  city          String?
+  state         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  academic         AcademicProfile?
+  preferences      StudentPreference?
+  skills           StudentSkill[]
+  interests        StudentInterest[]
+  savedInternships SavedInternship[]
+
+  @@index([userId])
+}
+
+model AcademicProfile {
+  id                 String             @id @default(cuid())
+  studentProfileId   String             @unique
+  collegeName        String?
+  degree             String?
+  specialization     String?
+  currentYear        String?
+  
+  academicScoreValue Float?
+  academicScoreType  AcademicScoreType?
+  academicScoreScale Float?
+  
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId])
+}
+
+model StudentPreference {
+  id                 String   @id @default(cuid())
+  studentProfileId   String   @unique
+  expectedMinStipend Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  studentProfile         StudentProfile                 @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  preferredLocations     StudentPreferredLocation[]
+  preferredWorkModes     StudentPreferredWorkMode[]
+  preferredWorkSchedules StudentPreferredWorkSchedule[]
+
+  @@index([studentProfileId])
+}
+
+// -------------------------------------------------------------
+// 3. Relational Attributes (SQLite-compatible join tables)
+// -------------------------------------------------------------
+
+model StudentSkill {
+  id               String   @id @default(cuid())
+  studentProfileId String
+  skillName        String
+  createdAt        DateTime @default(now())
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, skillName])
+  @@index([skillName])
+}
+
+model StudentInterest {
+  id               String   @id @default(cuid())
+  studentProfileId String
+  sectorName       String
+  createdAt        DateTime @default(now())
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, sectorName])
+  @@index([sectorName])
+}
+
+model StudentPreferredLocation {
+  id           String @id @default(cuid())
+  preferenceId String
+  locationName String
+
+  preference StudentPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, locationName])
+  @@index([locationName])
+}
+
+model StudentPreferredWorkMode {
+  id           String   @id @default(cuid())
+  preferenceId String
+  workMode     WorkMode
+
+  preference StudentPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, workMode])
+}
+
+model StudentPreferredWorkSchedule {
+  id           String       @id @default(cuid())
+  preferenceId String
+  workSchedule WorkSchedule
+
+  preference StudentPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, workSchedule])
+}
+
+// -------------------------------------------------------------
+// 4. Internship & Requirements Model
+// -------------------------------------------------------------
+
+model Internship {
+  id                      String             @id @default(cuid())
+  title                   String
+  organization            String
+  organizationType        OrganizationType   @default(CORPORATE)
+  description             String
+  sector                  String
+  workMode                WorkMode           @default(ONSITE)
+  location                String?
+  engagementType          EngagementType     @default(INTERNSHIP)
+  workSchedule            WorkSchedule       @default(FULL_TIME)
+  duration                String
+
+  stipendAmount           Int?
+  stipendCurrency         String             @default("INR")
+  stipendPeriod           String             @default("month")
+  isPaid                  Boolean?
+  stipendRaw              String?
+
+  applicationDeadline     String?
+  status                  String             @default("active")
+  postedAt                DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  sourceOrganization      String
+  sourceType              String
+  sourceUrl               String?
+  applicationUrl          String?
+  verificationStatus      VerificationStatus @default(UNVERIFIED)
+  lastVerifiedAt          DateTime?
+  verifiedByAdminId       String?
+  verificationEvidenceUrl String?
+  verificationNotes       String?
+
+  verifiedByAdmin         User?                          @relation("InternshipVerifier", fields: [verifiedByAdminId], references: [id], onDelete: SetNull)
+  mandatoryEducations     InternshipMandatoryEducation[]
+  preferredEducations     InternshipPreferredEducation[]
+  requiredSkills          InternshipSkill[]
+  eligibleAcademicYears   InternshipAcademicYear[]
+  savedByStudents         SavedInternship[]
+  auditLogs               AdminAuditLog[]
+
+  @@index([status])
+  @@index([organizationType])
+  @@index([workMode])
+  @@index([sector])
+  @@index([verifiedByAdminId])
+}
+
+model InternshipSkill {
+  id           String @id @default(cuid())
+  internshipId String
+  skillName    String
+
+  internship Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+
+  @@unique([internshipId, skillName])
+  @@index([skillName])
+}
+
+model InternshipMandatoryEducation {
+  id           String @id @default(cuid())
+  internshipId String
+  degreeName   String
+
+  internship Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+
+  @@unique([internshipId, degreeName])
+  @@index([degreeName])
+}
+
+model InternshipPreferredEducation {
+  id           String @id @default(cuid())
+  internshipId String
+  degreeName   String
+
+  internship Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+
+  @@unique([internshipId, degreeName])
+  @@index([degreeName])
+}
+
+model InternshipAcademicYear {
+  id           String @id @default(cuid())
+  internshipId String
+  yearName     String
+
+  internship Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+
+  @@unique([internshipId, yearName])
+  @@index([yearName])
+}
+
+// -------------------------------------------------------------
+// 5. Bookmarks & Admin Audit Trail
+// -------------------------------------------------------------
+
+model SavedInternship {
+  id               String   @id @default(cuid())
+  studentProfileId String
+  internshipId     String
+  savedAt          DateTime @default(now())
+  notes            String?
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  internship     Internship     @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, internshipId])
+  @@index([studentProfileId])
+  @@index([internshipId])
+}
+
+model AdminAuditLog {
+  id           String   @id @default(cuid())
+  adminId      String?
+  adminEmail   String
+  adminRole    String
+  internshipId String?
+  action       String
+  details      String?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  admin      User?       @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  internship Internship? @relation(fields: [internshipId], references: [id], onDelete: SetNull)
+
+  @@index([adminId])
+  @@index([adminEmail])
+  @@index([internshipId])
+  @@index([action])
+  @@index([createdAt])
+}
