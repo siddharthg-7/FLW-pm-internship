@@ -274,6 +274,28 @@ describe('Phase 5.4D: Independent Backend & Security Audit Suite', () => {
       expect(res.success).toBe(true)
       expect(res.message).toContain('If an account is associated with this email address')
     })
+
+    it('strictly enforces __Host- prefix in production and rejects non-prefixed fallback cookies', async () => {
+      const { readSessionCookie, getSessionCookieName } = await import(
+        '@/features/authentication/lib/auth-cookie'
+      )
+
+      try {
+        vi.stubEnv('NODE_ENV', 'production')
+        expect(getSessionCookieName()).toBe('__Host-flw-session')
+
+        // In production, an insecure non-prefixed cookie must be rejected
+        mockCookieStore.clear()
+        mockCookieStore.set('flw-session', 'insecure-token-attempt')
+        expect(readSessionCookie()).toBeUndefined()
+
+        // Valid __Host- cookie must be accepted
+        mockCookieStore.set('__Host-flw-session', 'legitimate-secure-token')
+        expect(readSessionCookie()).toBe('legitimate-secure-token')
+      } finally {
+        vi.unstubAllEnvs()
+      }
+    })
   })
 
   describe('Audit Stage 4: Cross-Tenant Data Ownership & Authorization', () => {

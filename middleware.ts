@@ -7,9 +7,10 @@ export function middleware(request: NextRequest) {
   // Layer 1: Edge UX Gate for admin routes
   // Fast client redirect if session cookie is missing; zero DB calls at Edge
   if (pathname.startsWith('/admin')) {
-    const hasSessionCookie =
-      request.cookies.has('__Host-flw-session') ||
-      request.cookies.has('flw-session')
+    const isProd = process.env.NODE_ENV === 'production'
+    const hasSessionCookie = isProd
+      ? request.cookies.has('__Host-flw-session')
+      : request.cookies.has('flw-session') || request.cookies.has('__Host-flw-session')
 
     if (!hasSessionCookie) {
       const loginUrl = new URL('/login', request.url)

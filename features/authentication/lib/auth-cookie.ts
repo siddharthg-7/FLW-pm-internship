@@ -23,20 +23,30 @@ export function setSessionCookie(token: string, maxAgeSeconds?: number) {
 
 export function clearSessionCookie() {
   const cookieStore = cookies()
+  const isProd = process.env.NODE_ENV === 'production'
   const options = getSessionCookieOptions(0)
+
+  // In production, strictly clear the __Host- prefix cookie with secure flag
   cookieStore.set(options.name, '', { ...options, maxAge: 0 })
-  // Purge alternate name as well to prevent token persistence across environment changes
-  const fallbackName = options.name === '__Host-flw-session' ? 'flw-session' : '__Host-flw-session'
-  try {
-    cookieStore.set(fallbackName, '', { ...options, name: fallbackName, maxAge: 0 })
-  } catch {}
+
+  // If in development or transition, ensure any dev cookie is also cleared
+  if (!isProd) {
+    try {
+      cookieStore.set('flw-session', '', { ...options, name: 'flw-session', secure: false, maxAge: 0 })
+    } catch {}
+  }
 }
 
 export function readSessionCookie(): string | undefined {
+  const isProd = process.env.NODE_ENV === 'production'
   const cookieName = getSessionCookieName()
-  const primary = cookies().get(cookieName)?.value
-  if (primary) return primary
-  // Fallback to secondary name to handle environment switching
-  const secondaryName = cookieName === '__Host-flw-session' ? 'flw-session' : '__Host-flw-session'
-  return cookies().get(secondaryName)?.value
+  const token = cookies().get(cookieName)?.value
+
+  // In production, strictly enforce the __Host- prefix; never downgrade to insecure non-prefixed cookie
+  if (isProd) {
+    return token
+  }
+
+  // In development, accept flw-session or fallback to __Host-flw-session if testing SSL locally
+  return token || cookies().get('flw-session')?.value
 }
