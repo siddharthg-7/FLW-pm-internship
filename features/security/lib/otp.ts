@@ -39,7 +39,7 @@ export function verifyOtpHmac(providedHmac: string, storedHmac: string): boolean
   const bufA = Buffer.from(providedHmac, 'hex')
   const bufB = Buffer.from(storedHmac, 'hex')
   if (bufA.length !== bufB.length) return false
-  return crypto.timingSafeEqual(bufA, bufB)
+  return crypto.timingSafeEqual(new Uint8Array(bufA), new Uint8Array(bufB))
 }
 
 export type CreateOtpResult =

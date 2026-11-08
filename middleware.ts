@@ -1,20 +1,28 @@
-import { NextResponse } from "next/server"
-import type { NextRequest } from "next/server"
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
-  // Add any middleware logic here for route protection, redirects, etc.
+  const { pathname } = request.nextUrl
+
+  // Layer 1: Edge UX Gate for admin routes
+  // Fast client redirect if session cookie is missing; zero DB calls at Edge
+  if (pathname.startsWith('/admin')) {
+    const hasSessionCookie =
+      request.cookies.has('__Host-flw-session') ||
+      request.cookies.has('flw-session')
+
+    if (!hasSessionCookie) {
+      const loginUrl = new URL('/login', request.url)
+      loginUrl.searchParams.set('redirect', pathname)
+      return NextResponse.redirect(loginUrl)
+    }
+  }
+
   return NextResponse.next()
 }
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 }

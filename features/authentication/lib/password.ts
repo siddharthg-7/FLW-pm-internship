@@ -1,11 +1,12 @@
-import argon2 from 'argon2'
+import * as argon2 from 'argon2'
 
-export const PROVISIONAL_ARGON2_OPTIONS: argon2.Options = {
+export const PROVISIONAL_ARGON2_OPTIONS: argon2.HashOptions & { raw: false } = {
   type: argon2.argon2id,
   memoryCost: 65536, // 64 MiB (65,536 KiB)
   timeCost: 3,       // 3 iterations
   parallelism: 1,    // 1 thread for single-vCPU serverless lambda optimization
   hashLength: 32,    // 256-bit output hash
+  raw: false,
 }
 
 // Common breached and weak passwords list to screen against

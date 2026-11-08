@@ -51,7 +51,7 @@ export async function validateSession(rawToken: string): Promise<{ user: User; s
 
   // 1. Check expiration and account active status
   if (session.expiresAt.getTime() <= now || !session.user.isActive) {
-    // Purge expired session row asynchronously
+    // Purge expired or deactivated session row asynchronously
     prisma.session.delete({ where: { id: session.id } }).catch(() => {})
     return null
   }
