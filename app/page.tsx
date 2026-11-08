@@ -99,6 +99,7 @@ export default function HomePage() {
             onFiltersChange={handleFiltersChange}
             isOpen={showFilters}
             onToggle={() => setShowFilters(!showFilters)}
+            activeFilters={filters}
           />
 
           {/* Results Header */}
@@ -124,6 +125,7 @@ export default function HomePage() {
               onApply={handleApply}
               onToggleBookmark={handleToggleBookmark}
               filters={filters}
+              onFiltersChange={handleFiltersChange}
             />
           </div>
         </>

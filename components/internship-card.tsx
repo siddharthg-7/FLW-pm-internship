@@ -17,6 +17,7 @@ import {
   Bookmark,
 } from "lucide-react"
 import type { ScoredInternship } from "@/features/recommendations/types"
+import type { Internship } from "@/features/internships/types/internship"
 import { isSafeHttpsUrl } from "@/features/internships/utils/url"
 
 export function isValidExternalUrl(url?: string): boolean {
@@ -35,7 +36,7 @@ export function isValidExternalUrl(url?: string): boolean {
 }
 
 interface InternshipCardProps {
-  internship: ScoredInternship & { isSaved?: boolean }
+  internship: (Partial<ScoredInternship> & Internship) & { isSaved?: boolean }
   onApply?: (internshipId: string) => void
   onToggleBookmark?: (internshipId: string) => void
 }

@@ -15,6 +15,8 @@ import type {
   WorkSchedule,
 } from '@/lib/db'
 import type { StudentRecommendationProfile } from '@/features/recommendations/types'
+import { mapPrismaToDomainInternship } from '@/features/internships/services/internship-service'
+import type { Internship as DomainInternship } from '@/features/internships/types/internship'
 
 export type FullStudentProfile = StudentProfile & {
   academic: AcademicProfile | null
@@ -295,14 +297,25 @@ export async function toggleSavedInternship(
   return { saved: true }
 }
 
-export async function getSavedInternships(studentProfileId: string): Promise<Internship[]> {
+export async function getSavedInternships(studentProfileId: string): Promise<DomainInternship[]> {
   const records = await prisma.savedInternship.findMany({
     where: { studentProfileId },
-    include: { internship: true },
+    include: {
+      internship: {
+        include: {
+          mandatoryEducations: true,
+          preferredEducations: true,
+          requiredSkills: true,
+          eligibleAcademicYears: true,
+        },
+      },
+    },
     orderBy: { savedAt: 'desc' },
   })
 
-  return records.map((r) => r.internship)
+  return records
+    .filter((r) => Boolean(r.internship))
+    .map((r) => mapPrismaToDomainInternship(r.internship))
 }
 
 /**

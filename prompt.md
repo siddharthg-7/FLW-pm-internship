@@ -1,277 +1,212 @@
-# Phase 5.5C — Real Internship Discovery and Database Integration
+# Phase 5.5D — Complete Internship Discovery Experience
 
 Project:
 `C:\project-self-1\FLW-pm-internship`
 
-## Main Objective
+## Objective
 
-Transform the current homepage from a mock internship discovery interface into a functioning database-driven internship discovery platform.
+Complete the internship discovery experience by implementing missing filters, improving search, and providing a dedicated saved-internships experience.
 
-The existing backend, recommendation engine, student profile, authentication and database foundation must be reused.
+The database-driven discovery functionality already exists.
 
-Preserve the existing frontend design.
+Extend the existing implementation. Do not rebuild it.
 
-Do not redesign the homepage unnecessarily.
+Preserve the current UI design and component architecture.
 
-This is an execution task, not a planning-only task.
+This is an execution task.
 
----
-
-## Stage 0 — Security and Previous Feature Audit
-
-Before implementation:
-
-1. Rotate the previously exposed data.gov.in API key.
-2. Update the local `.env.local` with the newly generated key.
-3. Never print the key in terminal output or commit it.
-4. Inspect whether the application actually uses this API key.
-5. If the key is not needed, remove the unused configuration.
-6. Audit `features/student/data/academic-directory.ts`.
-7. Identify which institution records have authoritative source evidence.
-8. Do not label an institution officially recognized without supporting evidence.
-9. Clearly distinguish verified, unverified and user-submitted institutions.
-10. Add tests for the new institution API and searchable combobox.
-
-Do not claim comprehensive national coverage without evidence.
-
----
-
-## Stage 1 — Audit Existing Internship Architecture
+## Stage 1 — Audit Existing Functionality
 
 Inspect:
 
+- `features/internships/services/internship-service.ts`
+- `features/internships/actions/`
 - `app/page.tsx`
-- `features/internships/`
-- `features/recommendations/`
-- `features/student/`
-- Prisma opportunity models
-- Internship seed data
-- Existing recommendation adapter
-- Existing search and filtering components
-- Existing bookmark Server Actions
+- `app/internships/[id]/page.tsx`
+- `components/internship-card.tsx`
+- `components/internships/`
+- `features/student/actions/`
+- `features/student/lib/profile.ts`
+- Prisma opportunity and bookmark models
 
-Identify:
-- Which internship data is stored in the database.
-- Which data is still hardcoded.
-- Which UI controls are disconnected.
-- Which existing functions can be reused.
+Create an internal gap analysis identifying:
+- Existing working filters.
+- Missing filters.
+- Existing bookmark functionality.
+- Missing saved-internship UI.
+- Any remaining mock data or disconnected controls.
 
-Do not duplicate existing models or business logic.
+Do not duplicate existing functionality.
 
----
+## Stage 2 — Complete Search and Filtering
 
-## Stage 2 — Real Internship Listing
+Implement only filters supported by actual database fields.
 
-Replace the homepage's hardcoded internship array and simulated API calls with real database queries.
+Audit and support where available:
 
-Requirements:
-
-1. Fetch opportunities from the database.
-2. Display real opportunity information.
-3. Show title, organization, location, work mode, engagement type, stipend and deadline where available.
-4. Display verification status accurately.
-5. Display source information where available.
-6. Display an appropriate empty state.
-7. Handle loading and database errors.
-8. Never display invented student counts, placements or success metrics.
-
-Seed data must have truthful provenance.
-
-Synthetic examples must never appear as verified real opportunities.
-
----
-
-## Stage 3 — Internship Search and Filters
-
-Implement functional search and filters.
-
-Support the existing domain fields:
-
-- Keyword
-- Skills
-- Location
-- State
-- Work mode
-- Engagement type
-- Work schedule
-- Organization type
-- Compensation
-- Education eligibility
-- Application deadline
-- Verification status
-
-Important:
-
-Only implement filters supported by actual database fields.
-
-Do not introduce phantom filters.
-
-Ensure multiple filters work together correctly.
-
-Add pagination or another suitable strategy if the dataset grows.
-
----
-
-## Stage 4 — Recommendation Integration
-
-Connect the existing deterministic recommendation engine to real database opportunities.
+1. Keyword search.
+2. Skills.
+3. Location.
+4. State.
+5. Work mode.
+6. Engagement type.
+7. Work schedule.
+8. Organization type.
+9. Compensation range.
+10. Education eligibility.
+11. Academic year eligibility.
+12. Application deadline.
+13. Verification status.
 
 Requirements:
 
-1. Use the authenticated student's persisted profile.
-2. Use persisted skills, interests and preferences.
-3. Preserve the existing eligibility states:
-   - ELIGIBLE
-   - INELIGIBLE
-   - UNKNOWN
-4. Keep eligibility separate from relevance scoring.
-5. Do not invent missing student information.
-6. Do not silently treat unknown eligibility as eligible.
-7. Preserve deterministic scoring.
-8. Display why an opportunity was recommended.
-9. Allow unauthenticated users to browse public opportunities.
-10. Prompt unauthenticated users to log in when personalized recommendations are requested.
+- Multiple filters must work together.
+- Search should be case-insensitive.
+- Empty filters must not restrict results.
+- Invalid filter values must be rejected or safely ignored.
+- Do not silently treat missing database values as matches.
+- Add pagination or an equivalent scalable strategy.
+- Add useful sorting, including deadline and relevance where supported.
+- Preserve existing recommendation-engine behavior.
 
-Do not modify recommendation weights without documenting the reason and updating tests.
+Do not create filters that have no meaningful underlying data.
 
----
+## Stage 3 — Better Search Experience
 
-## Stage 5 — Internship Details
+Improve the existing search UI:
 
-Create a dedicated internship details page.
+- Search by internship title, organization, skills and location.
+- Show active filters.
+- Provide a clear-all-filters action.
+- Display the number of matching results.
+- Preserve search state when navigating between relevant pages.
+- Show meaningful empty states.
+- Show loading and error states.
 
-Suggested route:
+Avoid excessive database queries on every keystroke. Use an appropriate debounce or submission strategy.
 
-`/internships/[id]`
+## Stage 4 — Saved Internships Page
 
-Display:
+Create a dedicated page, preferably:
 
-- Internship title
-- Organization
-- Description
-- Responsibilities
-- Required skills
-- Education requirements
-- Location
-- Work mode
-- Duration
-- Compensation
-- Deadline
-- Source
-- Verification information
-- Application instructions
-
-Use only fields that exist or are added with proper validation.
-
-Provide an external application button.
-
-Security requirements:
-- Only allow safe HTTPS application URLs.
-- Clearly distinguish verified official links from unverified links.
-- Do not claim that an HTTPS URL is automatically trustworthy.
-- Never redirect to arbitrary user-supplied unsafe URLs.
-
----
-
-## Stage 6 — Bookmark Integration
-
-Connect the existing persistent bookmark action to the internship cards.
+`/student/saved`
 
 Requirements:
 
-- Authenticated students can bookmark opportunities.
-- Students can remove bookmarks.
-- Bookmark state reflects database state.
-- Bookmarks persist across sessions.
-- Unauthenticated users receive a login prompt.
-- Students cannot modify another student's bookmarks.
+- Display the authenticated student's saved internships.
+- Use actual database bookmark records.
+- Reuse existing bookmark actions.
+- Allow removing saved internships.
+- Link to internship details.
+- Display an empty state when nothing is saved.
+- Handle deleted, archived or expired opportunities appropriately.
+- Ensure bookmarks remain persistent across sessions.
 
----
+Only authenticated students may access this page.
 
-## Stage 7 — Testing
+## Stage 5 — Bookmark Consistency
+
+Verify that bookmark state is consistent across:
+
+- Homepage internship cards.
+- Recommendation results.
+- Internship details pages.
+- Saved internships page.
+
+Requirements:
+
+- Adding a bookmark updates the interface.
+- Removing a bookmark updates the interface.
+- Refreshing the page preserves the correct state.
+- Students cannot change another student's bookmarks.
+- Guests receive an appropriate login prompt.
+
+Avoid inconsistent optimistic UI states when a server action fails.
+
+## Stage 6 — Browser Testing
+
+If Playwright or another browser automation tool is available, test:
+
+1. Guest searches internships.
+2. Guest applies multiple filters.
+3. Student logs in.
+4. Student sees personalized recommendations.
+5. Student bookmarks an internship.
+6. Student opens Saved Internships.
+7. Student removes a bookmark.
+8. Student refreshes the page.
+9. Student opens an internship detail page.
+10. Student uses the external application link.
+
+Record any issues discovered and fix them.
+
+Do not claim browser testing if it was not performed.
+
+## Stage 7 — Automated Testing
 
 Add tests for:
 
-1. Database internship retrieval.
-2. Empty internship catalog.
-3. Search by keyword.
-4. Combined filters.
-5. Education eligibility.
-6. Deadline handling.
-7. Recommendation integration.
-8. Unknown eligibility.
-9. Internship detail retrieval.
-10. Invalid internship ID.
-11. Safe and unsafe application URLs.
-12. Bookmark creation.
-13. Bookmark removal.
-14. Cross-student bookmark isolation.
-15. Institution directory API search.
-16. Institution type and state filtering.
-17. Custom institution selection.
+- Every implemented filter.
+- Multiple simultaneous filters.
+- Invalid filter values.
+- Empty search results.
+- Pagination.
+- Sorting.
+- Saved internship retrieval.
+- Bookmark addition and removal.
+- Bookmark consistency.
+- Expired or archived opportunities.
+- Cross-student isolation.
+- Unauthorized access to saved internships.
 
-Run the complete test suite.
+Run the full test suite.
 
-Also run:
+Also execute:
 
 - `pnpm tsc --noEmit`
 - ESLint
 - `pnpm next build`
-- Database schema parity validation
-
-If browser automation is available, test the complete discovery journey.
-
-Do not claim browser verification unless it was performed.
-
----
+- `pnpm db:verify:parity`
 
 ## Stage 8 — Documentation and Git
 
 Create:
 
-`docs/PHASE_5_5C_DISCOVERY_INTEGRATION_REPORT.md`
+`docs/PHASE_5_5D_SEARCH_BOOKMARKS_REPORT.md`
 
 Include:
-- Architecture changes.
-- Database queries implemented.
-- Search and filter behavior.
-- Recommendation integration.
-- Internship details.
-- Bookmark behavior.
-- Security considerations.
+- Existing features reused.
+- New features implemented.
+- Filters supported.
 - Tests and results.
-- Remaining limitations.
+- Browser verification.
+- Known limitations.
 
-Review the full Git diff.
+Review the Git diff.
 
 Commit:
 
-`feat(internships): implement database-driven internship discovery`
+`feat(discovery): complete internship search filters and saved opportunities`
 
 Push to:
 
-`origin/main`
-
----
+`origin/main`.
 
 ## Completion Criteria
 
 The phase is complete only when:
 
-1. Homepage displays real database opportunities.
-2. Search and filters work.
-3. Internship detail pages work.
-4. Recommendations use persisted student information.
-5. Bookmarking persists in the database.
-6. External application links follow the safety policy.
-7. Existing authentication and authorization remain intact.
-8. New tests pass.
-9. Production build succeeds.
+- Search works against real database records.
+- Supported filters work together.
+- Pagination and sorting work.
+- Saved internships have a dedicated page.
+- Bookmark state remains consistent across pages.
+- Authorization is enforced server-side.
+- Tests pass.
+- Production build succeeds.
 
-Do not replace one mock dataset with another mock dataset.
+Do not replace real data with mock data.
 
-Do not mark unverified opportunities as verified.
+Do not stop after creating a plan.
 
-Do not stop after writing documentation.
-
-**Execute the implementation and provide an honest completion report.**
+Execute the implementation and provide an honest completion report.

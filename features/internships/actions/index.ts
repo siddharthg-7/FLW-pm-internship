@@ -9,7 +9,9 @@ import {
   getDatabaseInternships,
   getDatabaseInternshipById,
   getDatabaseScoredRecommendations,
+  searchDatabaseInternships,
   type InternshipQueryFilter,
+  type PaginatedInternshipsResult,
 } from '../services/internship-service'
 import type {
   RecommendationProfile,
@@ -46,6 +48,26 @@ export async function getOpportunitiesAction(
 ): Promise<OpportunitiesActionResult> {
   try {
     const data = await getDatabaseInternships(filters)
+    return { success: true, data }
+  } catch (err) {
+    return { success: false, error: (err as Error).message }
+  }
+}
+
+export interface SearchOpportunitiesActionResult {
+  success: boolean
+  data?: PaginatedInternshipsResult
+  error?: string
+}
+
+/**
+ * Server Action: Executes a paginated database search with filters and sorting.
+ */
+export async function searchOpportunitiesAction(
+  filters?: InternshipQueryFilter
+): Promise<SearchOpportunitiesActionResult> {
+  try {
+    const data = await searchDatabaseInternships(filters)
     return { success: true, data }
   } catch (err) {
     return { success: false, error: (err as Error).message }

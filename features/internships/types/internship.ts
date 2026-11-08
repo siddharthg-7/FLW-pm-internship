@@ -86,12 +86,16 @@ export interface Internship {
 }
 
 export interface InternshipFilterState {
+  searchQuery?: string
   stipendRange: string[]
   skills: string[]
   workMode: string[]
   workSchedule: string[]
   orgType: string[]
   eligibility: string[]
+  verificationStatus?: string[]
+  location?: string
+  activeOnly?: boolean
   sortBy: string
   /** @deprecated Use workMode / workSchedule instead */
   mode?: string[]

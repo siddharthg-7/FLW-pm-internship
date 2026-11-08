@@ -95,24 +95,57 @@ export interface InternshipQueryFilter {
   skills?: string[]
   workMode?: string | string[]
   location?: string
+  state?: string
   organizationType?: string | string[]
+  engagementType?: string | string[]
+  workSchedule?: string | string[]
+  verificationStatus?: string | string[]
+  education?: string | string[]
+  academicYears?: string | string[]
   isPaid?: boolean
   minStipend?: number
   maxStipend?: number
   status?: string
+  activeOnly?: boolean
+  sortBy?: 'relevance' | 'deadline' | 'stipend' | 'duration' | 'location' | 'recent' | string
+  sortOrder?: 'asc' | 'desc'
+  page?: number
+  pageSize?: number
 }
 
+export interface PaginatedInternshipsResult {
+  internships: Internship[]
+  pagination: {
+    total: number
+    page: number
+    pageSize: number
+    totalPages: number
+    hasNextPage: boolean
+    hasPreviousPage: boolean
+  }
+}
+
+const VALID_WORK_MODES = new Set(['REMOTE', 'ONSITE', 'HYBRID'])
+const VALID_ORG_TYPES = new Set(['GOVERNMENT', 'CORPORATE', 'STARTUP', 'NGO', 'OTHER'])
+const VALID_ENGAGEMENT_TYPES = new Set(['INTERNSHIP', 'JOB', 'CONTRACT'])
+const VALID_SCHEDULES = new Set(['FULL_TIME', 'PART_TIME'])
+const VALID_VERIF_STATUSES = new Set([
+  'UNVERIFIED',
+  'SOURCE_CHECKED',
+  'APPLICATION_LINK_CHECKED',
+  'INDEPENDENTLY_VERIFIED',
+])
+
 /**
- * Fetches opportunities directly from the database with real filtering.
+ * Builds a Prisma WHERE clause matching supported database fields.
  */
-export async function getDatabaseInternships(
-  filter: InternshipQueryFilter = {}
-): Promise<Internship[]> {
+export function buildInternshipWhereClause(filter: InternshipQueryFilter = {}): any {
   const where: any = {
     status: filter.status || 'active',
   }
 
-  if (filter.search) {
+  // 1. Keyword search (title, organization, description, sector, location, skills)
+  if (filter.search && filter.search.trim().length > 0) {
     const kw = filter.search.trim()
     where.OR = [
       { title: { contains: kw } },
@@ -120,31 +153,86 @@ export async function getDatabaseInternships(
       { description: { contains: kw } },
       { sector: { contains: kw } },
       { location: { contains: kw } },
+      { requiredSkills: { some: { skillName: { contains: kw } } } },
     ]
   }
 
+  // 2. Work Mode
   if (filter.workMode) {
     const rawModes = Array.isArray(filter.workMode) ? filter.workMode : [filter.workMode]
-    const validModes = rawModes.filter(Boolean).map((m) => m.toUpperCase())
+    const validModes = rawModes
+      .filter(Boolean)
+      .map((m) => m.toUpperCase())
+      .filter((m) => VALID_WORK_MODES.has(m))
     if (validModes.length > 0) {
       where.workMode = { in: validModes }
     }
   }
 
-  if (filter.location) {
+  // 3. Location & State
+  if (filter.location && filter.location.trim().length > 0) {
     where.location = { contains: filter.location.trim() }
+  } else if (filter.state && filter.state.trim().length > 0) {
+    where.location = { contains: filter.state.trim() }
   }
 
+  // 4. Organization Type
   if (filter.organizationType) {
     const rawOrgs = Array.isArray(filter.organizationType)
       ? filter.organizationType
       : [filter.organizationType]
-    const validOrgs = rawOrgs.filter(Boolean).map((o) => o.toUpperCase())
+    const validOrgs = rawOrgs
+      .filter(Boolean)
+      .map((o) => o.toUpperCase())
+      .filter((o) => VALID_ORG_TYPES.has(o))
     if (validOrgs.length > 0) {
       where.organizationType = { in: validOrgs }
     }
   }
 
+  // 5. Engagement Type
+  if (filter.engagementType) {
+    const rawTypes = Array.isArray(filter.engagementType)
+      ? filter.engagementType
+      : [filter.engagementType]
+    const validTypes = rawTypes
+      .filter(Boolean)
+      .map((t) => t.toUpperCase())
+      .filter((t) => VALID_ENGAGEMENT_TYPES.has(t))
+    if (validTypes.length > 0) {
+      where.engagementType = { in: validTypes }
+    }
+  }
+
+  // 6. Work Schedule
+  if (filter.workSchedule) {
+    const rawSchedules = Array.isArray(filter.workSchedule)
+      ? filter.workSchedule
+      : [filter.workSchedule]
+    const validSchedules = rawSchedules
+      .filter(Boolean)
+      .map((s) => s.toUpperCase())
+      .filter((s) => VALID_SCHEDULES.has(s))
+    if (validSchedules.length > 0) {
+      where.workSchedule = { in: validSchedules }
+    }
+  }
+
+  // 7. Verification Status
+  if (filter.verificationStatus) {
+    const rawStatuses = Array.isArray(filter.verificationStatus)
+      ? filter.verificationStatus
+      : [filter.verificationStatus]
+    const validStatuses = rawStatuses
+      .filter(Boolean)
+      .map((s) => s.toUpperCase())
+      .filter((s) => VALID_VERIF_STATUSES.has(s))
+    if (validStatuses.length > 0) {
+      where.verificationStatus = { in: validStatuses }
+    }
+  }
+
+  // 8. Compensation
   if (filter.isPaid !== undefined) {
     where.isPaid = filter.isPaid
   }
@@ -155,6 +243,7 @@ export async function getDatabaseInternships(
     if (filter.maxStipend !== undefined) where.stipendAmount.lte = filter.maxStipend
   }
 
+  // 9. Required Skills
   if (filter.skills && filter.skills.length > 0) {
     where.requiredSkills = {
       some: {
@@ -163,7 +252,70 @@ export async function getDatabaseInternships(
     }
   }
 
-  const records = await prisma.internship.findMany({
+  // 10. Education Eligibility
+  if (filter.education && filter.education.length > 0) {
+    const edus = Array.isArray(filter.education) ? filter.education : [filter.education]
+    where.mandatoryEducations = {
+      some: {
+        degreeName: { in: edus },
+      },
+    }
+  }
+
+  // 11. Academic Year Eligibility
+  if (filter.academicYears && filter.academicYears.length > 0) {
+    const years = Array.isArray(filter.academicYears) ? filter.academicYears : [filter.academicYears]
+    where.eligibleAcademicYears = {
+      some: {
+        yearName: { in: years },
+      },
+    }
+  }
+
+  // 12. Active / Upcoming Deadline
+  if (filter.activeOnly) {
+    const todayStr = new Date().toISOString().split('T')[0]
+    where.OR = [
+      ...(where.OR || []),
+      { applicationDeadline: null },
+      { applicationDeadline: { gte: todayStr } },
+    ]
+  }
+
+  return where
+}
+
+/**
+ * Builds a Prisma ORDER BY clause.
+ */
+export function buildInternshipOrderBy(sortBy?: string, sortOrder?: 'asc' | 'desc'): any {
+  const dir = sortOrder === 'asc' ? 'asc' : 'desc'
+  switch (sortBy) {
+    case 'stipend':
+      return { stipendAmount: dir }
+    case 'deadline':
+      return { applicationDeadline: sortOrder === 'desc' ? 'desc' : 'asc' }
+    case 'location':
+      return { location: sortOrder === 'desc' ? 'desc' : 'asc' }
+    case 'duration':
+      return { duration: sortOrder === 'desc' ? 'desc' : 'asc' }
+    case 'recent':
+    case 'relevance':
+    default:
+      return { postedAt: 'desc' }
+  }
+}
+
+/**
+ * Fetches opportunities directly from the database with real filtering and optional limit.
+ */
+export async function getDatabaseInternships(
+  filter: InternshipQueryFilter = {}
+): Promise<Internship[]> {
+  const where = buildInternshipWhereClause(filter)
+  const orderBy = buildInternshipOrderBy(filter.sortBy, filter.sortOrder)
+
+  const queryOptions: any = {
     where,
     include: {
       mandatoryEducations: true,
@@ -171,10 +323,60 @@ export async function getDatabaseInternships(
       requiredSkills: true,
       eligibleAcademicYears: true,
     },
-    orderBy: { postedAt: 'desc' },
-  })
+    orderBy,
+  }
 
+  if (filter.pageSize) {
+    const page = Math.max(1, filter.page || 1)
+    queryOptions.skip = (page - 1) * filter.pageSize
+    queryOptions.take = filter.pageSize
+  }
+
+  const records = await prisma.internship.findMany(queryOptions)
   return records.map(mapPrismaToDomainInternship)
+}
+
+/**
+ * Executes a paginated query returning items and pagination metadata.
+ */
+export async function searchDatabaseInternships(
+  filter: InternshipQueryFilter = {}
+): Promise<PaginatedInternshipsResult> {
+  const page = Math.max(1, filter.page || 1)
+  const pageSize = Math.min(100, Math.max(1, filter.pageSize || 10))
+
+  const where = buildInternshipWhereClause(filter)
+  const orderBy = buildInternshipOrderBy(filter.sortBy, filter.sortOrder)
+
+  const [total, records] = await Promise.all([
+    prisma.internship.count({ where }),
+    prisma.internship.findMany({
+      where,
+      include: {
+        mandatoryEducations: true,
+        preferredEducations: true,
+        requiredSkills: true,
+        eligibleAcademicYears: true,
+      },
+      orderBy,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ])
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+
+  return {
+    internships: records.map(mapPrismaToDomainInternship),
+    pagination: {
+      total,
+      page,
+      pageSize,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  }
 }
 
 /**
