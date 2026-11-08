@@ -1,11 +1,24 @@
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+
+function isLocalhostOrigin(): boolean {
+  try {
+    const host = headers().get('host') || ''
+    const proto = headers().get('x-forwarded-proto') || ''
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      return proto !== 'https'
+    }
+  } catch {}
+  return false
+}
 
 export function getSessionCookieName(): string {
-  return process.env.NODE_ENV === 'production' ? '__Host-flw-session' : 'flw-session'
+  const isLocal = isLocalhostOrigin()
+  return process.env.NODE_ENV === 'production' && !isLocal ? '__Host-flw-session' : 'flw-session'
 }
 
 export function getSessionCookieOptions(maxAgeSeconds: number = 30 * 24 * 60 * 60) {
-  const isProd = process.env.NODE_ENV === 'production'
+  const isLocal = isLocalhostOrigin()
+  const isProd = process.env.NODE_ENV === 'production' && !isLocal
   return {
     name: getSessionCookieName(),
     httpOnly: true,

@@ -195,7 +195,8 @@ export default function RegisterPage() {
 
       toast.success("Account registered successfully! Redirecting to login...")
       router.push("/login?registered=true")
-    } catch {
+    } catch (err) {
+      console.error("Registration submission failed:", err)
       const genericError = "An unexpected error occurred during registration. Please try again."
       setErrorMessage(genericError)
       toast.error(genericError)
