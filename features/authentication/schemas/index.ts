@@ -31,3 +31,12 @@ export const ChangePasswordSchema = z.object({
 })
 
 export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>
+
+export const ResetPasswordSchema = z.object({
+  email: z.string().email('Please enter a valid email address').toLowerCase().trim(),
+  otp: z.string().length(6, 'Verification code must be exactly 6 digits'),
+  newPassword: z.string().min(15, 'New password must be at least 15 characters long').max(128, 'Password must not exceed 128 characters'),
+})
+
+export type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>
+

@@ -1,11 +1,22 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { prisma } from '@/lib/db'
 import { verifyPassword } from '../lib/password'
 import { createSession } from '../lib/session'
 import { setSessionCookie } from '../lib/auth-cookie'
+import { getRateLimiter } from '@/features/security/lib/rate-limiter'
 import { LoginSchema, type LoginInput } from '../schemas'
 import type { AuthActionResult } from './register'
+
+function getClientIp(): string {
+  const reqHeaders = headers()
+  const forwarded = reqHeaders.get('x-forwarded-for')
+  if (forwarded) {
+    return forwarded.split(',')[0].trim()
+  }
+  return reqHeaders.get('x-real-ip') || '127.0.0.1'
+}
 
 export async function loginAction(input: LoginInput): Promise<AuthActionResult> {
   const parsed = LoginSchema.safeParse(input)
@@ -18,6 +29,17 @@ export async function loginAction(input: LoginInput): Promise<AuthActionResult> 
   }
 
   const { email, password } = parsed.data
+  const clientIp = getClientIp()
+  const rateLimiter = getRateLimiter()
+
+  // 1. Rate limiter check executes BEFORE expensive Argon2id hashing
+  const rateLimitCheck = await rateLimiter.checkLoginAttempt(clientIp, email)
+  if (!rateLimitCheck.allowed) {
+    return {
+      success: false,
+      error: rateLimitCheck.reason || 'Too many login attempts. Please try again later.',
+    }
+  }
 
   const user = await prisma.user.findUnique({
     where: { email },
@@ -26,8 +48,8 @@ export async function loginAction(input: LoginInput): Promise<AuthActionResult> 
 
   // Equalize failure timing / response message to prevent account enumeration
   if (!user) {
-    // Run dummy verify to simulate timing
     await verifyPassword('$argon2id$v=19$m=65536,t=3,p=1$c29tZXNhbHQ$dGVzdGhhc2g', password)
+    await rateLimiter.recordFailedAttempt(clientIp, email)
     return {
       success: false,
       error: 'Invalid email or password.',
@@ -36,6 +58,7 @@ export async function loginAction(input: LoginInput): Promise<AuthActionResult> 
 
   const isValidPassword = await verifyPassword(user.passwordHash, password)
   if (!isValidPassword) {
+    await rateLimiter.recordFailedAttempt(clientIp, email)
     return {
       success: false,
       error: 'Invalid email or password.',
@@ -48,6 +71,9 @@ export async function loginAction(input: LoginInput): Promise<AuthActionResult> 
       error: 'Your account has been deactivated. Please contact support.',
     }
   }
+
+  // Login successful: reset account failure counter
+  await rateLimiter.recordSuccessfulAttempt(clientIp, email)
 
   const { rawToken } = await createSession(user.id)
   setSessionCookie(rawToken)
