@@ -1263,14 +1263,17 @@ export function AdminPortalView({ adminUser }: AdminPortalViewProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="verify-notes">Verification Notes / Evidence Summary</Label>
+              <Label htmlFor="verify-notes">Verification Notes / Authentication Evidence</Label>
               <Textarea
                 id="verify-notes"
-                placeholder="Record review notes, official gazette / notification numbers..."
+                placeholder="Document what was checked (e.g., official gazette ref #, ministry circular date, verified career domain)..."
                 value={verifyNotes}
                 onChange={(e) => setVerifyNotes(e.target.value)}
                 rows={3}
               />
+              <p className="text-xs text-muted-foreground">
+                Administrators must record what was checked. If no official URL is provided, descriptive notes explaining how authenticity was confirmed are required.
+              </p>
             </div>
 
             <DialogFooter className="pt-4">

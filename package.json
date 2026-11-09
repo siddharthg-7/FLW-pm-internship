@@ -8,6 +8,7 @@
     "lint": "next lint",
     "start": "next start",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "db:generate:sqlite": "prisma generate --config=prisma.sqlite.config.ts",
     "db:generate:postgres": "prisma generate --config=prisma.postgresql.config.ts",
     "db:migrate:dev": "prisma migrate dev --config=prisma.sqlite.config.ts",
@@ -75,6 +76,7 @@
     "zod": "3.25.67"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@prisma/internals": "7.10.1",
     "@tailwindcss/postcss": "^4.1.9",
     "@types/better-sqlite3": "^9.6.0",

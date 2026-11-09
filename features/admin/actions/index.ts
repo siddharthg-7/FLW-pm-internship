@@ -461,10 +461,27 @@ export async function verifyListingAction(
 
     // Enforce evidence requirement when marking INDEPENDENTLY_VERIFIED
     if (verificationStatus === 'INDEPENDENTLY_VERIFIED') {
-      if (!evidenceUrl && (!notes || notes.trim().length === 0)) {
+      const trimmedNotes = notes?.trim() || ''
+      const trimmedEvidenceUrl = evidenceUrl?.trim() || ''
+
+      if (!trimmedEvidenceUrl && trimmedNotes.length === 0) {
         return {
           success: false,
-          error: 'Verification requires evidence (either an official source URL or verification notes).',
+          error: 'Verification requires evidence: administrators must record what was checked (official portal URL or verification notes).',
+        }
+      }
+
+      if (trimmedNotes.length > 0 && trimmedNotes.length < 10) {
+        return {
+          success: false,
+          error: 'Verification notes must substantively describe what was checked (minimum 10 characters).',
+        }
+      }
+
+      if (!trimmedEvidenceUrl && trimmedNotes.length < 15) {
+        return {
+          success: false,
+          error: 'When no official verification URL is provided, detailed verification notes explaining how the opportunity was authenticated are mandatory (minimum 15 characters).',
         }
       }
     }
