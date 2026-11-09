@@ -3,7 +3,14 @@ import type { User } from '@/lib/db'
 
 export interface AuditLogParams {
   admin: User
-  action: 'CREATE_LISTING' | 'UPDATE_LISTING' | 'VERIFY_LINK' | 'ARCHIVE_LISTING'
+  action:
+    | 'CREATE_LISTING'
+    | 'UPDATE_LISTING'
+    | 'VERIFY_LINK'
+    | 'ARCHIVE_LISTING'
+    | 'REJECT_LISTING'
+    | 'PUBLISH_LISTING'
+    | 'UNPUBLISH_LISTING'
   internshipId?: string | null
   details?: Record<string, unknown> | string | null
   ipAddress?: string | null

@@ -1,211 +1,334 @@
-# FLW PM Internship — Runtime Stabilization + Phase 5.5D
+# PHASE 5.5E — FUNCTIONAL ADMIN PORTAL
 
-Repository:
+Project:
 `C:\project-self-1\FLW-pm-internship`
 
 Previous commit:
-`83b886b`
+`dd0615d`
 
-## PART A — Verify and Stabilize the SQLite Runtime Fix
+## PRIMARY OBJECTIVE
 
-Before starting new features, verify the latest SQLite changes.
+Transform the existing static Admin Portal into a fully functional administrative interface connected to the real database.
 
-### 1. Inspect the changes
+Administrators must be able to manage internship opportunities throughout their lifecycle.
 
-Inspect:
-- `next.config.mjs`
-- `lib/db/sqlite.ts`
-- The modified `bindings.js`
-- `.gitignore`
-- Prisma database initialization
-- Authentication Server Actions
+This is an implementation task.
 
-Determine whether modifying the internal `bindings.js` dependency file is necessary.
+Do not return only a plan.
 
-Do not retain a direct dependency modification simply because it makes the current development server work.
+Preserve the existing design system and UI wherever possible.
 
-If the modification is inside `node_modules`:
-- Identify the package and exact version.
-- Determine whether the Webpack external configuration fixes the original problem independently.
-- Remove the dependency modification if it is unnecessary.
-- If a patch is genuinely required, use a reproducible package-manager patch mechanism rather than an untracked manual edit.
-
-### 2. Test actual registration
-
-Use a fresh test email address.
-
-Execute the complete flow:
-
-1. Open `/register`.
-2. Submit valid student details.
-3. Confirm the Server Action executes successfully.
-4. Confirm the User record is created.
-5. Confirm StudentProfile is created.
-6. Confirm AcademicProfile is created.
-7. Confirm the transaction does not create partial records on failure.
-8. Confirm redirect to `/login?registered=true`.
-9. Log in with the newly registered account.
-10. Confirm a valid authenticated session is created.
-11. Log out and confirm the session is invalidated.
-
-Also test duplicate email registration.
-
-Never print passwords, API keys, or session tokens.
-
-### 3. Verify runtime stability
-
-Restart the development server after applying changes.
-
-Test:
-- `/register`
-- `/login`
-- `/`
-- `/student/profile`
-- `/admin`
-
-Record actual HTTP results and Server Action outcomes.
-
-A successful page response is not sufficient evidence that its backend actions work.
-
-Run the existing test suite, TypeScript, ESLint and production build.
-
-Do not continue if registration still fails.
+Do not rebuild working authentication, student discovery or recommendation functionality.
 
 ---
 
-# PART B — Phase 5.5D: Complete Search, Filters and Saved Internships
-
-After Part A passes, continue implementation.
-
-## Stage 1 — Audit Existing Functionality
+# STAGE 1 — COMPLETE ADMIN ARCHITECTURE AUDIT
 
 Inspect:
-- `features/internships/services/internship-service.ts`
-- `features/internships/actions/`
-- `app/page.tsx`
-- `app/internships/[id]/page.tsx`
-- `components/internship-card.tsx`
-- `features/student/actions/`
-- `features/student/lib/profile.ts`
-- Prisma opportunity and bookmark models.
 
-Identify existing functionality and missing functionality.
+- `app/admin/`
+- `features/admin/`
+- `features/internships/`
+- `features/authentication/`
+- `features/security/`
+- Prisma SQLite and PostgreSQL schemas
+- Existing admin Server Actions
+- Existing audit logging implementation
+- Existing internship verification fields
+- Existing database seed records
 
-Reuse existing services and components.
+Identify:
+1. Existing administrator functionality.
+2. Existing authorization checks.
+3. Existing CRUD operations.
+4. Existing verification mechanisms.
+5. Existing audit log capabilities.
+6. Missing functionality.
 
-Do not rebuild working features.
+Reuse existing backend operations.
 
-## Stage 2 — Complete Search and Filtering
+Do not duplicate authorization or create competing database models.
 
-Support the following filters where actual database fields exist:
+---
 
-1. Keyword
-2. Skills
-3. Location
-4. State
-5. Work mode
-6. Engagement type
-7. Work schedule
-8. Organization type
-9. Compensation range
-10. Education eligibility
-11. Academic year eligibility
-12. Application deadline
-13. Verification status
+# STAGE 2 — ADMIN AUTHORIZATION
 
-Requirements:
-- Multiple filters must work together.
-- Search must be case-insensitive.
-- Empty filters must not restrict results.
-- Invalid filter values must be safely rejected.
-- Missing data must not be silently treated as a match.
-- Add pagination.
-- Add relevant sorting options.
-- Preserve deterministic recommendation behavior.
+Every administrative page and mutation must independently verify:
 
-Do not create filters unsupported by the data model.
-
-## Stage 3 — Improve Search Experience
-
-Implement:
-- Active filter indicators.
-- Clear-all-filters control.
-- Matching result count.
-- Useful empty states.
-- Loading and error states.
-- Search-state preservation through URL query parameters where appropriate.
-- Debouncing or form submission to avoid excessive database queries.
-
-Preserve the existing visual design.
-
-## Stage 4 — Saved Internships Page
-
-Create:
-
-`/student/saved`
+- Valid authenticated session.
+- Active account.
+- ADMIN role.
 
 Requirements:
-- Authentication required.
-- Display the current student's actual saved internships.
-- Reuse existing bookmark actions.
-- Allow removal of saved opportunities.
-- Link to internship detail pages.
-- Display an empty state.
-- Handle expired, archived or deleted opportunities appropriately.
 
-Never accept a browser-provided student ID as proof of ownership.
+1. Unauthenticated users must not access administrative data.
+2. Students must not access administrative data.
+3. Students must not invoke admin Server Actions.
+4. Middleware must not be the only security boundary.
+5. Every Server Action must call the existing `requireAdmin()` authorization guard.
+6. Authorization failures must not expose sensitive database information.
+7. Audit all administrative mutations.
 
-## Stage 5 — Bookmark Consistency
+Test authorization at the database and Server Action boundaries.
 
-Verify bookmark behavior across:
-- Homepage cards.
-- Recommendation results.
-- Internship detail pages.
-- Saved internships page.
+Do not rely on an HTTP 200 response as proof of authorization.
 
-Ensure:
-- Bookmark additions persist.
-- Bookmark removals persist.
-- Refreshing preserves the correct state.
-- Failed Server Actions restore the correct UI state.
-- Cross-student access remains impossible.
+Public registration must remain restricted to STUDENT.
 
-## Stage 6 — Browser Testing
+Do not introduce public admin registration.
 
-If browser automation is available, test this exact journey:
+---
 
-1. Guest searches opportunities.
-2. Guest applies multiple filters.
-3. Student logs in.
-4. Student views recommendations.
-5. Student bookmarks an opportunity.
-6. Student opens Saved Internships.
-7. Student removes a bookmark.
-8. Student refreshes.
-9. Student opens an internship detail page.
-10. Student uses an eligible external application link.
+# STAGE 3 — ADMIN DASHBOARD
 
-Capture and fix runtime errors.
+Connect the existing dashboard to real database information.
 
-Do not claim browser testing if it was not performed.
+Display useful metrics such as:
 
-## Stage 7 — Automated Testing
+- Total opportunities.
+- Published opportunities.
+- Pending verification.
+- Verified opportunities.
+- Archived opportunities.
+- Expired opportunities.
 
-Add tests covering:
-- Every implemented filter.
-- Combined filters.
-- Invalid filter values.
-- Empty results.
-- Pagination.
+Only display metrics supported by actual database queries.
+
+Do not use fabricated student counts, placement statistics or organization partnerships.
+
+Add:
+- Loading states.
+- Empty states.
+- Error states.
+- Useful dashboard navigation.
+
+---
+
+# STAGE 4 — INTERNSHIP MANAGEMENT
+
+Implement complete opportunity management.
+
+## A. Create Internship
+
+Create a functional internship form supporting existing domain fields:
+
+- Title.
+- Organization.
+- Description.
+- Responsibilities.
+- Required skills.
+- Location.
+- State.
+- Work mode.
+- Engagement type.
+- Work schedule.
+- Organization type.
+- Duration.
+- Compensation.
+- Education eligibility.
+- Academic year eligibility.
+- Application deadline.
+- Application URL.
+- Source organization.
+- Source URL.
+- Source type.
+
+Use existing domain models.
+
+Validate all submitted values on the server.
+
+Do not accept arbitrary database fields from the browser.
+
+New opportunities must not automatically become verified.
+
+## B. Edit Internship
+
+Allow administrators to:
+- Update descriptions.
+- Correct eligibility information.
+- Update compensation.
+- Update deadlines.
+- Correct application URLs.
+- Update source information.
+
+Record important changes in the audit log.
+
+## C. View Internship
+
+Create a detailed administrative view.
+
+Display:
+- All opportunity information.
+- Source provenance.
+- Verification status.
+- Publication status.
+- Creation and modification dates.
+- Audit history.
+
+## D. Archive Internship
+
+Allow administrators to archive invalid, expired or withdrawn opportunities.
+
+Requirements:
+- Confirm before archiving.
+- Preserve historical records.
+- Preserve bookmark relationships where appropriate.
+- Record the administrator and reason.
+- Prevent archived opportunities from appearing as active recommendations.
+
+Avoid destructive deletion unless there is a clearly justified data-retention requirement.
+
+---
+
+# STAGE 5 — VERIFICATION WORKFLOW
+
+Implement a separate verification workflow.
+
+Possible statuses should reflect the existing domain model.
+
+At minimum, support:
+
+1. UNVERIFIED
+2. PENDING_REVIEW
+3. VERIFIED
+4. REJECTED
+
+If the existing schema uses different enum names, preserve and extend the existing model rather than introducing incompatible duplicate statuses.
+
+Verification requirements:
+
+- Administrator reviews the source.
+- Administrator checks the application URL.
+- Administrator records verification evidence.
+- Administrator records verification timestamp.
+- Administrator identity is preserved.
+- Administrator can reject a listing with a reason.
+- Rejected listings cannot be presented as verified.
+- Verification can be revoked if the source becomes invalid.
+
+HTTPS alone must never count as verification.
+
+Distinguish:
+- Source exists.
+- Organization identity checked.
+- Application URL checked.
+- Opportunity details checked.
+
+Do not claim independent verification when only a URL has been inspected.
+
+---
+
+# STAGE 6 — LISTING MANAGEMENT INTERFACE
+
+Implement functional admin pages or tabs for:
+
+- Overview.
+- All opportunities.
+- Pending verification.
+- Verified opportunities.
+- Archived opportunities.
+- Audit logs.
+
+Add:
+- Search.
+- Filters.
 - Sorting.
-- Saved internship retrieval.
-- Bookmark creation and removal.
-- Bookmark consistency.
-- Expired and archived opportunities.
-- Cross-student isolation.
-- Unauthorized saved-page access.
+- Pagination.
+- Status badges.
+- Confirmation dialogs.
+- Success and error notifications.
 
-Run:
+Every visible button must perform its intended action.
+
+Remove dead controls and mock data.
+
+---
+
+# STAGE 7 — AUDIT LOG
+
+Use the existing persistent audit log system.
+
+Record:
+
+- Administrator ID.
+- Action type.
+- Target opportunity ID.
+- Timestamp.
+- Relevant before/after changes.
+- Verification or rejection reason.
+- Archive reason.
+
+Requirements:
+
+- Audit entries must survive administrator account deletion.
+- Ordinary administrators must not be able to modify historical audit records.
+- Avoid logging passwords, tokens or unnecessary personal data.
+- Failed authorization attempts must not produce successful mutation records.
+
+---
+
+# STAGE 8 — DATA QUALITY AND SECURITY
+
+Verify:
+
+1. Unsafe application URLs are rejected.
+2. Required fields cannot be bypassed.
+3. Duplicate or malformed records are handled.
+4. Invalid enum values are rejected.
+5. Dates are validated correctly.
+6. Expired opportunities are handled consistently.
+7. Students cannot modify listings.
+8. Students cannot alter verification status.
+9. Administrators cannot bypass server-side validation.
+10. Existing student bookmarks remain consistent after listing updates.
+
+Do not introduce mock opportunities to make the dashboard look populated.
+
+---
+
+# STAGE 9 — TESTING
+
+Add automated tests for:
+
+### Authorization
+- Guest accessing admin page.
+- Student accessing admin page.
+- Student invoking admin actions.
+- Administrator accessing admin page.
+- Deactivated administrator.
+- Invalid session.
+
+### Opportunity management
+- Create opportunity.
+- Invalid opportunity submission.
+- Edit opportunity.
+- Archive opportunity.
+- Invalid application URL.
+- Invalid deadline.
+- Missing required fields.
+
+### Verification
+- Verify opportunity.
+- Reject opportunity.
+- Revoke verification.
+- Missing verification evidence.
+- Non-admin verification attempt.
+
+### Audit
+- Successful mutation creates audit entry.
+- Audit entry records administrator identity.
+- Audit history survives administrator deletion.
+- Students cannot access audit logs.
+
+### Student-facing consistency
+- Newly published opportunity appears in discovery.
+- Unpublished opportunity is not publicly discoverable.
+- Archived opportunity is excluded from active recommendations.
+- Verified status is displayed correctly.
+
+Run the complete existing test suite.
+
+Also execute:
 
 - `pnpm test`
 - `pnpm tsc --noEmit`
@@ -213,42 +336,82 @@ Run:
 - `pnpm next build`
 - `pnpm db:verify:parity`
 
-## Stage 8 — Documentation and Git
+---
+
+# STAGE 10 — BROWSER TESTING
+
+If browser automation is available, test the complete workflow:
+
+1. Log in as administrator.
+2. Open Admin Dashboard.
+3. Create an internship.
+4. Confirm it is not automatically verified.
+5. Open pending verification.
+6. Review its source information.
+7. Verify it with evidence.
+8. Publish it.
+9. Log out.
+10. Log in as a student.
+11. Find the published internship.
+12. Open its detail page.
+13. Bookmark it.
+14. Log back in as administrator.
+15. Edit the internship.
+16. Archive it.
+17. Confirm it no longer appears in active discovery.
+18. Inspect its audit history.
+
+Also test unauthorized access using a student account.
+
+Do not claim browser testing if it was not performed.
+
+---
+
+# STAGE 11 — DOCUMENTATION AND GIT
 
 Create:
 
-`docs/PHASE_5_5D_SEARCH_BOOKMARKS_REPORT.md`
+`docs/PHASE_5_5E_ADMIN_PORTAL_REPORT.md`
 
 Document:
-- SQLite runtime fix verification.
-- Any dependency patch retained or removed and why.
-- Search and filter functionality.
-- Saved internships implementation.
+- Admin architecture.
+- Authorization boundaries.
+- Opportunity management.
+- Verification workflow.
+- Audit logging.
+- Database changes.
 - Tests and exact results.
 - Browser testing.
 - Remaining limitations.
 
-Review the full Git diff.
+Review the entire Git diff.
 
 Commit:
 
-`feat(discovery): complete internship search filters and saved opportunities`
+`feat(admin): implement internship management and verification portal`
 
-Push to `origin/main`.
+Push to:
 
-## Completion Rules
+`origin/main`.
 
-Do not mark the phase complete unless:
+---
 
-1. Registration successfully creates database records.
-2. Login works using the registered account.
-3. The SQLite runtime fix survives a fresh development-server restart.
-4. Search and filters operate on real database records.
-5. Saved internships persist.
-6. Server-side authorization is enforced.
-7. Tests pass.
-8. Production build succeeds.
+# COMPLETION CRITERIA
 
-Clearly separate implemented, tested and unverified functionality.
+Phase 5.5E is complete only when:
 
-**Execute the work. Do not return only a plan.**
+1. Admin authorization is enforced server-side.
+2. Administrators can create and edit opportunities.
+3. Administrators can verify and reject opportunities.
+4. Administrators can publish and archive opportunities.
+5. Audit history is persistent.
+6. Student discovery reflects publication and verification status correctly.
+7. No administrative controls remain mock or disconnected.
+8. Tests pass.
+9. Production build succeeds.
+
+Distinguish implemented, tested and unverified functionality.
+
+Do not claim production readiness merely because the build succeeds.
+
+**Execute the implementation.**

@@ -176,7 +176,6 @@ describe('Phase 4: Administrator Authorization & Audit Logging', () => {
       sourceOrganization: 'DeepMind Careers',
       sourceType: 'CAREER_PORTAL',
       applicationUrl: 'https://careers.google.com/jobs/results/12345',
-      verificationStatus: 'UNVERIFIED',
       requiredSkills: ['Python', 'TypeScript', 'Machine Learning'],
       eligibleAcademicYears: ['3rd Year', '4th Year'],
     })
