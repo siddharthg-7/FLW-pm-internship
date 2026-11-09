@@ -10,12 +10,16 @@ import { LoginSchema, type LoginInput } from '../schemas'
 import type { AuthActionResult } from './register'
 
 function getClientIp(): string {
-  const reqHeaders = headers()
-  const forwarded = reqHeaders.get('x-forwarded-for')
-  if (forwarded) {
-    return forwarded.split(',')[0].trim()
+  try {
+    const reqHeaders = headers()
+    const forwarded = reqHeaders.get('x-forwarded-for')
+    if (forwarded) {
+      return forwarded.split(',')[0].trim()
+    }
+    return reqHeaders.get('x-real-ip') || '127.0.0.1'
+  } catch {
+    return '127.0.0.1'
   }
-  return reqHeaders.get('x-real-ip') || '127.0.0.1'
 }
 
 export async function loginAction(input: LoginInput): Promise<AuthActionResult> {

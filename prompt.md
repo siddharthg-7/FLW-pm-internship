@@ -1,168 +1,213 @@
-# Phase 5.5D — Complete Internship Discovery Experience
+# FLW PM Internship — Runtime Stabilization + Phase 5.5D
 
-Project:
+Repository:
 `C:\project-self-1\FLW-pm-internship`
 
-## Objective
+Previous commit:
+`83b886b`
 
-Complete the internship discovery experience by implementing missing filters, improving search, and providing a dedicated saved-internships experience.
+## PART A — Verify and Stabilize the SQLite Runtime Fix
 
-The database-driven discovery functionality already exists.
+Before starting new features, verify the latest SQLite changes.
 
-Extend the existing implementation. Do not rebuild it.
+### 1. Inspect the changes
 
-Preserve the current UI design and component architecture.
+Inspect:
+- `next.config.mjs`
+- `lib/db/sqlite.ts`
+- The modified `bindings.js`
+- `.gitignore`
+- Prisma database initialization
+- Authentication Server Actions
 
-This is an execution task.
+Determine whether modifying the internal `bindings.js` dependency file is necessary.
+
+Do not retain a direct dependency modification simply because it makes the current development server work.
+
+If the modification is inside `node_modules`:
+- Identify the package and exact version.
+- Determine whether the Webpack external configuration fixes the original problem independently.
+- Remove the dependency modification if it is unnecessary.
+- If a patch is genuinely required, use a reproducible package-manager patch mechanism rather than an untracked manual edit.
+
+### 2. Test actual registration
+
+Use a fresh test email address.
+
+Execute the complete flow:
+
+1. Open `/register`.
+2. Submit valid student details.
+3. Confirm the Server Action executes successfully.
+4. Confirm the User record is created.
+5. Confirm StudentProfile is created.
+6. Confirm AcademicProfile is created.
+7. Confirm the transaction does not create partial records on failure.
+8. Confirm redirect to `/login?registered=true`.
+9. Log in with the newly registered account.
+10. Confirm a valid authenticated session is created.
+11. Log out and confirm the session is invalidated.
+
+Also test duplicate email registration.
+
+Never print passwords, API keys, or session tokens.
+
+### 3. Verify runtime stability
+
+Restart the development server after applying changes.
+
+Test:
+- `/register`
+- `/login`
+- `/`
+- `/student/profile`
+- `/admin`
+
+Record actual HTTP results and Server Action outcomes.
+
+A successful page response is not sufficient evidence that its backend actions work.
+
+Run the existing test suite, TypeScript, ESLint and production build.
+
+Do not continue if registration still fails.
+
+---
+
+# PART B — Phase 5.5D: Complete Search, Filters and Saved Internships
+
+After Part A passes, continue implementation.
 
 ## Stage 1 — Audit Existing Functionality
 
 Inspect:
-
 - `features/internships/services/internship-service.ts`
 - `features/internships/actions/`
 - `app/page.tsx`
 - `app/internships/[id]/page.tsx`
 - `components/internship-card.tsx`
-- `components/internships/`
 - `features/student/actions/`
 - `features/student/lib/profile.ts`
-- Prisma opportunity and bookmark models
+- Prisma opportunity and bookmark models.
 
-Create an internal gap analysis identifying:
-- Existing working filters.
-- Missing filters.
-- Existing bookmark functionality.
-- Missing saved-internship UI.
-- Any remaining mock data or disconnected controls.
+Identify existing functionality and missing functionality.
 
-Do not duplicate existing functionality.
+Reuse existing services and components.
+
+Do not rebuild working features.
 
 ## Stage 2 — Complete Search and Filtering
 
-Implement only filters supported by actual database fields.
+Support the following filters where actual database fields exist:
 
-Audit and support where available:
-
-1. Keyword search.
-2. Skills.
-3. Location.
-4. State.
-5. Work mode.
-6. Engagement type.
-7. Work schedule.
-8. Organization type.
-9. Compensation range.
-10. Education eligibility.
-11. Academic year eligibility.
-12. Application deadline.
-13. Verification status.
+1. Keyword
+2. Skills
+3. Location
+4. State
+5. Work mode
+6. Engagement type
+7. Work schedule
+8. Organization type
+9. Compensation range
+10. Education eligibility
+11. Academic year eligibility
+12. Application deadline
+13. Verification status
 
 Requirements:
-
 - Multiple filters must work together.
-- Search should be case-insensitive.
+- Search must be case-insensitive.
 - Empty filters must not restrict results.
-- Invalid filter values must be rejected or safely ignored.
-- Do not silently treat missing database values as matches.
-- Add pagination or an equivalent scalable strategy.
-- Add useful sorting, including deadline and relevance where supported.
-- Preserve existing recommendation-engine behavior.
+- Invalid filter values must be safely rejected.
+- Missing data must not be silently treated as a match.
+- Add pagination.
+- Add relevant sorting options.
+- Preserve deterministic recommendation behavior.
 
-Do not create filters that have no meaningful underlying data.
+Do not create filters unsupported by the data model.
 
-## Stage 3 — Better Search Experience
+## Stage 3 — Improve Search Experience
 
-Improve the existing search UI:
+Implement:
+- Active filter indicators.
+- Clear-all-filters control.
+- Matching result count.
+- Useful empty states.
+- Loading and error states.
+- Search-state preservation through URL query parameters where appropriate.
+- Debouncing or form submission to avoid excessive database queries.
 
-- Search by internship title, organization, skills and location.
-- Show active filters.
-- Provide a clear-all-filters action.
-- Display the number of matching results.
-- Preserve search state when navigating between relevant pages.
-- Show meaningful empty states.
-- Show loading and error states.
-
-Avoid excessive database queries on every keystroke. Use an appropriate debounce or submission strategy.
+Preserve the existing visual design.
 
 ## Stage 4 — Saved Internships Page
 
-Create a dedicated page, preferably:
+Create:
 
 `/student/saved`
 
 Requirements:
-
-- Display the authenticated student's saved internships.
-- Use actual database bookmark records.
+- Authentication required.
+- Display the current student's actual saved internships.
 - Reuse existing bookmark actions.
-- Allow removing saved internships.
-- Link to internship details.
-- Display an empty state when nothing is saved.
-- Handle deleted, archived or expired opportunities appropriately.
-- Ensure bookmarks remain persistent across sessions.
+- Allow removal of saved opportunities.
+- Link to internship detail pages.
+- Display an empty state.
+- Handle expired, archived or deleted opportunities appropriately.
 
-Only authenticated students may access this page.
+Never accept a browser-provided student ID as proof of ownership.
 
 ## Stage 5 — Bookmark Consistency
 
-Verify that bookmark state is consistent across:
-
-- Homepage internship cards.
+Verify bookmark behavior across:
+- Homepage cards.
 - Recommendation results.
-- Internship details pages.
+- Internship detail pages.
 - Saved internships page.
 
-Requirements:
-
-- Adding a bookmark updates the interface.
-- Removing a bookmark updates the interface.
-- Refreshing the page preserves the correct state.
-- Students cannot change another student's bookmarks.
-- Guests receive an appropriate login prompt.
-
-Avoid inconsistent optimistic UI states when a server action fails.
+Ensure:
+- Bookmark additions persist.
+- Bookmark removals persist.
+- Refreshing preserves the correct state.
+- Failed Server Actions restore the correct UI state.
+- Cross-student access remains impossible.
 
 ## Stage 6 — Browser Testing
 
-If Playwright or another browser automation tool is available, test:
+If browser automation is available, test this exact journey:
 
-1. Guest searches internships.
+1. Guest searches opportunities.
 2. Guest applies multiple filters.
 3. Student logs in.
-4. Student sees personalized recommendations.
-5. Student bookmarks an internship.
+4. Student views recommendations.
+5. Student bookmarks an opportunity.
 6. Student opens Saved Internships.
 7. Student removes a bookmark.
-8. Student refreshes the page.
+8. Student refreshes.
 9. Student opens an internship detail page.
-10. Student uses the external application link.
+10. Student uses an eligible external application link.
 
-Record any issues discovered and fix them.
+Capture and fix runtime errors.
 
 Do not claim browser testing if it was not performed.
 
 ## Stage 7 — Automated Testing
 
-Add tests for:
-
+Add tests covering:
 - Every implemented filter.
-- Multiple simultaneous filters.
+- Combined filters.
 - Invalid filter values.
-- Empty search results.
+- Empty results.
 - Pagination.
 - Sorting.
 - Saved internship retrieval.
-- Bookmark addition and removal.
+- Bookmark creation and removal.
 - Bookmark consistency.
-- Expired or archived opportunities.
+- Expired and archived opportunities.
 - Cross-student isolation.
-- Unauthorized access to saved internships.
+- Unauthorized saved-page access.
 
-Run the full test suite.
+Run:
 
-Also execute:
-
+- `pnpm test`
 - `pnpm tsc --noEmit`
 - ESLint
 - `pnpm next build`
@@ -174,39 +219,36 @@ Create:
 
 `docs/PHASE_5_5D_SEARCH_BOOKMARKS_REPORT.md`
 
-Include:
-- Existing features reused.
-- New features implemented.
-- Filters supported.
-- Tests and results.
-- Browser verification.
-- Known limitations.
+Document:
+- SQLite runtime fix verification.
+- Any dependency patch retained or removed and why.
+- Search and filter functionality.
+- Saved internships implementation.
+- Tests and exact results.
+- Browser testing.
+- Remaining limitations.
 
-Review the Git diff.
+Review the full Git diff.
 
 Commit:
 
 `feat(discovery): complete internship search filters and saved opportunities`
 
-Push to:
+Push to `origin/main`.
 
-`origin/main`.
+## Completion Rules
 
-## Completion Criteria
+Do not mark the phase complete unless:
 
-The phase is complete only when:
+1. Registration successfully creates database records.
+2. Login works using the registered account.
+3. The SQLite runtime fix survives a fresh development-server restart.
+4. Search and filters operate on real database records.
+5. Saved internships persist.
+6. Server-side authorization is enforced.
+7. Tests pass.
+8. Production build succeeds.
 
-- Search works against real database records.
-- Supported filters work together.
-- Pagination and sorting work.
-- Saved internships have a dedicated page.
-- Bookmark state remains consistent across pages.
-- Authorization is enforced server-side.
-- Tests pass.
-- Production build succeeds.
+Clearly separate implemented, tested and unverified functionality.
 
-Do not replace real data with mock data.
-
-Do not stop after creating a plan.
-
-Execute the implementation and provide an honest completion report.
+**Execute the work. Do not return only a plan.**

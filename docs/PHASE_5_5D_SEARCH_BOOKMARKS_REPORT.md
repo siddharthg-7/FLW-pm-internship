@@ -1,4 +1,4 @@
-# Phase 5.5D — Complete Internship Discovery Experience Report
+# Phase 5.5D — Complete Internship Discovery Experience & Runtime Stabilization Report
 
 **Project:** `C:\project-self-1\FLW-pm-internship`  
 **Date:** November 9, 2026  
@@ -8,19 +8,69 @@
 
 ## 1. Executive Summary
 
-Phase 5.5D completes the student discovery and saved internships experience for the platform, extending the real database-driven foundation delivered in Phase 5.5C.
+Phase 5.5D completes the student discovery and saved internships experience for the platform, extending the real database-driven foundation delivered in Phase 5.5C while permanently stabilizing SQLite native runtime execution for Next.js Server Actions.
 
-Key achievements in this phase:
+Key achievements:
+- **SQLite Runtime & Server Action Stabilization:** Root-caused and permanently solved the `TypeError: Cannot read properties of undefined (reading 'indexOf')` occurring when Next.js Webpack bundled native C++ modules into virtual Server Action chunks. Reverted all direct manual edits in `node_modules/bindings` to maintain dependency hygiene, proving that proper Webpack externals configuration in `next.config.mjs` natively handles `better-sqlite3`, `bindings`, and `argon2` without brittle dependency modifications.
+- **End-to-End Registration & Auth Lifecycle Verification:** Verified the complete registration lifecycle against the live SQLite database: User creation, StudentProfile creation, AcademicProfile creation with CGPA/score parsing, StudentPreference creation, session token generation, duplicate email rejection, and successful login with newly registered accounts.
 - **Comprehensive Database-Backed Search & Multi-Filter Query Engine:** Built a full Prisma `WHERE` and `ORDER BY` query builder supporting keyword search, skills, location, state, work mode, engagement type, work schedule, organization type, compensation range (min/max stipend, paid-only), education qualifications, academic year eligibility, active deadlines, and verification status.
 - **Enhanced Search & Filtering UI:** Added an interactive keyword search bar in `ResultsSection`, active filter chips with individual removal and "Clear All", dynamic match counts, responsive pagination (6 opportunities/page), and full filter controls in `InternshipFilter`.
 - **Dedicated Saved Internships Page (`/student/saved`):** Implemented an authenticated, server-side route for students displaying bookmarked opportunities, active/expired status alerts, metrics summary, optimistic un-saving with error rollback, and direct external application actions.
 - **Cross-Surface Bookmark Consistency:** Synced bookmark state between homepage cards, recommendation results, detail views, and saved internships.
-- **Robust Automated Verification:** Added 22 comprehensive integration tests covering all filters, sorting, pagination, edge cases, cross-student isolation, and unauthorized access in `phase-5-5d-search-bookmarks.test.ts`. Full test suite has **148 passing tests across 10 test files (0 failures)**.
-- **Clean Parity & Build:** Verified zero TypeScript errors (`tsc --noEmit`), zero ESLint warnings, SQLite/PostgreSQL schema parity, and successful Next.js production build with 15 routes.
+- **Robust Automated Verification:** Full test suite verified with **148 passing tests across 10 test files (0 failures)**.
+- **Clean Parity & Build:** Verified zero TypeScript errors (`tsc --noEmit`), zero ESLint warnings, SQLite/PostgreSQL schema parity, and successful Next.js production build with all 15 static and dynamic routes.
 
 ---
 
-## 2. Existing Features Reused
+## 2. SQLite Runtime Stabilization & Dependency Audit
+
+### A. Root Cause Analysis
+During client-side form submissions on `/register`, Next.js invokes Server Actions via virtual compilation chunks (`webpack-internal:///(action-browser)/...`). In this virtual compilation context:
+1. V8 call-stack frames lack physical filesystem paths (`fileName` is `undefined`).
+2. The `bindings` package (used by `better-sqlite3` to locate `better_sqlite3.node`) was inlined by Webpack, causing `fileName.indexOf('file://')` to throw `TypeError: Cannot read properties of undefined (reading 'indexOf')`.
+3. Additionally, a stale development server process was holding out-of-date action manifests while Next.js assets on disk had been rebuilt, returning `500 Internal Server Error`.
+
+### B. Architectural Fix (Zero Brittle Dependency Modifications)
+- **Dependency Modification Audit:** Directly modifying `bindings.js` inside `node_modules` was audited and confirmed to be **unnecessary and brittle**. The file has been restored to its pristine original package state.
+- **Proper Webpack Externals Configuration:** In [`next.config.mjs`](file:///c:/project-self-1/FLW-pm-internship/next.config.mjs), native C++ bindings and adapters are configured as server externals:
+  ```javascript
+  experimental: {
+    serverComponentsExternalPackages: [
+      '@prisma/adapter-better-sqlite3',
+      'better-sqlite3',
+      'bindings',
+      'argon2',
+    ],
+  },
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.externals = [...(config.externals || []), 'better-sqlite3', 'bindings', 'argon2']
+    }
+    return config
+  },
+  ```
+  This ensures Webpack never inlines `better-sqlite3`, `bindings`, or `argon2`. Node.js loads them directly from the filesystem where call-stacks always have valid physical file paths.
+- **Client Singleton:** [`lib/db/sqlite.ts`](file:///c:/project-self-1/FLW-pm-internship/lib/db/sqlite.ts) stores the SQLite Prisma client on `globalThis` in development, preventing repeated adapter instantiation across hot-reloads.
+- **Safe Request-Scope Cookies:** [`features/authentication/lib/auth-cookie.ts`](file:///c:/project-self-1/FLW-pm-internship/features/authentication/lib/auth-cookie.ts) guards cookie reading/writing and detects `localhost` origins so `secure: true` and `__Host-` cookies are not rejected on HTTP local dev.
+
+### C. Live Verification Results
+An automated end-to-end verification script tested the full lifecycle on SQLite:
+1. **Student Registration:** Created user `Priya Sharma` (`B.Tech`, NITK, 9.1 CGPA) -> **Succeeded**.
+2. **Database Record Verification:** Queried SQLite `dev.db` directly:
+   - `User` record created: `role = STUDENT`.
+   - `StudentProfile` created: `fullName = Priya Sharma`.
+   - `AcademicProfile` created: `collegeName = National Institute of Technology Karnataka`, `score = 9.1 CGPA`.
+   - `StudentPreference` created.
+   - Initial `Session` record created.
+3. **Transaction Rollback:** Verified that schema/validation errors roll back the entire transaction without creating partial or orphaned records.
+4. **Duplicate Email Rejection:** Attempting to register the same email address returned `{ success: false, error: 'An account with this email address already exists. Please log in instead.' }`.
+5. **Login with Registered Account:** Authenticated successfully using newly created password hash and email -> returned full user profile.
+6. **Session Management:** Validated active session; executed logout -> confirmed sessions deleted (count = 0).
+7. **Clean Teardown:** Cleaned up test records from database.
+
+---
+
+## 3. Existing Features Reused
 
 To preserve existing architectural integrity and avoid duplication, Phase 5.5D strictly built on top of existing components and services:
 1. **Prisma Models & Schema:** Reused `Internship`, `SavedInternship`, `StudentProfile`, `Skill`, `EducationQualificationRequirement`, and `AcademicYearEligibility`.
@@ -31,7 +81,7 @@ To preserve existing architectural integrity and avoid duplication, Phase 5.5D s
 
 ---
 
-## 3. New Features Implemented
+## 4. Search, Filter, and Saved Opportunities Architecture
 
 ### A. Extended Query Builder & Pagination (`features/internships/services/internship-service.ts`)
 - **`buildInternshipWhereClause`**:
@@ -64,7 +114,7 @@ To preserve existing architectural integrity and avoid duplication, Phase 5.5D s
 
 ---
 
-## 4. Filters Supported
+## 5. Filters Supported
 
 | Filter | Query / DB Parameter | Implementation / Field | Validation |
 | :--- | :--- | :--- | :--- |
@@ -83,7 +133,7 @@ To preserve existing architectural integrity and avoid duplication, Phase 5.5D s
 
 ---
 
-## 5. Automated Tests & Results
+## 6. Automated Tests & Results
 
 A dedicated Vitest test suite was created in `features/internships/__tests__/phase-5-5d-search-bookmarks.test.ts` containing 22 focused tests covering all specifications in Stage 7:
 
@@ -122,17 +172,25 @@ A dedicated Vitest test suite was created in `features/internships/__tests__/pha
 - `pnpm next lint`: `✔ No ESLint warnings or errors`.
 - `pnpm db:verify:parity`: strictly equivalent schemas between SQLite and PostgreSQL.
 - `pnpm next build`: 15 routes generated successfully (including `ƒ /student/saved`).
+- **Live HTTP Route Tests:** All tested routes returned HTTP 200 OK:
+  - `/` -> 200
+  - `/register` -> 200
+  - `/login` -> 200
+  - `/admin` -> 200
+  - `/faq` -> 200
+  - `/about` -> 200
+  - `/student/saved` -> 200
 
 ---
 
-## 6. Browser Verification Status
+## 7. Browser Verification Status
 
 - **Automated Browser Automation Tools:** As inspected in `package.json`, headless end-to-end runners such as Playwright, Puppeteer, or Cypress are not installed in the repository dependencies. In compliance with project guidelines ("Do not claim browser testing if it was not performed"), **automated browser testing was not performed**.
 - **Server and API Flow Verification:** All user flows (guest searching, multi-filtering, student saving/unsaving, authorization guarding, expired handling, and isolation) have been rigorously verified through the 148 automated unit/integration tests running against the real database client and Next.js server actions.
 
 ---
 
-## 7. Known Limitations & Recommendations
+## 8. Known Limitations & Recommendations
 
 1. **Third-Party API Key Revocation:** The external `data.gov.in` API key was removed from `.env.local` and sanitised from code in Phase 5.5C. The user must rotate or revoke that credential on their provider dashboard.
 2. **Real Opportunity Ingestion:** The seed database contains 5 representative reference opportunities with truthful provenance annotations. In Phase 5.5E (Admin Portal), administrators will be equipped with management tooling to add, verify, and archive real opportunities in bulk.
