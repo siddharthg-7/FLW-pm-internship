@@ -1,357 +1,179 @@
-# PHASE 5.6A — FULL END-TO-END TESTING AND INTEGRATION HARDENING
+Continue development of the FLW PM Internship Discovery Platform.
 
-Project:
+Repository:
 `C:\project-self-1\FLW-pm-internship`
 
 Latest commit:
-`e444d9b`
+`e0805e8` — Phase 5.6A E2E Testing and Integration Hardening.
 
-## OBJECTIVE
+### OBJECTIVE
 
-Perform a comprehensive integration audit of the entire FLW Internship Discovery Platform.
+Implement Phase 5.6B: Production PostgreSQL Provisioning & Infrastructure Setup.
 
-All major features have reportedly been implemented.
+The application currently uses SQLite for local development and has a PostgreSQL Prisma schema. The objective is to prepare the application for a real managed PostgreSQL production environment and verify actual runtime compatibility.
 
-The objective now is to establish whether the complete application works reliably across real user journeys, database operations, authorization boundaries and failure scenarios.
+Do not merely create a plan or documentation. Implement the required code, configuration, scripts, tests, and infrastructure preparation.
 
-This is not a UI redesign phase.
-
-Do not add unrelated features.
-
-Do not assume previous phases are correct simply because their tests passed.
-
-Inspect the actual implementation and execute the tests.
-
----
-
-# STAGE 1 — COMPLETE REPOSITORY AUDIT
+### 1. Audit the existing implementation
 
 Inspect:
+- Prisma SQLite and PostgreSQL schemas.
+- Prisma client initialization.
+- Database connection configuration.
+- Existing migration scripts.
+- Environment variable validation.
+- Authentication and session persistence.
+- Database-dependent Server Actions.
+- Deployment configuration.
+- Existing architecture documentation.
 
-- Authentication
-- Student profile
-- Student preferences
-- Internship discovery
-- Recommendation engine
-- Search and filters
-- Saved internships
-- Internship details
-- Admin dashboard
-- Internship management
-- Verification workflow
-- Audit logging
-- Database initialization
-- SQLite configuration
-- PostgreSQL configuration
-- Environment variables
-- Middleware and authorization guards
+Identify SQLite-specific assumptions that could break under PostgreSQL.
 
-Identify:
+Preserve the existing application architecture and UI.
 
-1. Broken integrations.
-2. Duplicate business logic.
-3. Dead UI controls.
-4. Mock data still exposed to users.
-5. Inconsistent database state.
-6. Missing error handling.
-7. Authorization weaknesses.
-8. Incorrect redirect behavior.
-9. Unhandled runtime errors.
-10. Missing loading and empty states.
+### 2. PostgreSQL production configuration
 
-Produce an audit report before making changes.
+Implement:
 
-Then fix the identified problems.
+- Production PostgreSQL connection configuration.
+- Correct Prisma adapter/client setup for the installed Prisma 7 version.
+- Environment validation for database configuration.
+- Fail-fast behavior when production configuration is incomplete.
+- Safe connection pooling configuration.
+- Appropriate handling of connection timeouts and database errors.
 
----
+Requirements:
+- SQLite remains the local development database.
+- PostgreSQL is mandatory for production.
+- Never silently fall back to SQLite in production.
+- Never expose database credentials to client-side code.
+- Never commit secrets or production connection strings.
 
-# STAGE 2 — BROWSER AUTOMATION
+### 3. Database migrations
 
-Playwright is not currently installed.
+Implement a reliable production migration workflow.
 
-Evaluate installing Playwright and configuring browser-based tests.
+Requirements:
+- Use Prisma's production-safe migration deployment workflow.
+- Ensure migrations are reproducible.
+- Validate foreign keys, unique constraints, indexes, and relations.
+- Preserve existing data model semantics.
+- Check enum compatibility and database-specific behavior.
+- Ensure migrations do not depend on SQLite-only functionality.
 
-If installation is possible:
-- Add the appropriate development dependency.
-- Configure Playwright.
-- Configure a local test environment.
-- Keep test data separate from real development data.
-- Add reusable test fixtures.
+Do not reset or destroy an existing production database.
 
-Do not use production credentials or production databases in tests.
+### 4. PostgreSQL compatibility testing
 
-If browser automation cannot be installed because of environmental restrictions, explain the limitation and perform the strongest available alternative.
+Do not treat schema parity as runtime compatibility.
 
-Do not claim browser testing without actual browser execution.
+If a PostgreSQL test database is available through environment configuration:
 
----
+- Connect to the actual PostgreSQL database.
+- Apply migrations.
+- Run integration tests.
+- Test registration and login.
+- Test session creation and invalidation.
+- Test internship creation and retrieval.
+- Test search and filtering.
+- Test bookmarking.
+- Test admin authorization.
+- Test verification and audit logging.
+- Test transactions and concurrent operations where relevant.
 
-# STAGE 3 — COMPLETE STUDENT JOURNEY
+If no PostgreSQL credentials are available, create the required test infrastructure and clearly report that live PostgreSQL validation remains pending.
 
-Test this entire journey:
+Never invent a successful database connection.
 
-### Registration
-1. Open registration.
-2. Enter valid student information.
-3. Search and select an institution.
-4. Select degree and specialization.
-5. Enter a valid password.
-6. Submit registration.
-7. Verify database persistence.
-8. Verify duplicate registration is rejected.
+### 5. Production infrastructure preparation
 
-### Authentication
-1. Log in using the registered account.
-2. Verify session creation.
-3. Verify authenticated navigation.
-4. Open the student profile.
-5. Log out.
-6. Verify session invalidation.
-7. Attempt to access protected pages after logout.
+Prepare the repository for deployment using a managed PostgreSQL provider.
 
-### Profile
-1. View the persisted profile.
-2. Edit personal details.
-3. Edit academic details.
-4. Edit skills and preferences.
-5. Save changes.
-6. Refresh the page.
-7. Verify persistence.
+Inspect the existing deployment configuration before changing it.
 
-### Discovery
-1. Open internship discovery.
-2. Search by keyword.
-3. Apply multiple filters.
-4. Verify result counts.
-5. Test pagination.
-6. Open an internship detail page.
-7. Verify eligibility information.
-8. Verify source and verification status.
+Implement:
+- Production environment variable documentation.
+- Database migration deployment instructions.
+- Health-check endpoint or equivalent database readiness check.
+- Safe startup behavior when the database is unavailable.
+- Production logging without exposing secrets.
+- Database backup and recovery guidance.
+- Connection pooling guidance.
 
-### Recommendations
-1. Log in as a student.
-2. Retrieve personalized recommendations.
-3. Verify profile-based matching.
-4. Verify ELIGIBLE, INELIGIBLE and UNKNOWN states.
-5. Verify deterministic results.
-6. Confirm unknown eligibility is not treated as eligible.
+Do not provision a paid resource or create an external account without authorization.
 
-### Bookmarks
-1. Save an opportunity.
-2. Open Saved Internships.
-3. Verify it appears.
-4. Remove it.
-5. Refresh.
-6. Verify the removal persists.
+Do not commit credentials.
 
----
-
-# STAGE 4 — COMPLETE ADMIN JOURNEY
-
-Use a dedicated administrator test account.
-
-Test:
-
-1. Administrator login.
-2. Admin dashboard statistics.
-3. Create a new opportunity.
-4. Verify its initial status is UNVERIFIED.
-5. Edit the opportunity.
-6. Review its source information.
-7. Record verification evidence.
-8. Verify the opportunity.
-9. Publish it.
-10. Confirm it appears in student discovery.
-11. Reject another opportunity.
-12. Archive an opportunity.
-13. Confirm archived opportunities disappear from active discovery.
-14. Inspect the audit history.
-
-Verify that each operation updates the database correctly.
-
----
-
-# STAGE 5 — SECURITY TESTING
-
-Test using separate guest, student, administrator and deactivated-account contexts.
-
-### Authentication
-- Invalid credentials.
-- Duplicate registration.
-- Session expiration.
-- Logout invalidation.
-- Deactivated accounts.
-- Password reset behavior.
-- Rate limiting.
-
-### Authorization
-- Guest accessing student profile.
-- Guest accessing saved internships.
-- Guest accessing admin portal.
-- Student accessing admin portal.
-- Student invoking admin Server Actions.
-- Student modifying another student's records.
-- Student changing opportunity verification status.
-- Deactivated administrator invoking admin actions.
-
-### Input and URL security
-- Malformed form inputs.
-- Invalid enum values.
-- Invalid dates.
-- Unsafe external URLs.
-- Open redirect attempts.
-- Unexpected query parameters.
-- Excessively long inputs.
-
-Do not weaken existing security controls to make tests pass.
-
----
-
-# STAGE 6 — AUDIT LOG INTEGRITY
-
-Review the existing audit logging architecture.
+### 6. Security review
 
 Verify:
+- Database credentials are server-only.
+- Production cannot use SQLite.
+- Connection strings are not logged.
+- Database errors do not expose sensitive internals.
+- Migrations cannot accidentally reset production data.
+- Session and authentication behavior remains correct with PostgreSQL.
+- No development-only bypasses are enabled in production.
 
-1. Successful administrative changes create audit records.
-2. Records identify the administrator.
-3. Records identify the target opportunity.
-4. Before/after changes are accurately represented.
-5. Verification and rejection reasons are retained.
-6. Audit records survive administrator deletion.
-7. Ordinary application actions cannot modify or delete historical records.
-8. Sensitive credentials are never recorded.
+Also confirm whether the previously exposed data.gov.in API key has been rotated or revoked. If this cannot be verified, report it as an outstanding security action.
 
-Do not call audit logs immutable unless the implementation actually enforces that property.
-
----
-
-# STAGE 7 — DATABASE AND FAILURE TESTING
-
-Test:
-
-- Empty database.
-- Missing database records.
-- Duplicate records.
-- Invalid foreign keys.
-- Transaction rollback.
-- Concurrent bookmark changes.
-- Concurrent verification attempts.
-- Concurrent session operations.
-- Database connection failure.
-- Missing environment variables.
-- Missing external service credentials.
-
-Verify that failures produce safe user-facing errors without leaking internal details.
-
-Confirm SQLite and PostgreSQL schema parity.
-
-Do not claim PostgreSQL runtime compatibility based solely on schema parity.
-
----
-
-# STAGE 8 — DATA QUALITY
-
-Review all seeded opportunities.
-
-For each opportunity, identify:
-- Source organization.
-- Source URL.
-- Application URL.
-- Verification status.
-- Verification evidence.
-- Deadline.
-- Compensation.
-- Last verification date.
-
-Do not mark synthetic or unverified records as verified.
-
-Check whether expired opportunities are consistently excluded from active discovery.
-
-Review the academic institution directory and ensure its provenance is described accurately.
-
-Remove test accounts and test opportunities from the normal development dataset where appropriate.
-
-Do not delete legitimate user records.
-
----
-
-# STAGE 9 — QUALITY GATES
+### 7. Tests and quality gates
 
 Run:
 
 - `pnpm test`
+- `pnpm test:e2e`
 - `pnpm tsc --noEmit`
-- ESLint
-- `pnpm next build`
+- `pnpm next lint`
 - `pnpm db:verify:parity`
+- `pnpm next build`
 
-Also execute the browser test suite if Playwright is available.
+Additionally, run actual PostgreSQL integration tests if a test database is available.
 
-Fix all genuine failures.
+Fix regressions introduced by this phase.
 
-Investigate flaky tests rather than simply rerunning them until they pass.
+Do not weaken or delete existing tests to obtain a passing result.
 
-Record exact results.
-
----
-
-# STAGE 10 — DOCUMENTATION AND GIT
+### 8. Documentation
 
 Create:
 
-`docs/PHASE_5_6A_E2E_INTEGRATION_REPORT.md`
+`docs/PHASE_5_6B_POSTGRESQL_INFRASTRUCTURE_REPORT.md`
 
 Include:
+- Architecture changes.
+- Database configuration.
+- Migration workflow.
+- PostgreSQL compatibility findings.
+- Infrastructure preparation.
+- Security findings.
+- Commands executed and actual results.
+- Outstanding production requirements.
+- Exact deployment steps.
 
-1. Full architecture audit.
-2. Student journey results.
-3. Admin journey results.
-4. Browser automation results.
-5. Security findings.
-6. Database testing.
-7. Data quality findings.
-8. Bugs fixed.
-9. Tests and exact results.
-10. Remaining risks.
-11. Production blockers.
+Clearly classify each item as:
+1. Implemented and tested.
+2. Implemented but not runtime-verified.
+3. Blocked by missing credentials or external provisioning.
+4. Production blocker.
 
-Review the entire Git diff.
+### 9. Git discipline
 
-Commit:
+- Review all changes.
+- Ensure no secrets, local databases, test artifacts, or generated files are committed.
+- Commit with:
 
-`test(e2e): complete platform integration and security hardening`
+`feat(infrastructure): prepare production PostgreSQL deployment`
 
-Push to:
+- Push to `origin/main`.
+- Verify the pushed commit.
 
-`origin/main`.
+### IMPORTANT
 
----
+Do not claim production readiness merely because the PostgreSQL schema exists.
 
-# COMPLETION CRITERIA
+A successful SQLite test suite does not establish PostgreSQL compatibility.
 
-The phase is complete only when:
+If no real PostgreSQL database is available, finish all work that can be completed locally and explicitly identify live PostgreSQL validation as pending.
 
-- Student registration and login work.
-- Profile changes persist.
-- Discovery uses real database records.
-- Recommendations use persisted student information.
-- Search and filters work together.
-- Bookmarks persist.
-- Admin operations work.
-- Verification is separate from publication.
-- Authorization is enforced server-side.
-- Audit history is protected.
-- No critical integration failures remain.
-- All quality gates pass.
-
-Clearly classify findings as:
-
-- Fixed and tested.
-- Implemented but not fully verified.
-- Known limitation.
-- Production blocker.
-
-Do not claim production readiness merely because the build succeeds.
-
-Execute the work.
+Do not stop after writing documentation. Implement the actual configuration, migration workflow, health checks, and tests.
