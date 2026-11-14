@@ -77,7 +77,8 @@
       "faq": "FAQ",
       "support": "Support",
       "studentLogin": "Student Login",
-      "adminPortal": "Admin Portal"
+      "adminPortal": "Admin Portal",
+      "opportunities": "Opportunities"
     },
     "stats": {
       "students": "Students Registered",
@@ -215,7 +216,8 @@
       "faq": "सामान्य प्रश्न",
       "support": "सहायता",
       "studentLogin": "छात्र लॉगिन",
-      "adminPortal": "एडमिन पोर्टल"
+      "adminPortal": "एडमिन पोर्टल",
+      "opportunities": "अवसर"
     },
     "stats": {
       "students": "पंजीकृत छात्र",
@@ -353,7 +355,8 @@
       "faq": "తరచుగా అడిగే ప్రశ్నలు",
       "support": "మద్దతు",
       "studentLogin": "విద్యార్థి లాగిన్",
-      "adminPortal": "అడ్మిన్ పోర్టల్"
+      "adminPortal": "అడ్మిన్ పోర్టల్",
+      "opportunities": "అవకాశాలు"
     },
     "stats": {
       "students": "నమోదైన విద్యార్థులు",
@@ -491,7 +494,8 @@
       "faq": "সাধারণ প্রশ্ন",
       "support": "সহায়তা",
       "studentLogin": "শিক্ষার্থী লগইন",
-      "adminPortal": "অ্যাডমিন পোর্টাল"
+      "adminPortal": "অ্যাডমিন পোর্টাল",
+      "opportunities": "সুযোগ"
     },
     "stats": {
       "students": "নিবন্ধিত শিক্ষার্থী",
