@@ -2,29 +2,33 @@
 
 import { useLanguage } from "@/hooks/use-language"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Brain, Building, Users, Award } from "lucide-react"
+import { LordiconIcon } from "@/components/ui/lordicon-icon"
+import aiMatchingAnimation from "@/public/animations/ai-matching.json"
+import companiesAnimation from "@/public/animations/companies.json"
+import mentorshipAnimation from "@/public/animations/mentorship.json"
+import certificationAnimation from "@/public/animations/certification.json"
 
 export function FeaturesSection() {
   const { t } = useLanguage()
 
   const features = [
     {
-      icon: Brain,
+      animation: aiMatchingAnimation,
       title: t.features.aiMatching.title,
       description: t.features.aiMatching.description,
     },
     {
-      icon: Building,
+      animation: companiesAnimation,
       title: t.features.topCompanies.title,
       description: t.features.topCompanies.description,
     },
     {
-      icon: Users,
+      animation: mentorshipAnimation,
       title: t.features.mentorship.title,
       description: t.features.mentorship.description,
     },
     {
-      icon: Award,
+      animation: certificationAnimation,
       title: t.features.certification.title,
       description: t.features.certification.description,
     },
@@ -38,22 +42,37 @@ export function FeaturesSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((feature, index) => {
-            const Icon = feature.icon
-            return (
-              <Card key={index} className="text-center border-0 shadow-sm hover:shadow-md transition-shadow">
-                <CardHeader className="pb-4">
-                  <div className="mx-auto w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                    <Icon className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <CardTitle className="text-lg font-semibold text-balance">{feature.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-600 text-pretty leading-relaxed">{feature.description}</p>
-                </CardContent>
-              </Card>
-            )
-          })}
+          {features.map((feature, index) => (
+            <Card
+              key={index}
+              className="text-center border-0 shadow-sm hover:shadow-md transition-all duration-200 group bg-white"
+            >
+              <CardHeader className="pb-4">
+                <div className="mx-auto w-16 h-16 bg-blue-50 rounded-xl flex items-center justify-center mb-4 transition-colors group-hover:bg-blue-100">
+                  <LordiconIcon animationData={feature.animation} size={48} />
+                </div>
+                <CardTitle className="text-lg font-semibold text-balance text-gray-900">
+                  {feature.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 text-pretty leading-relaxed">
+                  {feature.description}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <div className="mt-8 text-center">
+          <a
+            href="https://lordicon.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-gray-400 hover:text-blue-600 transition-colors inline-block"
+          >
+            Icons by Lordicon.com
+          </a>
         </div>
       </div>
     </div>

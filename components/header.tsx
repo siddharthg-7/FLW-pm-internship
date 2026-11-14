@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useLanguage } from "@/hooks/use-language"
-import { User, Settings, Bookmark } from "lucide-react"
+import { User, Settings } from "lucide-react"
 import Link from "next/link"
 
 export function Header() {
@@ -37,10 +37,6 @@ export function Header() {
             </Link>
             <Link href="/support" className="text-gray-600 hover:text-gray-900">
               {t.nav.support}
-            </Link>
-            <Link href="/student/saved" className="text-gray-600 hover:text-blue-600 flex items-center gap-1.5 font-medium transition-colors">
-              <Bookmark className="h-4 w-4" />
-              <span>Saved</span>
             </Link>
           </nav>
 

@@ -10,5 +10,8 @@ export default defineConfig({
   test: {
     fileParallelism: false,
     exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**'],
+    env: {
+      DATABASE_PROVIDER: 'sqlite',
+    },
   },
 })

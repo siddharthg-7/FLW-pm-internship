@@ -139,6 +139,11 @@ export default function HomePage() {
           </div>
           <p className="text-gray-400 text-lg mb-4">{t.subtitle}</p>
           <p className="text-gray-500 text-sm">© 2024 {t.title}. All rights reserved.</p>
+          <p className="text-gray-500 text-xs mt-2">
+            <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" className="hover:text-gray-400 underline">
+              Icons by Lordicon.com
+            </a>
+          </p>
         </div>
       </footer>
     </div>
