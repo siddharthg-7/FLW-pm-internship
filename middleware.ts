@@ -1,25 +1,25 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import createMiddleware from "next-intl/middleware"
 import { LOCALES } from "./lib/languages"
 
-// 26 Indian languages + English locales
 export const locales = LOCALES
 
-const intlMiddleware = createMiddleware({
-  locales,
-  defaultLocale: "en",
-  localePrefix: "as-needed",
-})
-
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
+  const { pathname, search } = request.nextUrl
 
-  // 1. Layer 1: Edge UX Gate for admin routes (/admin or /<locale>/admin)
-  // Fast client redirect if session cookie is missing; zero DB calls at Edge
-  const isAdminRoute =
-    pathname.startsWith("/admin") ||
-    locales.some((l) => pathname.startsWith(`/${l}/admin`))
+  // 1. Check if the path starts with a supported locale (e.g. /hi/about, /te, /ta/login)
+  const segments = pathname.split("/").filter(Boolean)
+  const potentialLocale = segments[0]
+  const isLocalePrefixed = potentialLocale && locales.includes(potentialLocale)
+  const currentLocale = isLocalePrefixed ? potentialLocale : "en"
+
+  // Subpath without the locale prefix (e.g. /hi/about -> /about, /hi -> /)
+  const subpath = isLocalePrefixed
+    ? "/" + segments.slice(1).join("/")
+    : pathname
+
+  // 2. Layer 1: Edge UX Gate for admin routes (/admin, /admin/*, /<locale>/admin, /<locale>/admin/*)
+  const isAdminRoute = subpath === "/admin" || subpath.startsWith("/admin/")
 
   if (isAdminRoute) {
     const isProd = process.env.NODE_ENV === "production"
@@ -28,14 +28,30 @@ export function middleware(request: NextRequest) {
       : request.cookies.has("flw-session") || request.cookies.has("__Host-flw-session")
 
     if (!hasSessionCookie) {
-      const loginUrl = new URL("/login", request.url)
+      const loginPath = isLocalePrefixed ? `/${currentLocale}/login` : "/login"
+      const loginUrl = new URL(loginPath, request.url)
       loginUrl.searchParams.set("redirect", pathname)
       return NextResponse.redirect(loginUrl)
     }
   }
 
-  // 2. Pass request through next-intl localization routing
-  return intlMiddleware(request)
+  // 3. If locale-prefixed, rewrite internally to the actual Next.js App Router route
+  // This allows URLs like /hi/about, /te/support, /ta/login to work without 404s
+  if (isLocalePrefixed) {
+    const rewriteUrl = new URL(`${subpath}${search}`, request.url)
+    const response = NextResponse.rewrite(rewriteUrl)
+    response.headers.set("x-next-locale", currentLocale)
+    response.cookies.set("NEXT_LOCALE", currentLocale, {
+      path: "/",
+      maxAge: 31536000,
+      sameSite: "lax",
+    })
+    return response
+  }
+
+  // 4. Default un-prefixed routes (English or root)
+  const response = NextResponse.next()
+  return response
 }
 
 export const config = {

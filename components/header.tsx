@@ -6,10 +6,11 @@ import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useLanguage } from "@/hooks/use-language"
+import { LOCALES } from "@/lib/languages"
 import { User, ShieldCheck, Menu, X } from "lucide-react"
 
 export function Header() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeHash, setActiveHash] = useState("")
@@ -28,6 +29,13 @@ export function Header() {
     setMobileMenuOpen(false)
   }, [pathname])
 
+  const getLocalizedHref = (href: string) => {
+    if (language === "en") return href
+    if (href === "/") return `/${language}`
+    if (href.startsWith("/#")) return `/${language}${href.slice(1)}`
+    return `/${language}${href}`
+  }
+
   const navLinks = [
     { href: "/", label: t.nav.home, key: "home" },
     { href: "/about", label: t.nav.about, key: "about" },
@@ -38,13 +46,19 @@ export function Header() {
   ]
 
   const checkIsActive = (href: string) => {
+    const segments = pathname.split("/").filter(Boolean)
+    const normalizedPath =
+      segments[0] && LOCALES.includes(segments[0])
+        ? "/" + segments.slice(1).join("/")
+        : pathname
+
     if (href === "/") {
-      return pathname === "/" && !activeHash
+      return (normalizedPath === "/" || normalizedPath === "") && !activeHash
     }
     if (href === "/#internship-form") {
-      return pathname === "/" && activeHash === "#internship-form"
+      return (normalizedPath === "/" || normalizedPath === "") && activeHash === "#internship-form"
     }
-    return pathname === href || pathname.startsWith(`${href}/`)
+    return normalizedPath === href || normalizedPath.startsWith(`${href}/`)
   }
 
   return (
@@ -53,7 +67,7 @@ export function Header() {
         <div className="flex items-center justify-between">
           {/* LEFT — Brand Identity */}
           <Link
-            href="/"
+            href={getLocalizedHref("/")}
             className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xl"
             aria-label={`${t.title} - Home`}
           >
@@ -80,7 +94,7 @@ export function Header() {
               return (
                 <Link
                   key={link.key}
-                  href={link.href}
+                  href={getLocalizedHref(link.href)}
                   className={`relative px-3 py-1.5 text-sm font-medium transition-all rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 group ${
                     active
                       ? "text-blue-600 font-semibold"
@@ -102,7 +116,7 @@ export function Header() {
           <div className="hidden sm:flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
 
-            <Link href="/login" tabIndex={-1}>
+            <Link href={getLocalizedHref("/login")} tabIndex={-1}>
               <Button
                 variant="ghost"
                 size="sm"
@@ -113,7 +127,7 @@ export function Header() {
               </Button>
             </Link>
 
-            <Link href="/admin" tabIndex={-1}>
+            <Link href={getLocalizedHref("/admin")} tabIndex={-1}>
               <Button
                 size="sm"
                 className="gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs sm:text-sm h-9 px-3.5 rounded-lg shadow-sm shadow-blue-500/20 hover:shadow transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
@@ -161,7 +175,7 @@ export function Header() {
                 return (
                   <Link
                     key={link.key}
-                    href={link.href}
+                    href={getLocalizedHref(link.href)}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors flex items-center justify-between ${
                       active
@@ -179,7 +193,7 @@ export function Header() {
 
             {/* Mobile Actions */}
             <div className="pt-2 mt-1 border-t border-gray-100 flex flex-col gap-2 sm:hidden">
-              <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+              <Link href={getLocalizedHref("/login")} onClick={() => setMobileMenuOpen(false)}>
                 <Button
                   variant="outline"
                   size="sm"
@@ -189,7 +203,7 @@ export function Header() {
                   <span>{t.nav.studentLogin}</span>
                 </Button>
               </Link>
-              <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
+              <Link href={getLocalizedHref("/admin")} onClick={() => setMobileMenuOpen(false)}>
                 <Button
                   size="sm"
                   className="w-full justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white h-9 rounded-lg font-medium shadow-sm"
