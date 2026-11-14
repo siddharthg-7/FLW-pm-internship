@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { LanguageProvider } from "@/hooks/use-language"
 import { Toaster } from "@/components/ui/sonner"
 import { Suspense } from "react"
+import { headers, cookies } from "next/headers"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -20,11 +21,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const headersList = headers()
+  const cookiesList = cookies()
+  const initialLang =
+    headersList.get("x-next-locale") ||
+    cookiesList.get("NEXT_LOCALE")?.value ||
+    "hi"
+
   return (
-    <html lang="en">
+    <html lang={initialLang} suppressHydrationWarning>
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
         <Suspense fallback={<div>Loading...</div>}>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider initialLanguage={initialLang}>{children}</LanguageProvider>
           <Toaster position="top-right" richColors />
           {process.env.VERCEL === "1" && <Analytics />}
         </Suspense>

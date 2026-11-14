@@ -30,10 +30,10 @@ export function Header() {
   }, [pathname])
 
   const getLocalizedHref = (href: string) => {
-    if (language === "en") return href
-    if (href === "/") return `/${language}`
-    if (href.startsWith("/#")) return `/${language}${href.slice(1)}`
-    return `/${language}${href}`
+    const targetLang = language || "hi"
+    if (href === "/") return `/${targetLang}`
+    if (href.startsWith("/#")) return `/${targetLang}${href.slice(1)}`
+    return `/${targetLang}${href}`
   }
 
   const navLinks = [

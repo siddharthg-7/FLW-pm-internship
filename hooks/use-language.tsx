@@ -41,15 +41,36 @@ function createTranslationObject(dict: Translations): TranslationObject {
   return Object.assign(fn, dict)
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<string>("en")
+export function LanguageProvider({
+  children,
+  initialLanguage = "hi",
+}: {
+  children: ReactNode
+  initialLanguage?: string
+}) {
+  const [language, setLanguageState] = useState<string>(initialLanguage)
   const [dictionaries, setDictionaries] = useState<Record<string, any>>(initialTranslations)
   const [isTranslating, setIsTranslating] = useState<boolean>(false)
   const pathname = usePathname()
   const router = useRouter()
 
   useEffect(() => {
-    // 1. Detect locale from pathname (e.g. /hi, /te/about)
+    // 1. Recover gracefully from ChunkLoadError if stale assets are requested across rebuilds
+    const handleChunkError = (e: ErrorEvent) => {
+      if (
+        e.message &&
+        (e.message.includes("ChunkLoadError") || e.message.includes("Loading chunk"))
+      ) {
+        console.warn("[i18n] Stale asset chunk detected; reloading window cleanly.")
+        window.location.reload()
+      }
+    }
+    window.addEventListener("error", handleChunkError)
+    return () => window.removeEventListener("error", handleChunkError)
+  }, [])
+
+  useEffect(() => {
+    // 2. Synchronize active language from pathname (e.g. /hi, /te/about)
     const segments = pathname.split("/").filter(Boolean)
     const firstSegment = segments[0]
 
@@ -58,14 +79,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // 2. Check saved preference or browser language
+    // 3. Fallback to saved preference or default to Hindi
     const savedLang = localStorage.getItem("preferred-language")
-    const browserLang = navigator.language.split("-")[0]
-
     if (savedLang && LOCALES.includes(savedLang)) {
       setLanguageState(savedLang)
-    } else if (browserLang && LOCALES.includes(browserLang)) {
-      setLanguageState(browserLang)
+    } else {
+      setLanguageState("hi")
     }
   }, [pathname])
 
@@ -128,10 +147,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (firstSegment && LOCALES.includes(firstSegment)) {
       // Replace existing locale prefix
       const rest = segments.slice(1).join("/")
-      newPath = targetLocale === "en" ? `/${rest}` : `/${targetLocale}/${rest}`
+      newPath = rest ? `/${targetLocale}/${rest}` : `/${targetLocale}`
     } else {
-      // Add locale prefix if not default 'en'
-      newPath = targetLocale === "en" ? currentPath : `/${targetLocale}${currentPath === "/" ? "" : currentPath}`
+      // Add locale prefix
+      newPath = `/${targetLocale}${currentPath === "/" ? "" : currentPath}`
     }
 
     // Clean double slashes and trailing slashes
@@ -145,7 +164,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const currentDict = (dictionaries[language] || dictionaries.en || initialTranslations.en) as Translations
+  const currentDict =
+    (dictionaries[language] || dictionaries.hi || dictionaries.en || initialTranslations.hi) as Translations
   const t = createTranslationObject(currentDict)
 
   return (
