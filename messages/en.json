@@ -1,0 +1,139 @@
+{
+  "title": "PM Internship Scheme",
+  "subtitle": "AI-Powered Internship Recommendations for Every Student",
+  "description": "Discover your perfect internship match with our advanced AI engine. Connect with top organizations and kickstart your career journey under the prestigious PM Internship Scheme.",
+  "findInternships": "Find Internships",
+  "learnMore": "Learn More",
+  "education": "Education Level",
+  "skills": "Key Skills",
+  "interest": "Sector Interest",
+  "location": "Location Preference",
+  "getRecommendations": "Get Recommendations",
+  "topMatches": "Here are your top internships",
+  "applyNow": "Apply Now",
+  "match": "Match",
+  "selectEducation": "Select your education level",
+  "selectSkills": "Select your key skills",
+  "selectInterest": "Select sector of interest",
+  "selectLocation": "Select preferred location",
+  "loading": "Finding your perfect matches...",
+  "noResults": "No internships found matching your criteria",
+  "filters": {
+    "title": "Filter & Sort Internships",
+    "stipendRange": "Stipend Range",
+    "skillRequirement": "Skill Requirement",
+    "internshipMode": "Internship Mode",
+    "organizationType": "Organization Type",
+    "eligibility": "Eligibility",
+    "sortBy": "Sort By",
+    "clearFilters": "Clear All Filters",
+    "applyFilters": "Apply Filters",
+    "stipendOptions": {
+      "unpaid": "Unpaid",
+      "low": "₹0–₹5,000",
+      "medium": "₹5,000–₹10,000",
+      "high": "₹10,000+"
+    },
+    "skills": {
+      "python": "Python",
+      "java": "Java",
+      "javascript": "JavaScript",
+      "react": "React",
+      "nodejs": "Node.js",
+      "sql": "SQL",
+      "marketing": "Marketing",
+      "design": "Design",
+      "dataAnalysis": "Data Analysis",
+      "contentWriting": "Content Writing"
+    },
+    "modes": {
+      "partTime": "Part-time",
+      "fullTime": "Full-time"
+    },
+    "orgTypes": {
+      "startup": "Startup",
+      "mnc": "MNC",
+      "ngo": "NGO / Government"
+    },
+    "eligibilityOptions": {
+      "firstYear": "Open for 1st Year",
+      "secondYear": "Open for 2nd Year",
+      "finalYear": "Open for Final Year",
+      "freshGraduates": "Fresh Graduates allowed"
+    },
+    "sortOptions": {
+      "relevance": "Relevance",
+      "stipend": "Stipend (High to Low)",
+      "duration": "Duration",
+      "location": "Location",
+      "recent": "Recently Posted"
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Scheme",
+    "success": "Success Stories",
+    "faq": "FAQ",
+    "support": "Support",
+    "studentLogin": "Student Login",
+    "adminPortal": "Admin Portal",
+    "opportunities": "Opportunities"
+  },
+  "stats": {
+    "students": "Students Registered",
+    "partners": "Partner Organizations",
+    "placements": "Successful Placements",
+    "satisfaction": "Satisfaction Rate"
+  },
+  "features": {
+    "title": "Why Choose PM Internship Scheme?",
+    "aiMatching": {
+      "title": "AI-Powered Matching",
+      "description": "Our advanced algorithm matches you with internships based on your skills, interests, and career goals."
+    },
+    "topCompanies": {
+      "title": "Top Companies",
+      "description": "Access internships from leading startups, MNCs, and government organizations across India."
+    },
+    "mentorship": {
+      "title": "Expert Mentorship",
+      "description": "Get guidance from industry experts and successful professionals throughout your internship journey."
+    },
+    "certification": {
+      "title": "Government Certification",
+      "description": "Receive official certification from the Government of India upon successful completion."
+    }
+  },
+  "login": {
+    "title": "Student Login",
+    "subtitle": "Access your internship dashboard",
+    "email": "Email ID",
+    "password": "Password",
+    "login": "Login",
+    "register": "New Student? Register Here",
+    "forgotPassword": "Forgot Password?"
+  },
+  "register": {
+    "title": "Student Registration",
+    "subtitle": "Join the PM Internship Scheme",
+    "basicDetails": "Basic Details",
+    "educationalDetails": "Educational Details",
+    "fullName": "Full Name",
+    "dateOfBirth": "Date of Birth",
+    "gender": "Gender",
+    "contactNumber": "Contact Number (Mobile)",
+    "emailId": "Email ID",
+    "address": "Address",
+    "city": "City",
+    "state": "State",
+    "pinCode": "PIN Code",
+    "collegeName": "College/Institute Name",
+    "degree": "Degree/Program",
+    "specialization": "Specialization/Branch",
+    "currentYear": "Current Year of Study",
+    "enrollmentNumber": "Enrollment/Registration Number",
+    "academicPerformance": "Academic Performance (CGPA/Percentage)",
+    "submit": "Submit Registration",
+    "alreadyRegistered": "Already registered? Login here"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "title": "PM Internship Scheme",
+  "subtitle": "Zirlai tinte tan AI hmanga Internship Rawhkhawmna",
+  "description": "Kan AI engine changkang tak hmangin i internship hna tlin ber tur hmuchhuak rawh. Pawl lian tak takte nen inzawm la, PM Internship Scheme ropui tak hnuaiah i hna kalhmang tan rawh.",
+  "findInternships": "Internship Hmuchhuak Rawh",
+  "learnMore": "Hriat Belh Rawh",
+  "education": "Zirna Dinhmun",
+  "skills": "Thiamna Pawimawh",
+  "interest": "Hna Hmun Ngaihven",
+  "location": "Hmun Duh Zawk",
+  "getRecommendations": "Rawhkhawmna Hmu Rawh",
+  "topMatches": "Hengte hi i internship tlin berte an ni",
+  "applyNow": "Diltu Rawh",
+  "match": "Inmil",
+  "selectEducation": "I zirna dinhmun thlang rawh",
+  "selectSkills": "I thiamna pawimawhte thlang rawh",
+  "selectInterest": "I hna hmun ngaihven thlang rawh",
+  "selectLocation": "I hmun duh zawk thlang rawh",
+  "loading": "I inmil ber turte zawn mek a ni...",
+  "noResults": "I duh dan ang internship hmuh tur a awm lo",
+  "filters": {
+    "title": "Internship Thlang Chhuak & Rem Khawm",
+    "stipendRange": "Stipend Zat Inkar",
+    "skillRequirement": "Thiamna Mamawh",
+    "internshipMode": "Internship Kalhmang",
+    "organizationType": "Pawl Chi Hrang",
+    "eligibility": "Diltu Theihna",
+    "sortBy": "Rem Khawm Dan",
+    "clearFilters": "Thlang Chhuak Zawng Zawng Ti Thianghlim",
+    "applyFilters": "Thlang Chhuak Rawh",
+    "stipendOptions": {
+      "unpaid": "Hlawh Nei Lo",
+      "low": "₹0–₹5,000",
+      "medium": "₹5,000–₹10,000",
+      "high": "₹10,000+"
+    },
+    "skills": {
+      "python": "Python",
+      "java": "Java",
+      "javascript": "JavaScript",
+      "react": "React",
+      "nodejs": "Node.js",
+      "sql": "SQL",
+      "marketing": "Marketing",
+      "design": "Design",
+      "dataAnalysis": "Data Chhui Chhuah",
+      "contentWriting": "Thuziak Siam"
+    },
+    "modes": {
+      "partTime": "Hun Tlem",
+      "fullTime": "Hun Pum"
+    },
+    "orgTypes": {
+      "startup": "Startup",
+      "mnc": "MNC",
+      "ngo": "NGO / Sawrkar"
+    },
+    "eligibilityOptions": {
+      "firstYear": "Kum 1-na tan hawn a ni",
+      "secondYear": "Kum 2-na tan hawn a ni",
+      "finalYear": "Kum hnuhnung ber tan hawn a ni",
+      "freshGraduates": "Zirna Zo Thar te pawhin an dil thei"
+    },
+    "sortOptions": {
+      "relevance": "Pawimawhna",
+      "stipend": "Stipend (Tam Aṭanga Tlem)",
+      "duration": "Hun Chhung",
+      "location": "Hmun",
+      "recent": "Tun Hnai Khai Chhuah"
+    }
+  },
+  "nav": {
+    "home": "A Pui Ber",
+    "about": "Scheme Chanchin",
+    "success": "Hlawhtlinna Chanchinte",
+    "faq": "Zawhna Tam Berte",
+    "support": "Ṭanpuina",
+    "studentLogin": "Zirlai Lûtna",
+    "adminPortal": "Admin Portal",
+    "opportunities": "Remchannate"
+  },
+  "stats": {
+    "students": "Zirlai Inziaklut Tawhte",
+    "partners": "Pawl Thawhpui Te",
+    "placements": "Hlawhtling Taka Hna Hmu Tawhte",
+    "satisfaction": "Lungawina Zat"
+  },
+  "features": {
+    "title": "Engvangin nge PM Internship Scheme hi i thlan ang?",
+    "aiMatching": {
+      "title": "AI hmanga Inmilna",
+      "description": "Kan algorithm changkang tak hian i thiamna, i ngaihven leh i hna tumte a zirin internship hna a remsak ang che."
+    },
+    "topCompanies": {
+      "title": "Pawl Lian Berte",
+      "description": "India ram puma startup, MNC leh sawrkar pawl hrang hrangte aṭangin internship hna i hmu thei ang."
+    },
+    "mentorship": {
+      "title": "Thiamna Nei Mi Hruaina",
+      "description": "I internship hun chhung zawngin hna lama mi thiamte leh hlawhtling tawhte hnen aṭangin hruaina i dawng ang."
+    },
+    "certification": {
+      "title": "Sawrkar Hriatpuina",
+      "description": "Hlawhtling taka i zawh hnuah India Sawrkar aṭangin hriatpuina official i dawng ang."
+    }
+  },
+  "login": {
+    "title": "Zirlai Lûtna",
+    "subtitle": "I internship dashboard-ah lût rawh",
+    "email": "Email ID",
+    "password": "Password",
+    "login": "Lût",
+    "register": "Zirlai Thar i ni em? Hetah Inziaklut Rawh",
+    "forgotPassword": "Password i theihnghilh em?"
+  },
+  "register": {
+    "title": "Zirlai Inziaklutna",
+    "subtitle": "PM Internship Scheme-ah tel ve rawh",
+    "basicDetails": "Hriat Tur Pawimawh",
+    "educationalDetails": "Zirna Chanchin",
+    "fullName": "Hming Pum",
+    "dateOfBirth": "Pian Ni",
+    "gender": "Mipa/Hmeichhia",
+    "contactNumber": "Biak Pawhna Number (Mobile)",
+    "emailId": "Email ID",
+    "address": "Chenna Hmun",
+    "city": "Khawpui",
+    "state": "State",
+    "pinCode": "PIN Code",
+    "collegeName": "College/Institute Hming",
+    "degree": "Degree/Program",
+    "specialization": "Thiam Bikna/Branch",
+    "currentYear": "Zirna Kum Mek",
+    "enrollmentNumber": "Inziaklutna/Registration Number",
+    "academicPerformance": "Zirna Lama Hlawhtlinna (CGPA/Percentage)",
+    "submit": "Inziaklutna Thehlut",
+    "alreadyRegistered": "Inziaklut tawh i ni em? Hetah lût rawh"
+  }
+}
