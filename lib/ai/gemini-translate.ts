@@ -31,15 +31,13 @@ STRICT TRANSLATION RULES:
 JSON TO TRANSLATE:
 ${JSON.stringify(sourceDict, null, 2)}`
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`
+  const geminiModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+  let parsed: Record<string, any> | null = null
 
-  let response: Response | null = null
-  let attempts = 0
-
-  while (attempts < 3) {
-    attempts++
+  for (const model of geminiModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`
     try {
-      response = await fetch(url, {
+      const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -51,26 +49,25 @@ ${JSON.stringify(sourceDict, null, 2)}`
         }),
       })
 
-      if (response.ok) break
-      if (response.status === 429 && attempts < 3) {
-        await new Promise((r) => setTimeout(r, 4000))
+      if (response.ok) {
+        const data = await response.json()
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}"
+        parsed = JSON.parse(rawText)
+        break
+      } else if (response.status === 429 && model !== geminiModels[geminiModels.length - 1]) {
         continue
+      } else {
+        const errorBody = await response.text()
+        throw new Error(`Gemini translation failed (${model}): ${errorBody}`)
       }
-      break
-    } catch (netErr) {
-      if (attempts >= 3) throw netErr
-      await new Promise((r) => setTimeout(r, 3000))
+    } catch (err: any) {
+      if (model === geminiModels[geminiModels.length - 1]) throw err
     }
   }
 
-  if (!response || !response.ok) {
-    const errorBody = response ? await response.text() : "Network timeout"
-    throw new Error(`Gemini translation failed: ${errorBody}`)
+  if (!parsed) {
+    throw new Error("Gemini translation could not be completed.")
   }
-
-  const data = await response.json()
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}"
-  const parsed = JSON.parse(rawText)
 
   // Persist to messages directory if available
   try {

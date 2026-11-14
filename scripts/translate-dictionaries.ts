@@ -67,10 +67,9 @@ ${englishJsonString}`
 
   // 1. Prefer Gemini API if key is present
   if (geminiKey) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`
-    let attempts = 0
-    while (attempts < 3) {
-      attempts++
+    const geminiModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    for (const model of geminiModels) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`
       try {
         const response = await fetch(url, {
           method: "POST",
@@ -86,9 +85,8 @@ ${englishJsonString}`
 
         if (!response.ok) {
           const errText = await response.text()
-          if (response.status === 429 && attempts < 3) {
-            console.log(`     ⏳ Rate limited. Backing off 4s before retry ${attempts}...`)
-            await new Promise((r) => setTimeout(r, 4000))
+          if (response.status === 429 && model !== geminiModels[geminiModels.length - 1]) {
+            console.log(`     ⏳ Model ${model} quota reached. Trying ${geminiModels[1]}...`)
             continue
           }
           throw new Error(`Gemini translation error (HTTP ${response.status}): ${errText}`)
@@ -98,8 +96,7 @@ ${englishJsonString}`
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}"
         return JSON.parse(text)
       } catch (err: any) {
-        if (attempts >= 3) throw err
-        await new Promise((r) => setTimeout(r, 3000))
+        if (model === geminiModels[geminiModels.length - 1]) throw err
       }
     }
   }

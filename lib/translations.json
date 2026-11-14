@@ -138,6 +138,145 @@
       "alreadyRegistered": "ইতিমধ্যে পঞ্জীয়নভুক্ত? ইয়াত লগইন কৰক"
     }
   },
+  "bho": {
+    "title": "पीएम इंटर्नशिप योजना",
+    "subtitle": "हर विद्यार्थी खातिर एआई-आधारित इंटर्नशिप सिफारिशें",
+    "description": "हमार उन्नत एआई इंजन से आपन एकदम सही इंटर्नशिप खोजें। शीर्ष संगठनन से जुड़ें आ प्रतिष्ठित पीएम इंटर्नशिप योजना के तहत आपन करियर यात्रा शुरू करें।",
+    "findInternships": "इंटर्नशिप खोजें",
+    "learnMore": "अधिक जानें",
+    "education": "शिक्षा स्तर",
+    "skills": "मुख्य कौशल",
+    "interest": "क्षेत्र में रुचि",
+    "location": "स्थान प्राथमिकता",
+    "getRecommendations": "सिफारिशें प्राप्त करें",
+    "topMatches": "इहाँ बाड़ें राउर शीर्ष इंटर्नशिप",
+    "applyNow": "अभी आवेदन करें",
+    "match": "मिलान",
+    "selectEducation": "आपन शिक्षा स्तर चुनें",
+    "selectSkills": "आपन मुख्य कौशल चुनें",
+    "selectInterest": "रुचि के क्षेत्र चुनें",
+    "selectLocation": "पसंदीदा स्थान चुनें",
+    "loading": "राउर एकदम सही मिलान खोजल जा रहल बा...",
+    "noResults": "राउर मानदंड से मेल खात कवनो इंटर्नशिप नइखे मिलल",
+    "filters": {
+      "title": "इंटर्नशिप फिल्टर करें आ क्रमबद्ध करें",
+      "stipendRange": "वजीफा सीमा",
+      "skillRequirement": "कौशल आवश्यकता",
+      "internshipMode": "इंटर्नशिप मोड",
+      "organizationType": "संगठन के प्रकार",
+      "eligibility": "पात्रता",
+      "sortBy": "क्रमबद्ध करें",
+      "clearFilters": "सभ फिल्टर हटावें",
+      "applyFilters": "फिल्टर लागू करें",
+      "stipendOptions": {
+        "unpaid": "बिना वजीफा",
+        "low": "₹0–₹5,000",
+        "medium": "₹5,000–₹10,000",
+        "high": "₹10,000+"
+      },
+      "skills": {
+        "python": "पाइथन",
+        "java": "जावा",
+        "javascript": "जावास्क्रिप्ट",
+        "react": "रिएक्ट",
+        "nodejs": "नोड.जेएस",
+        "sql": "एसक्यूएल",
+        "marketing": "विपणन",
+        "design": "डिजाइन",
+        "dataAnalysis": "डेटा विश्लेषण",
+        "contentWriting": "सामग्री लेखन"
+      },
+      "modes": {
+        "partTime": "अंशकालिक",
+        "fullTime": "पूर्णकालिक"
+      },
+      "orgTypes": {
+        "startup": "स्टार्टअप",
+        "mnc": "एमएनसी",
+        "ngo": "एनजीओ / सरकार"
+      },
+      "eligibilityOptions": {
+        "firstYear": "पहिला साल खातिर खुला",
+        "secondYear": "दूसरा साल खातिर खुला",
+        "finalYear": "अंतिम साल खातिर खुला",
+        "freshGraduates": "नया स्नातकन के अनुमति बा"
+      },
+      "sortOptions": {
+        "relevance": "प्रासंगिकता",
+        "stipend": "वजीफा (अधिक से कम)",
+        "duration": "अवधि",
+        "location": "स्थान",
+        "recent": "हाल ही में पोस्ट कइल गइल"
+      }
+    },
+    "nav": {
+      "home": "होम",
+      "about": "योजना के बारे में",
+      "success": "सफलता के कहानी",
+      "faq": "अक्सर पूछल जाए वाला सवाल",
+      "support": "समर्थन",
+      "studentLogin": "छात्र लॉगिन",
+      "adminPortal": "प्रशासक पोर्टल",
+      "opportunities": "अवसर"
+    },
+    "stats": {
+      "students": "पंजीकृत छात्र",
+      "partners": "साझेदार संगठन",
+      "placements": "सफल प्लेसमेंट",
+      "satisfaction": "संतुष्टि दर"
+    },
+    "features": {
+      "title": "पीएम इंटर्नशिप योजना काहें चुनें?",
+      "aiMatching": {
+        "title": "एआई-आधारित मिलान",
+        "description": "हमार उन्नत एल्गोरिथम राउर कौशल, रुचि आ करियर लक्ष्य के आधार पर इंटर्नशिप से मिलान करेला।"
+      },
+      "topCompanies": {
+        "title": "शीर्ष कंपनियाँ",
+        "description": "पूरा भारत में अग्रणी स्टार्टअप, एमएनसी आ सरकारी संगठनन से इंटर्नशिप प्राप्त करें।"
+      },
+      "mentorship": {
+        "title": "विशेषज्ञ मार्गदर्शन",
+        "description": "आपन इंटर्नशिप यात्रा के दौरान उद्योग विशेषज्ञन आ सफल पेशेवरन से मार्गदर्शन प्राप्त करें।"
+      },
+      "certification": {
+        "title": "सरकारी प्रमाणन",
+        "description": "सफल समापन पर भारत सरकार से आधिकारिक प्रमाणन प्राप्त करें।"
+      }
+    },
+    "login": {
+      "title": "छात्र लॉगिन",
+      "subtitle": "आपन इंटर्नशिप डैशबोर्ड तक पहुँचे",
+      "email": "ईमेल आईडी",
+      "password": "पासवर्ड",
+      "login": "लॉगिन करें",
+      "register": "नया छात्र? इहाँ पंजीकरण करें",
+      "forgotPassword": "पासवर्ड भूल गइल बानी?"
+    },
+    "register": {
+      "title": "छात्र पंजीकरण",
+      "subtitle": "पीएम इंटर्नशिप योजना में शामिल होखीं",
+      "basicDetails": "मूल विवरण",
+      "educationalDetails": "शैक्षणिक विवरण",
+      "fullName": "पूरा नाम",
+      "dateOfBirth": "जनम तिथि",
+      "gender": "लिंग",
+      "contactNumber": "संपर्क नंबर (मोबाइल)",
+      "emailId": "ईमेल आईडी",
+      "address": "पता",
+      "city": "शहर",
+      "state": "राज्य",
+      "pinCode": "पिन कोड",
+      "collegeName": "कॉलेज/संस्थान के नाम",
+      "degree": "डिग्री/कार्यक्रम",
+      "specialization": "विशेषज्ञता/शाखा",
+      "currentYear": "अध्ययन के वर्तमान साल",
+      "enrollmentNumber": "नामांकन/पंजीकरण संख्या",
+      "academicPerformance": "शैक्षणिक प्रदर्शन (सीजीपीए/प्रतिशत)",
+      "submit": "पंजीकरण जमा करें",
+      "alreadyRegistered": "पहिले से पंजीकृत बानी? इहाँ लॉगिन करें"
+    }
+  },
   "bn": {
     "title": "পিএম ইন্টার্নশিপ স্কিম",
     "subtitle": "প্রতিটি শিক্ষার্থীর জন্য AI-চালিত ইন্টার্নশিপ সুপারিশ",
@@ -1109,6 +1248,145 @@
       "academicPerformance": "शैक्षिक प्रदर्शन (सीजीपीए/प्रतिशत)",
       "submit": "पंजीकरण जमा करें",
       "alreadyRegistered": "पहले से पंजीकृत हैं? यहाँ लॉगिन करें"
+    }
+  },
+  "kkh": {
+    "title": "PM Internship Scheme",
+    "subtitle": "AI-Powered Internship Recommendations for Every Student",
+    "description": "Discover your perfect internship match with our advanced AI engine. Connect with top organizations and kickstart your career journey under the prestigious PM Internship Scheme.",
+    "findInternships": "Find Internships",
+    "learnMore": "Learn More",
+    "education": "Education Level",
+    "skills": "Key Skills",
+    "interest": "Sector Interest",
+    "location": "Location Preference",
+    "getRecommendations": "Get Recommendations",
+    "topMatches": "Here are your top internships",
+    "applyNow": "Apply Now",
+    "match": "Match",
+    "selectEducation": "Select your education level",
+    "selectSkills": "Select your key skills",
+    "selectInterest": "Select sector of interest",
+    "selectLocation": "Select preferred location",
+    "loading": "Finding your perfect matches...",
+    "noResults": "No internships found matching your criteria",
+    "filters": {
+      "title": "Filter & Sort Internships",
+      "stipendRange": "Stipend Range",
+      "skillRequirement": "Skill Requirement",
+      "internshipMode": "Internship Mode",
+      "organizationType": "Organization Type",
+      "eligibility": "Eligibility",
+      "sortBy": "Sort By",
+      "clearFilters": "Clear All Filters",
+      "applyFilters": "Apply Filters",
+      "stipendOptions": {
+        "unpaid": "Unpaid",
+        "low": "₹0–₹5,000",
+        "medium": "₹5,000–₹10,000",
+        "high": "₹10,000+"
+      },
+      "skills": {
+        "python": "Python",
+        "java": "Java",
+        "javascript": "JavaScript",
+        "react": "React",
+        "nodejs": "Node.js",
+        "sql": "SQL",
+        "marketing": "Marketing",
+        "design": "Design",
+        "dataAnalysis": "Data Analysis",
+        "contentWriting": "Content Writing"
+      },
+      "modes": {
+        "partTime": "Part-time",
+        "fullTime": "Full-time"
+      },
+      "orgTypes": {
+        "startup": "Startup",
+        "mnc": "MNC",
+        "ngo": "NGO / Government"
+      },
+      "eligibilityOptions": {
+        "firstYear": "Open for 1st Year",
+        "secondYear": "Open for 2nd Year",
+        "finalYear": "Open for Final Year",
+        "freshGraduates": "Fresh Graduates allowed"
+      },
+      "sortOptions": {
+        "relevance": "Relevance",
+        "stipend": "Stipend (High to Low)",
+        "duration": "Duration",
+        "location": "Location",
+        "recent": "Recently Posted"
+      }
+    },
+    "nav": {
+      "home": "Home",
+      "about": "About Scheme",
+      "success": "Success Stories",
+      "faq": "FAQ",
+      "support": "Support",
+      "studentLogin": "Student Login",
+      "adminPortal": "Admin Portal",
+      "opportunities": "Opportunities"
+    },
+    "stats": {
+      "students": "Students Registered",
+      "partners": "Partner Organizations",
+      "placements": "Successful Placements",
+      "satisfaction": "Satisfaction Rate"
+    },
+    "features": {
+      "title": "Why Choose PM Internship Scheme?",
+      "aiMatching": {
+        "title": "AI-Powered Matching",
+        "description": "Our advanced algorithm matches you with internships based on your skills, interests, and career goals."
+      },
+      "topCompanies": {
+        "title": "Top Companies",
+        "description": "Access internships from leading startups, MNCs, and government organizations across India."
+      },
+      "mentorship": {
+        "title": "Expert Mentorship",
+        "description": "Get guidance from industry experts and successful professionals throughout your internship journey."
+      },
+      "certification": {
+        "title": "Government Certification",
+        "description": "Receive official certification from the Government of India upon successful completion."
+      }
+    },
+    "login": {
+      "title": "Student Login",
+      "subtitle": "Access your internship dashboard",
+      "email": "Email ID",
+      "password": "Password",
+      "login": "Login",
+      "register": "New Student? Register Here",
+      "forgotPassword": "Forgot Password?"
+    },
+    "register": {
+      "title": "Student Registration",
+      "subtitle": "Join the PM Internship Scheme",
+      "basicDetails": "Basic Details",
+      "educationalDetails": "Educational Details",
+      "fullName": "Full Name",
+      "dateOfBirth": "Date of Birth",
+      "gender": "Gender",
+      "contactNumber": "Contact Number (Mobile)",
+      "emailId": "Email ID",
+      "address": "Address",
+      "city": "City",
+      "state": "State",
+      "pinCode": "PIN Code",
+      "collegeName": "College/Institute Name",
+      "degree": "Degree/Program",
+      "specialization": "Specialization/Branch",
+      "currentYear": "Current Year of Study",
+      "enrollmentNumber": "Enrollment/Registration Number",
+      "academicPerformance": "Academic Performance (CGPA/Percentage)",
+      "submit": "Submit Registration",
+      "alreadyRegistered": "Already registered? Login here"
     }
   },
   "kn": {
