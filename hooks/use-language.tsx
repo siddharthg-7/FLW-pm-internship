@@ -43,7 +43,7 @@ function createTranslationObject(dict: Translations): TranslationObject {
 
 export function LanguageProvider({
   children,
-  initialLanguage = "hi",
+  initialLanguage = "en",
 }: {
   children: ReactNode
   initialLanguage?: string
@@ -79,13 +79,8 @@ export function LanguageProvider({
       return
     }
 
-    // 3. Fallback to saved preference or default to Hindi
-    const savedLang = localStorage.getItem("preferred-language")
-    if (savedLang && LOCALES.includes(savedLang)) {
-      setLanguageState(savedLang)
-    } else {
-      setLanguageState("hi")
-    }
+    // 3. Unprefixed route: default to English
+    setLanguageState("en")
   }, [pathname])
 
   const handleSetLanguage = async (newLang: string) => {
@@ -142,15 +137,25 @@ export function LanguageProvider({
     const currentPath = window.location.pathname
     const segments = currentPath.split("/").filter(Boolean)
     const firstSegment = segments[0]
+    const hasLocalePrefix = Boolean(firstSegment && LOCALES.includes(firstSegment))
 
     let newPath = currentPath
-    if (firstSegment && LOCALES.includes(firstSegment)) {
-      // Replace existing locale prefix
-      const rest = segments.slice(1).join("/")
-      newPath = rest ? `/${targetLocale}/${rest}` : `/${targetLocale}`
+    if (targetLocale === "en") {
+      // Switching to English: strip regional locale prefix
+      if (hasLocalePrefix) {
+        const rest = segments.slice(1).join("/")
+        newPath = rest ? `/${rest}` : "/"
+      } else {
+        newPath = currentPath
+      }
     } else {
-      // Add locale prefix
-      newPath = `/${targetLocale}${currentPath === "/" ? "" : currentPath}`
+      // Switching to a regional language: prefix with targetLocale
+      if (hasLocalePrefix) {
+        const rest = segments.slice(1).join("/")
+        newPath = rest ? `/${targetLocale}/${rest}` : `/${targetLocale}`
+      } else {
+        newPath = `/${targetLocale}${currentPath === "/" ? "" : currentPath}`
+      }
     }
 
     // Clean double slashes and trailing slashes
@@ -165,7 +170,7 @@ export function LanguageProvider({
   }
 
   const currentDict =
-    (dictionaries[language] || dictionaries.hi || dictionaries.en || initialTranslations.hi) as Translations
+    (dictionaries[language] || dictionaries.en || initialTranslations.en) as Translations
   const t = createTranslationObject(currentDict)
 
   return (

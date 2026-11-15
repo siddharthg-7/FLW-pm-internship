@@ -30,7 +30,10 @@ export function Header() {
   }, [pathname])
 
   const getLocalizedHref = (href: string) => {
-    const targetLang = language || "hi"
+    const targetLang = language || "en"
+    if (targetLang === "en") {
+      return href
+    }
     if (href === "/") return `/${targetLang}`
     if (href.startsWith("/#")) return `/${targetLang}${href.slice(1)}`
     return `/${targetLang}${href}`

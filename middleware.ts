@@ -17,28 +17,55 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // 2. Direct redirect from root '/' or '/en' to '/hi'
-  if (pathname === "/" || pathname === "/en") {
-    return NextResponse.redirect(new URL("/hi", request.url))
+  // 2. Canonical redirect: /en or /en/* should redirect to clean unprefixed root or path
+  if (pathname === "/en") {
+    return NextResponse.redirect(new URL(`/${search}`, request.url))
+  }
+  if (pathname.startsWith("/en/")) {
+    const cleanPath = pathname.replace(/^\/en/, "")
+    return NextResponse.redirect(new URL(`${cleanPath}${search}`, request.url))
   }
 
-  // 3. Inspect locale prefix
+  // 3. Inspect locale prefix (e.g. /hi, /te, /mr, etc.)
   const segments = pathname.split("/").filter(Boolean)
   const potentialLocale = segments[0]
-  const isLocalePrefixed = potentialLocale && locales.includes(potentialLocale)
-  const currentLocale = isLocalePrefixed ? potentialLocale : "hi"
+  const isRegionalLocale = Boolean(
+    potentialLocale && potentialLocale !== "en" && locales.includes(potentialLocale)
+  )
 
-  // 4. If path lacks locale prefix (e.g. /about, /login, /admin), redirect to /hi/<path>
-  if (!isLocalePrefixed) {
-    return NextResponse.redirect(new URL(`/hi${pathname}${search}`, request.url))
+  if (isRegionalLocale) {
+    const currentLocale = potentialLocale!
+    const subpath = "/" + segments.slice(1).join("/")
+
+    // Layer 1: Edge UX Gate for regional admin routes (e.g. /hi/admin)
+    const isAdminRoute = subpath === "/admin" || subpath.startsWith("/admin/")
+    if (isAdminRoute) {
+      const isProd = process.env.NODE_ENV === "production"
+      const hasSessionCookie = isProd
+        ? request.cookies.has("__Host-flw-session")
+        : request.cookies.has("flw-session") || request.cookies.has("__Host-flw-session")
+
+      if (!hasSessionCookie) {
+        const loginUrl = new URL(`/${currentLocale}/login`, request.url)
+        loginUrl.searchParams.set("redirect", pathname)
+        return NextResponse.redirect(loginUrl)
+      }
+    }
+
+    // Rewrite internally to the base route (e.g. /hi -> /, /hi/about -> /about)
+    const rewriteUrl = new URL(`${subpath}${search}`, request.url)
+    const response = NextResponse.rewrite(rewriteUrl)
+    response.headers.set("x-next-locale", currentLocale)
+    response.cookies.set("NEXT_LOCALE", currentLocale, {
+      path: "/",
+      maxAge: 31536000,
+      sameSite: "lax",
+    })
+    return response
   }
 
-  // Subpath without the locale prefix (e.g. /hi/about -> /about, /hi -> /)
-  const subpath = "/" + segments.slice(1).join("/")
-
-  // 5. Layer 1: Edge UX Gate for admin routes (/hi/admin, /<locale>/admin/*)
-  const isAdminRoute = subpath === "/admin" || subpath.startsWith("/admin/")
-
+  // 4. Default locale (English) for all unprefixed routes (/, /about, /login, /admin, etc.)
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/")
   if (isAdminRoute) {
     const isProd = process.env.NODE_ENV === "production"
     const hasSessionCookie = isProd
@@ -46,18 +73,15 @@ export function middleware(request: NextRequest) {
       : request.cookies.has("flw-session") || request.cookies.has("__Host-flw-session")
 
     if (!hasSessionCookie) {
-      const loginUrl = new URL(`/${currentLocale}/login`, request.url)
+      const loginUrl = new URL("/login", request.url)
       loginUrl.searchParams.set("redirect", pathname)
       return NextResponse.redirect(loginUrl)
     }
   }
 
-  // 6. Rewrite internally to the matching Next.js App Router route
-  // e.g. /hi -> /, /hi/about -> /about, /te/support -> /support
-  const rewriteUrl = new URL(`${subpath}${search}`, request.url)
-  const response = NextResponse.rewrite(rewriteUrl)
-  response.headers.set("x-next-locale", currentLocale)
-  response.cookies.set("NEXT_LOCALE", currentLocale, {
+  const response = NextResponse.next()
+  response.headers.set("x-next-locale", "en")
+  response.cookies.set("NEXT_LOCALE", "en", {
     path: "/",
     maxAge: 31536000,
     sameSite: "lax",

@@ -26,7 +26,7 @@ export default function RootLayout({
   const initialLang =
     headersList.get("x-next-locale") ||
     cookiesList.get("NEXT_LOCALE")?.value ||
-    "hi"
+    "en"
 
   return (
     <html lang={initialLang} suppressHydrationWarning>
