@@ -13,6 +13,11 @@ const nextConfig = {
     ],
   },
   webpack: (config, { isServer }) => {
+    config.ignoreWarnings = [
+      ...(config.ignoreWarnings || []),
+      { module: /next-intl/ },
+      /Build dependencies behind this expression are ignored/,
+    ]
     if (isServer) {
       config.externals = [...(config.externals || []), "better-sqlite3", "bindings", "argon2"]
     }

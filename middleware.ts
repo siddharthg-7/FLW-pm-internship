@@ -17,11 +17,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // 2. Direct redirect from root '/' to '/hi' (or preferred language)
+  // 2. Direct redirect from root '/' to '/hi'
   if (pathname === "/") {
-    const savedLocale = request.cookies.get("NEXT_LOCALE")?.value
-    const targetLocale = savedLocale && locales.includes(savedLocale) ? savedLocale : "hi"
-    return NextResponse.redirect(new URL(`/${targetLocale}`, request.url))
+    return NextResponse.redirect(new URL("/hi", request.url))
   }
 
   // 3. Inspect locale prefix
@@ -30,11 +28,9 @@ export function middleware(request: NextRequest) {
   const isLocalePrefixed = potentialLocale && locales.includes(potentialLocale)
   const currentLocale = isLocalePrefixed ? potentialLocale : "hi"
 
-  // 4. If path lacks locale prefix (e.g. /about, /login, /admin), redirect to localized version
+  // 4. If path lacks locale prefix (e.g. /about, /login, /admin), redirect to /hi/<path>
   if (!isLocalePrefixed) {
-    const savedLocale = request.cookies.get("NEXT_LOCALE")?.value
-    const targetLocale = savedLocale && locales.includes(savedLocale) ? savedLocale : "hi"
-    return NextResponse.redirect(new URL(`/${targetLocale}${pathname}${search}`, request.url))
+    return NextResponse.redirect(new URL(`/hi${pathname}${search}`, request.url))
   }
 
   // Subpath without the locale prefix (e.g. /hi/about -> /about, /hi -> /)
