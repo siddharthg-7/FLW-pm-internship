@@ -35,7 +35,7 @@ export function FeaturesSection() {
   ]
 
   return (
-    <div className="py-16 bg-gray-50">
+    <div className="py-16 bg-white/50 backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4 text-balance">{t.features.title}</h2>
@@ -45,7 +45,7 @@ export function FeaturesSection() {
           {features.map((feature, index) => (
             <Card
               key={index}
-              className="text-center border-0 shadow-sm hover:shadow-md transition-all duration-200 group bg-white"
+              className="text-center border border-white/80 shadow-sm hover:shadow-md transition-all duration-200 group bg-white/85 backdrop-blur-md rounded-2xl"
             >
               <CardHeader className="pb-4">
                 <div className="mx-auto w-16 h-16 bg-blue-50 rounded-xl flex items-center justify-center mb-4 transition-colors group-hover:bg-blue-100">
