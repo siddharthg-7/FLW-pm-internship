@@ -1,179 +1,141 @@
-Continue development of the FLW PM Internship Discovery Platform.
+Design and implement ONLY the navigation bar for the PM Internship Scheme landing page.
 
-Repository:
-`C:\project-self-1\FLW-pm-internship`
+Use the attached reference design as the visual direction. The navbar should look like a polished, modern Indian government-backed digital platform — professional, trustworthy, minimal, and premium.
 
-Latest commit:
-`e0805e8` — Phase 5.6A E2E Testing and Integration Hardening.
+### 1. Design Direction
 
-### OBJECTIVE
+Create a horizontal navbar with:
+- White / slightly translucent background.
+- Subtle glassmorphism effect.
+- Soft bottom border or very light shadow.
+- Rounded outer container with approximately 14–18px radius.
+- Clean spacing and alignment.
+- Premium typography.
+- Blue as the primary accent color.
+- Smooth hover transitions.
 
-Implement Phase 5.6B: Production PostgreSQL Provisioning & Infrastructure Setup.
+The navbar should feel similar to a modern SaaS platform, not a generic government portal.
 
-The application currently uses SQLite for local development and has a PostgreSQL Prisma schema. The objective is to prepare the application for a real managed PostgreSQL production environment and verify actual runtime compatibility.
+### 2. Navbar Structure
 
-Do not merely create a plan or documentation. Implement the required code, configuration, scripts, tests, and infrastructure preparation.
+**LEFT — Brand Identity**
 
-### 1. Audit the existing implementation
+- Blue rounded-square logo containing `PM`.
+- Brand name: `PM Internship Scheme`.
+- Small subtitle below: `AI-Powered Recommendations`.
 
-Inspect:
-- Prisma SQLite and PostgreSQL schemas.
-- Prisma client initialization.
-- Database connection configuration.
-- Existing migration scripts.
-- Environment variable validation.
-- Authentication and session persistence.
-- Database-dependent Server Actions.
-- Deployment configuration.
-- Existing architecture documentation.
+Keep the logo and brand text vertically aligned.
 
-Identify SQLite-specific assumptions that could break under PostgreSQL.
+**CENTER — Navigation Links**
 
-Preserve the existing application architecture and UI.
+Include these links:
 
-### 2. PostgreSQL production configuration
-
-Implement:
-
-- Production PostgreSQL connection configuration.
-- Correct Prisma adapter/client setup for the installed Prisma 7 version.
-- Environment validation for database configuration.
-- Fail-fast behavior when production configuration is incomplete.
-- Safe connection pooling configuration.
-- Appropriate handling of connection timeouts and database errors.
+1. Home
+2. About Scheme
+3. Opportunities
+4. Success Stories
+5. FAQ
+6. Support
 
 Requirements:
-- SQLite remains the local development database.
-- PostgreSQL is mandatory for production.
-- Never silently fall back to SQLite in production.
-- Never expose database credentials to client-side code.
-- Never commit secrets or production connection strings.
+- Home is active by default.
+- Active link uses the primary blue accent.
+- Use a subtle animated underline or React Bits-inspired hover interaction.
+- Smooth transitions between active and inactive states.
+- Links should navigate to their corresponding page sections or existing routes.
+- Do not create unnecessary pages or placeholder routes.
 
-### 3. Database migrations
-
-Implement a reliable production migration workflow.
-
-Requirements:
-- Use Prisma's production-safe migration deployment workflow.
-- Ensure migrations are reproducible.
-- Validate foreign keys, unique constraints, indexes, and relations.
-- Preserve existing data model semantics.
-- Check enum compatibility and database-specific behavior.
-- Ensure migrations do not depend on SQLite-only functionality.
-
-Do not reset or destroy an existing production database.
-
-### 4. PostgreSQL compatibility testing
-
-Do not treat schema parity as runtime compatibility.
-
-If a PostgreSQL test database is available through environment configuration:
-
-- Connect to the actual PostgreSQL database.
-- Apply migrations.
-- Run integration tests.
-- Test registration and login.
-- Test session creation and invalidation.
-- Test internship creation and retrieval.
-- Test search and filtering.
-- Test bookmarking.
-- Test admin authorization.
-- Test verification and audit logging.
-- Test transactions and concurrent operations where relevant.
-
-If no PostgreSQL credentials are available, create the required test infrastructure and clearly report that live PostgreSQL validation remains pending.
-
-Never invent a successful database connection.
-
-### 5. Production infrastructure preparation
-
-Prepare the repository for deployment using a managed PostgreSQL provider.
-
-Inspect the existing deployment configuration before changing it.
-
-Implement:
-- Production environment variable documentation.
-- Database migration deployment instructions.
-- Health-check endpoint or equivalent database readiness check.
-- Safe startup behavior when the database is unavailable.
-- Production logging without exposing secrets.
-- Database backup and recovery guidance.
-- Connection pooling guidance.
-
-Do not provision a paid resource or create an external account without authorization.
-
-Do not commit credentials.
-
-### 6. Security review
-
-Verify:
-- Database credentials are server-only.
-- Production cannot use SQLite.
-- Connection strings are not logged.
-- Database errors do not expose sensitive internals.
-- Migrations cannot accidentally reset production data.
-- Session and authentication behavior remains correct with PostgreSQL.
-- No development-only bypasses are enabled in production.
-
-Also confirm whether the previously exposed data.gov.in API key has been rotated or revoked. If this cannot be verified, report it as an outstanding security action.
-
-### 7. Tests and quality gates
-
-Run:
-
-- `pnpm test`
-- `pnpm test:e2e`
-- `pnpm tsc --noEmit`
-- `pnpm next lint`
-- `pnpm db:verify:parity`
-- `pnpm next build`
-
-Additionally, run actual PostgreSQL integration tests if a test database is available.
-
-Fix regressions introduced by this phase.
-
-Do not weaken or delete existing tests to obtain a passing result.
-
-### 8. Documentation
-
-Create:
-
-`docs/PHASE_5_6B_POSTGRESQL_INFRASTRUCTURE_REPORT.md`
+**RIGHT — Actions**
 
 Include:
-- Architecture changes.
-- Database configuration.
-- Migration workflow.
-- PostgreSQL compatibility findings.
-- Infrastructure preparation.
-- Security findings.
-- Commands executed and actual results.
-- Outstanding production requirements.
-- Exact deployment steps.
 
-Clearly classify each item as:
-1. Implemented and tested.
-2. Implemented but not runtime-verified.
-3. Blocked by missing credentials or external provisioning.
-4. Production blocker.
+1. Language selector — English with a globe icon.
+2. Student Login — with a user icon.
+3. Admin Portal — prominent blue button with a shield/settings-style icon.
 
-### 9. Git discipline
+Admin Portal should be visually distinct from Student Login.
 
-- Review all changes.
-- Ensure no secrets, local databases, test artifacts, or generated files are committed.
-- Commit with:
+### 3. Admin Login Behavior
 
-`feat(infrastructure): prepare production PostgreSQL deployment`
+The Admin Portal must navigate to the existing admin authentication route.
 
-- Push to `origin/main`.
-- Verify the pushed commit.
+Important:
+- Do not create a separate authentication system.
+- Do not expose admin registration publicly.
+- Do not change existing authentication logic.
+- Preserve the existing role-based access control.
+- Verify the actual admin login route before connecting the button.
 
-### IMPORTANT
+### 4. Interactions
 
-Do not claim production readiness merely because the PostgreSQL schema exists.
+Implement:
+- Smooth hover effects.
+- Animated active navigation indicator.
+- Clickable language dropdown.
+- Responsive mobile navigation menu.
+- Mobile menu toggle with a clean animation.
+- Proper keyboard navigation.
+- Visible focus states.
+- Appropriate ARIA labels.
 
-A successful SQLite test suite does not establish PostgreSQL compatibility.
+On smaller screens:
+- Keep the logo visible.
+- Replace desktop navigation links with a menu button.
+- Keep login/admin actions accessible inside the mobile menu.
+- Prevent horizontal overflow.
 
-If no real PostgreSQL database is available, finish all work that can be completed locally and explicitly identify live PostgreSQL validation as pending.
+### 5. React Bits / Aura Design Guidance
 
-Do not stop after writing documentation. Implement the actual configuration, migration workflow, health checks, and tests.
+Use React Bits components or animation patterns only where they genuinely improve the experience.
+
+Preferred:
+- Animated navigation indicator.
+- Subtle hover transitions.
+- Smooth mobile menu animation.
+- Minimal interactive effects.
+
+Avoid:
+- Excessive gradients.
+- Floating particles.
+- Unnecessary glowing effects.
+- Heavy animations.
+- Overcomplicated glassmorphism.
+- Generic AI-generated icons.
+- Large navbar height.
+
+Use Lucide icons if the project already uses them.
+
+### 6. Technical Requirements
+
+Before implementation:
+- Inspect the existing project structure.
+- Identify the current navbar component.
+- Identify existing routes and authentication entry points.
+- Reuse existing components, styling conventions and design tokens.
+
+Implement the navbar as a reusable component.
+
+Do not:
+- Modify the hero section.
+- Modify other landing page sections.
+- Change authentication or backend logic.
+- Introduce unnecessary dependencies.
+- Replace the existing project architecture.
+
+### 7. Final Quality Check
+
+Verify:
+- Desktop layout at 1440px and 1280px.
+- Tablet layout.
+- Mobile layout at 375px and 390px.
+- No overlapping elements.
+- All navigation links work.
+- Student Login opens the correct existing route.
+- Admin Portal opens the correct existing admin login route.
+- Language dropdown opens and closes correctly.
+- Mobile menu works.
+- No console errors.
+
+Implement the actual component, run the available checks, and report the files changed and test results.
+
+**Design goal:** A clean, premium, trustworthy navigation bar that looks like it belongs to a national-level internship discovery platform.
