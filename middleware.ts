@@ -17,8 +17,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // 2. Direct redirect from root '/' to '/hi'
-  if (pathname === "/") {
+  // 2. Direct redirect from root '/' or '/en' to '/hi'
+  if (pathname === "/" || pathname === "/en") {
     return NextResponse.redirect(new URL("/hi", request.url))
   }
 
