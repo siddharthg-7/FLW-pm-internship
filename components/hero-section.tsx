@@ -2,7 +2,8 @@
 
 import { useLanguage } from "@/hooks/use-language"
 import { Button } from "@/components/ui/button"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ShieldCheck, Sparkles, Building2, Wallet } from "lucide-react"
+import { DotField } from "@/components/ui/dot-field"
 
 export function HeroSection() {
   const { t } = useLanguage()
@@ -15,48 +16,113 @@ export function HeroSection() {
   }
 
   return (
-    <div className="relative overflow-hidden py-16 sm:py-20 lg:py-24 min-h-[560px] flex items-center justify-center">
-      {/* Radial Gradient Background */}
+    <div className="relative overflow-hidden py-16 sm:py-20 lg:py-24 min-h-[620px] flex items-center justify-center bg-slate-50/50">
+      {/* Interactive DotField WebGL Canvas Background */}
+      <div className="absolute inset-0 z-0">
+        <DotField
+          gradientFrom="#1d4ed8"
+          gradientTo="#0284c7"
+          glowColor="#3b82f6"
+          dotRadius={1.25}
+          dotSpacing={16}
+          pattern="grid"
+          cursorRadius={200}
+          bulgeStrength={0.35}
+          twist={0}
+          glowRadius={140}
+          glowIntensity={0.5}
+          baseOpacity={0.32}
+          waveAmplitude={0}
+          sparkle={false}
+          speed={0.4}
+          interactive={true}
+          holdToZoom={false}
+          intro={true}
+          lightMode={true}
+          opacity={0.9}
+        />
+      </div>
+
+      {/* Subtle Ambient Radial Fade to keep text legibility ultra-sharp */}
       <div
-        className="absolute inset-0 z-0 pointer-events-none"
+        className="absolute inset-0 z-1 pointer-events-none"
         style={{
-          background: "radial-gradient(125% 125% at 50% 10%, #fff 40%, #6366f1 100%)",
+          background:
+            "radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.45) 60%, rgba(255,255,255,0) 100%)",
         }}
       />
 
-      <div className="relative z-10 px-4 py-8 max-w-4xl mx-auto text-center">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-6 rounded-full bg-blue-50/90 border border-blue-200/80 text-blue-700 text-xs sm:text-sm font-semibold shadow-sm backdrop-blur-sm">
+      <div className="relative z-10 px-4 py-8 max-w-4xl mx-auto text-center pointer-events-auto">
+        {/* Institutional Pill Badge */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-6 rounded-full bg-white/90 border border-slate-200 shadow-xs text-slate-700 text-xs sm:text-sm font-medium backdrop-blur-md">
           <span className="flex h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-          PM Internship Scheme
+          <span className="font-semibold text-slate-900">Government of India</span>
+          <span className="text-slate-400">•</span>
+          <span>PM Internship Scheme 2024–2025</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 text-balance leading-tight text-gray-900 tracking-tight">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 text-balance leading-tight text-slate-900 tracking-tight">
           {t.title}
         </h1>
-        <p className="text-xl sm:text-2xl mb-6 font-semibold text-balance text-gray-800">
+        <p className="text-lg sm:text-xl sm:leading-relaxed mb-6 font-semibold text-balance text-slate-800 max-w-3xl mx-auto">
           {t.subtitle}
         </p>
-        <p className="text-base sm:text-lg max-w-3xl mx-auto mb-10 text-pretty leading-relaxed text-gray-600">
+        <p className="text-sm sm:text-base max-w-2xl mx-auto mb-10 text-pretty leading-relaxed text-slate-600">
           {t.description}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Button
             size="lg"
-            className="bg-blue-600 text-white hover:bg-blue-700 font-semibold px-8 py-3 text-lg gap-2 shadow-lg shadow-blue-500/25 transition-all rounded-xl"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-8 py-3.5 text-base gap-2 shadow-sm hover:shadow-md transition-all rounded-xl"
             onClick={scrollToForm}
           >
             {t.findInternships}
-            <ArrowRight className="h-5 w-5" />
+            <ArrowRight className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             size="lg"
-            className="border-gray-300 bg-white/80 hover:bg-white text-gray-800 hover:text-blue-600 font-semibold px-8 py-3 text-lg backdrop-blur-sm shadow-sm transition-all rounded-xl"
+            className="border-slate-300 bg-white/90 hover:bg-white text-slate-800 hover:text-blue-600 font-medium px-7 py-3.5 text-base backdrop-blur-sm shadow-xs transition-all rounded-xl"
             onClick={scrollToForm}
           >
             {t.learnMore}
           </Button>
+        </div>
+
+        {/* Institutional Trust Highlights */}
+        <div className="mt-12 pt-8 border-t border-slate-200/70 max-w-3xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+          <div className="p-3 rounded-xl bg-white/70 border border-slate-200/60 backdrop-blur-xs shadow-xs">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              <Wallet className="w-3.5 h-3.5 text-blue-600" />
+              <span>Monthly Stipend</span>
+            </div>
+            <span className="text-sm sm:text-base font-bold text-slate-900">₹5,000 / mo</span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white/70 border border-slate-200/60 backdrop-blur-xs shadow-xs">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              <Building2 className="w-3.5 h-3.5 text-blue-600" />
+              <span>Partner Orgs</span>
+            </div>
+            <span className="text-sm sm:text-base font-bold text-slate-900">Top 500 Cos</span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white/70 border border-slate-200/60 backdrop-blur-xs shadow-xs">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+              <span>One-Time Grant</span>
+            </div>
+            <span className="text-sm sm:text-base font-bold text-slate-900">₹6,000 Support</span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white/70 border border-slate-200/60 backdrop-blur-xs shadow-xs">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+              <span>Matching</span>
+            </div>
+            <span className="text-sm sm:text-base font-bold text-blue-600">AI-Powered</span>
+          </div>
         </div>
       </div>
     </div>
