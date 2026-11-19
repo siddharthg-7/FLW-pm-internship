@@ -2,18 +2,40 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useLanguage } from "@/hooks/use-language"
 import { LOCALES } from "@/lib/languages"
-import { User, ShieldCheck, Menu, X } from "lucide-react"
+import { User, ShieldCheck, Menu, X, Bookmark, Sparkles, LogOut } from "lucide-react"
+import { getCurrentUserAction } from "@/features/authentication/actions/login"
+import { logoutAction } from "@/features/authentication/actions/logout"
+import { toast } from "sonner"
+
+interface HeaderUser {
+  id: string
+  email: string
+  fullName: string
+  role: "STUDENT" | "ADMIN"
+}
 
 export function Header() {
   const { t, language } = useLanguage()
   const pathname = usePathname()
+  const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeHash, setActiveHash] = useState("")
+  const [currentUser, setCurrentUser] = useState<HeaderUser | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+    getCurrentUserAction().then((user) => {
+      if (isMounted) setCurrentUser(user)
+    })
+    return () => {
+      isMounted = false
+    }
+  }, [pathname])
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -29,6 +51,14 @@ export function Header() {
     setMobileMenuOpen(false)
   }, [pathname])
 
+  const handleLogout = async () => {
+    await logoutAction()
+    setCurrentUser(null)
+    toast.success("Signed out successfully.")
+    router.push("/")
+    router.refresh()
+  }
+
   const getLocalizedHref = (href: string) => {
     const targetLang = language || "en"
     if (targetLang === "en") {
@@ -39,7 +69,7 @@ export function Header() {
     return `/${targetLang}${href}`
   }
 
-  const navLinks = [
+  const baseNavLinks = [
     { href: "/", label: t.nav.home, key: "home" },
     { href: "/about", label: t.nav.about, key: "about" },
     { href: "/#internship-form", label: t.nav.opportunities || "Opportunities", key: "opportunities" },
@@ -47,6 +77,15 @@ export function Header() {
     { href: "/faq", label: t.nav.faq, key: "faq" },
     { href: "/support", label: t.nav.support, key: "support" },
   ]
+
+  const studentNavLinks = currentUser?.role === "STUDENT"
+    ? [
+        { href: "/student", label: "My Matches", key: "matches" },
+        { href: "/student/saved", label: "Saved", key: "saved" },
+      ]
+    : []
+
+  const navLinks = [...studentNavLinks, ...baseNavLinks]
 
   const checkIsActive = (href: string) => {
     const segments = pathname.split("/").filter(Boolean)
@@ -106,7 +145,6 @@ export function Header() {
                   aria-current={active ? "page" : undefined}
                 >
                   <span>{link.label}</span>
-                  {/* Subtle animated active underline / indicator bar */}
                   {active && (
                     <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-blue-600 rounded-full animate-in fade-in duration-200" />
                   )}
@@ -119,26 +157,66 @@ export function Header() {
           <div className="hidden sm:flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
 
-            <Link href={getLocalizedHref("/login")} tabIndex={-1}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 font-medium text-xs sm:text-sm h-9 px-3 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                <User className="h-4 w-4 text-gray-500" />
-                <span>{t.nav.studentLogin}</span>
-              </Button>
-            </Link>
+            {currentUser ? (
+              <div className="flex items-center gap-2">
+                {currentUser.role === "STUDENT" ? (
+                  <Link href={getLocalizedHref("/student")} tabIndex={-1}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 text-blue-700 border-blue-200 bg-blue-50/50 hover:bg-blue-100/60 font-medium text-xs sm:text-sm h-9 px-3 rounded-lg"
+                    >
+                      <Sparkles className="h-4 w-4 text-blue-600" />
+                      <span className="max-w-[120px] truncate">{currentUser.fullName}</span>
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link href={getLocalizedHref("/admin")} tabIndex={-1}>
+                    <Button
+                      size="sm"
+                      className="gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm h-9 px-3.5 rounded-lg shadow-sm"
+                    >
+                      <ShieldCheck className="h-4 w-4" />
+                      <span>Admin Portal</span>
+                    </Button>
+                  </Link>
+                )}
 
-            <Link href={getLocalizedHref("/admin")} tabIndex={-1}>
-              <Button
-                size="sm"
-                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs sm:text-sm h-9 px-3.5 rounded-lg shadow-sm shadow-blue-500/20 hover:shadow transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                <span>{t.nav.adminPortal}</span>
-              </Button>
-            </Link>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="gap-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 text-xs sm:text-sm h-9 px-2.5 rounded-lg"
+                  title="Sign Out"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden md:inline">Sign Out</span>
+                </Button>
+              </div>
+            ) : (
+              <>
+                <Link href={getLocalizedHref("/login")} tabIndex={-1}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 font-medium text-xs sm:text-sm h-9 px-3 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <User className="h-4 w-4 text-gray-500" />
+                    <span>{t.nav.studentLogin}</span>
+                  </Button>
+                </Link>
+
+                <Link href={getLocalizedHref("/admin")} tabIndex={-1}>
+                  <Button
+                    size="sm"
+                    className="gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs sm:text-sm h-9 px-3.5 rounded-lg shadow-sm shadow-blue-500/20 hover:shadow transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    <span>{t.nav.adminPortal}</span>
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Toggle Button */}
@@ -196,25 +274,55 @@ export function Header() {
 
             {/* Mobile Actions */}
             <div className="pt-2 mt-1 border-t border-gray-100 flex flex-col gap-2 sm:hidden">
-              <Link href={getLocalizedHref("/login")} onClick={() => setMobileMenuOpen(false)}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full justify-center gap-2 text-gray-700 h-9 rounded-lg font-medium"
-                >
-                  <User className="h-4 w-4 text-gray-500" />
-                  <span>{t.nav.studentLogin}</span>
-                </Button>
-              </Link>
-              <Link href={getLocalizedHref("/admin")} onClick={() => setMobileMenuOpen(false)}>
-                <Button
-                  size="sm"
-                  className="w-full justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white h-9 rounded-lg font-medium shadow-sm"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>{t.nav.adminPortal}</span>
-                </Button>
-              </Link>
+              {currentUser ? (
+                <>
+                  <div className="px-3 py-1.5 text-xs text-gray-500 font-medium">
+                    Signed in as: <span className="text-gray-900 font-semibold">{currentUser.fullName}</span>
+                  </div>
+                  {currentUser.role === "STUDENT" && (
+                    <Link href={getLocalizedHref("/student")} onClick={() => setMobileMenuOpen(false)}>
+                      <Button variant="outline" size="sm" className="w-full justify-center gap-2 text-blue-700 h-9 rounded-lg font-medium">
+                        <Sparkles className="h-4 w-4" />
+                        <span>My Matches Dashboard</span>
+                      </Button>
+                    </Link>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      handleLogout()
+                    }}
+                    className="w-full justify-center gap-2 text-red-600 hover:bg-red-50 h-9 rounded-lg font-medium"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>Sign Out</span>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link href={getLocalizedHref("/login")} onClick={() => setMobileMenuOpen(false)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full justify-center gap-2 text-gray-700 h-9 rounded-lg font-medium"
+                    >
+                      <User className="h-4 w-4 text-gray-500" />
+                      <span>{t.nav.studentLogin}</span>
+                    </Button>
+                  </Link>
+                  <Link href={getLocalizedHref("/admin")} onClick={() => setMobileMenuOpen(false)}>
+                    <Button
+                      size="sm"
+                      className="w-full justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white h-9 rounded-lg font-medium shadow-sm"
+                    >
+                      <ShieldCheck className="h-4 w-4" />
+                      <span>{t.nav.adminPortal}</span>
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}

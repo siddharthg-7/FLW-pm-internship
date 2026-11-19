@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { prisma } from '@/lib/db'
 import { verifyPassword, verifyDummyPassword } from '../lib/password'
-import { createSession } from '../lib/session'
+import { createSession, getSession } from '../lib/session'
 import { setSessionCookie } from '../lib/auth-cookie'
 import { getRateLimiter } from '@/features/security/lib/rate-limiter'
 import { LoginSchema, type LoginInput } from '../schemas'
@@ -102,5 +102,31 @@ export async function loginAction(input: LoginInput): Promise<AuthActionResult> 
       success: false,
       error: 'An unexpected server error occurred during login. Please try again.',
     }
+  }
+}
+
+export async function getCurrentUserAction(): Promise<{
+  id: string
+  email: string
+  fullName: string
+  role: 'STUDENT' | 'ADMIN'
+} | null> {
+  try {
+    const session = await getSession()
+    if (!session?.user || !session.user.isActive) return null
+
+    const profile =
+      session.user.role === 'STUDENT'
+        ? await prisma.studentProfile.findUnique({ where: { userId: session.user.id } })
+        : null
+
+    return {
+      id: session.user.id,
+      email: session.user.email,
+      fullName: profile?.fullName || (session.user.role === 'ADMIN' ? 'Administrator' : 'Student'),
+      role: session.user.role as 'STUDENT' | 'ADMIN',
+    }
+  } catch {
+    return null
   }
 }

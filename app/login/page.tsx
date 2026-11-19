@@ -93,7 +93,7 @@ function LoginForm() {
       } else if (result.user?.role === "ADMIN") {
         router.push("/admin")
       } else {
-        router.push("/")
+        router.push("/student")
       }
       router.refresh()
     } catch {
