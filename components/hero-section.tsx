@@ -3,7 +3,6 @@
 import { useLanguage } from "@/hooks/use-language"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, ShieldCheck, Sparkles, Building2, Wallet } from "lucide-react"
-import { DotField } from "@/components/ui/dot-field"
 
 export function HeroSection() {
   const { t } = useLanguage()
@@ -16,32 +15,7 @@ export function HeroSection() {
   }
 
   return (
-    <div className="relative overflow-hidden py-16 sm:py-20 lg:py-24 min-h-[620px] flex items-center justify-center bg-slate-50/50">
-      {/* Interactive DotField WebGL Canvas Background */}
-      <div className="absolute inset-0 z-0">
-        <DotField
-          gradientFrom="#1d4ed8"
-          gradientTo="#0284c7"
-          glowColor="#3b82f6"
-          dotRadius={1.25}
-          dotSpacing={16}
-          pattern="grid"
-          cursorRadius={200}
-          bulgeStrength={0.35}
-          twist={0}
-          glowRadius={140}
-          glowIntensity={0.5}
-          baseOpacity={0.32}
-          waveAmplitude={0}
-          sparkle={false}
-          speed={0.4}
-          interactive={true}
-          holdToZoom={false}
-          intro={true}
-          lightMode={true}
-          opacity={0.9}
-        />
-      </div>
+    <div className="relative py-16 sm:py-20 lg:py-24 min-h-[620px] flex items-center justify-center">
 
 
 

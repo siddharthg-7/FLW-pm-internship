@@ -12,6 +12,7 @@ import { useRecommendations } from "@/hooks/use-recommendations"
 import { useLanguage } from "@/hooks/use-language"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
+import { FrostMeshBackground } from "@/components/ui/frost-mesh-background"
 import type { RecommendationProfile } from "@/features/recommendations/types"
 import type { InternshipFilterState } from "@/features/internships/types"
 
@@ -63,16 +64,9 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen w-full relative">
-      {/* Radial Gradient Background */}
-      <div
-        className="absolute inset-0 z-0 pointer-events-none"
-        style={{
-          background: "radial-gradient(125% 125% at 50% 10%, #fff 40%, #6366f1 100%)",
-        }}
-      />
+    <FrostMeshBackground className="min-h-screen w-full">
 
-      <div className="relative z-10">
+      <div className="relative">
         <Header />
 
         {!showResults ? (
@@ -156,6 +150,6 @@ export default function HomePage() {
           </div>
         </footer>
       </div>
-    </div>
+    </FrostMeshBackground>
   )
 }
