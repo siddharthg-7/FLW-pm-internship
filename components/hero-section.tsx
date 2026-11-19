@@ -43,14 +43,7 @@ export function HeroSection() {
         />
       </div>
 
-      {/* Subtle Ambient Radial Fade to keep text legibility ultra-sharp */}
-      <div
-        className="absolute inset-0 z-1 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.45) 60%, rgba(255,255,255,0) 100%)",
-        }}
-      />
+
 
       <div className="relative z-10 px-4 py-8 max-w-4xl mx-auto text-center pointer-events-auto">
         {/* Institutional Pill Badge */}

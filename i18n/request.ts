@@ -13,7 +13,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   try {
     messages = (await import(`../messages/${locale}.json`)).default
   } catch {
-    // If not yet translated, safely fallback to English
+    
     try {
       messages = (await import("../messages/en.json")).default
     } catch {
