@@ -12,7 +12,6 @@ import { useRecommendations } from "@/hooks/use-recommendations"
 import { useLanguage } from "@/hooks/use-language"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
-import { FrostMeshBackground } from "@/components/ui/frost-mesh-background"
 import type { RecommendationProfile } from "@/features/recommendations/types"
 import type { InternshipFilterState } from "@/features/internships/types"
 
@@ -64,8 +63,7 @@ export default function HomePage() {
   }
 
   return (
-    <FrostMeshBackground className="min-h-screen w-full">
-
+    <div className="min-h-screen w-full relative bg-white">
       <div className="relative">
         <Header />
 
@@ -150,6 +148,6 @@ export default function HomePage() {
           </div>
         </footer>
       </div>
-    </FrostMeshBackground>
+    </div>
   )
 }

@@ -3,6 +3,8 @@
 import { useLanguage } from "@/hooks/use-language"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, ShieldCheck, Sparkles, Building2, Wallet } from "lucide-react"
+import { DotField } from "@/components/ui/dot-field"
+import WavyRippleBackground from "@/components/lightswind/wavy-ripple-background"
 
 export function HeroSection() {
   const { t } = useLanguage()
@@ -15,7 +17,44 @@ export function HeroSection() {
   }
 
   return (
-    <div className="relative py-16 sm:py-20 lg:py-24 min-h-[620px] flex items-center justify-center">
+    <div className="relative w-full min-h-[620px] flex items-center justify-center py-16 sm:py-20 lg:py-24 overflow-hidden">
+      {/* 1. Interactive DotField WebGL Canvas Background (Base Layer) */}
+      <div className="absolute inset-0 z-0">
+        <DotField
+          gradientFrom="#1d4ed8"
+          gradientTo="#0284c7"
+          glowColor="#3b82f6"
+          dotRadius={1.25}
+          dotSpacing={16}
+          pattern="grid"
+          cursorRadius={200}
+          bulgeStrength={0.35}
+          twist={0}
+          glowRadius={140}
+          glowIntensity={0.5}
+          baseOpacity={0.28}
+          waveAmplitude={0}
+          sparkle={false}
+          speed={0.4}
+          interactive={true}
+          holdToZoom={false}
+          intro={true}
+          lightMode={true}
+          opacity={0.85}
+        />
+      </div>
+
+      {/* 2. Wavy Ripple WebGL Overlay (Middle Layer) */}
+      <WavyRippleBackground
+        waveColor="#3b82f6"
+        backgroundColor="transparent"
+        speed={1.2}
+        frequency={18.0}
+        amplitude={0.04}
+        ringSharpness={3.5}
+        maxOpacity={0.35}
+        className="z-[1] pointer-events-none"
+      />
 
 
 
