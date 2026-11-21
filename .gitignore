@@ -39,3 +39,5 @@ next-env.d.ts
 /blob-report/
 
 .neon
+# heroui-agents-md
+.heroui-docs/
