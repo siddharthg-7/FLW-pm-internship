@@ -1,17 +1,22 @@
 "use client"
 
 import { useState } from "react"
-import { Header } from "@/components/header"
-import { HeroSection } from "@/components/hero-section"
-import { StatsSection } from "@/components/stats-section"
-import { FeaturesSection } from "@/components/features-section"
+import { RefHeader } from "@/components/landing/ref-header"
+import { RefHero } from "@/components/landing/ref-hero"
+import { RefStreams } from "@/components/landing/ref-streams"
+import { RefJourney } from "@/components/landing/ref-journey"
+import { RefPackages } from "@/components/landing/ref-packages"
+import { RefAssurance } from "@/components/landing/ref-assurance"
+import { RefAbout } from "@/components/landing/ref-about"
+import { RefStories } from "@/components/landing/ref-stories"
+import { RefFaq } from "@/components/landing/ref-faq"
+import { RefFooter } from "@/components/landing/ref-footer"
 import { InternshipForm } from "@/components/internship-form"
 import { ResultsSection } from "@/components/results-section"
 import { InternshipFilter } from "@/components/internship-filter"
 import { useRecommendations } from "@/hooks/use-recommendations"
 import { useLanguage } from "@/hooks/use-language"
-import { Button } from "@/components/ui/button"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Sparkles, Filter } from "lucide-react"
 import type { RecommendationProfile } from "@/features/recommendations/types"
 import type { InternshipFilterState } from "@/features/internships/types"
 
@@ -41,11 +46,14 @@ export default function HomePage() {
   const handleFormSubmit = async (data: RecommendationProfile) => {
     await getRecommendations(data)
     setShowResults(true)
+    // Scroll to top of results
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   const handleBrowseAll = async () => {
     await getRecommendations()
     setShowResults(true)
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   const handleApply = (_internshipId: string) => {
@@ -63,91 +71,121 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen w-full relative bg-white">
-      <div className="relative">
-        <Header />
+    <div className="ref-root min-h-screen w-full">
+      <RefHeader />
 
-        {!showResults ? (
-          <>
-            <HeroSection />
-            <StatsSection />
-            <FeaturesSection />
+      {!showResults ? (
+        <main>
+          {/* 1. Grand Editorial Hero with Double Background & Marquee */}
+          <RefHero />
 
-            <div id="internship-form" className="py-16 px-4 bg-white/60 backdrop-blur-sm">
-              <div className="max-w-4xl mx-auto">
-                <div className="text-center mb-12">
-                  <h2 className="text-3xl font-bold text-gray-900 mb-4 text-balance">{t.findInternships}</h2>
-                  <p className="text-lg text-gray-600 text-pretty max-w-2xl mx-auto mb-6">{t.description}</p>
-                  <div className="flex justify-center">
-                    <Button
-                      variant="outline"
-                      onClick={handleBrowseAll}
-                      disabled={loading}
-                      className="border-blue-600 text-blue-700 hover:bg-blue-50 bg-white shadow-sm"
-                    >
-                      Browse All Database Opportunities
-                    </Button>
-                  </div>
+          {/* 2. Statutory Scheme Pillars for Qualifications */}
+          <RefStreams />
+
+          {/* 3. 3-Step Zero-Friction Journey */}
+          <RefJourney />
+
+          {/* 4. Interactive Stream Entitlements Selector */}
+          <RefPackages />
+
+          {/* 5. Top 500 Corporate Partners Ticker */}
+          <RefAssurance />
+
+          {/* 6. Direct Benefit Transfer Transparency Mission */}
+          <RefAbout />
+
+          {/* 7. Candidate Aspirations & Testimonials */}
+          <RefStories />
+
+          {/* 8. Scheme FAQ Accordion */}
+          <RefFaq />
+
+          {/* 9. Live Opportunity Discovery & Pre-Check Module */}
+          <section className="section" id="internship-form">
+            <div className="wrap contact__grid">
+              <div className="contact__copy">
+                <span className="eyebrow">Deterministic Matching</span>
+                <h2>Discover Verified Opportunities Near You</h2>
+                <p>
+                  Enter your education stream, key skills, and preferred location to calculate instant mathematical relevance scores across genuine corporate openings.
+                </p>
+                <div className="pt-4">
+                  <button
+                    onClick={handleBrowseAll}
+                    disabled={loading}
+                    className="pill pill--ghost"
+                  >
+                    <span>Browse All Database Opportunities</span>
+                    <span className="ico">
+                      <Sparkles className="w-3.5 h-3.5 text-[#1e3626]" />
+                    </span>
+                  </button>
                 </div>
+              </div>
 
+              <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-[var(--r-lg)] border border-[var(--hair)] shadow-sm">
                 <InternshipForm onSubmit={handleFormSubmit} loading={loading} />
               </div>
             </div>
-          </>
-        ) : (
-          <>
-            <InternshipFilter
-              onFiltersChange={handleFiltersChange}
-              isOpen={showFilters}
-              onToggle={() => setShowFilters(!showFilters)}
-              activeFilters={filters}
-            />
+          </section>
+        </main>
+      ) : (
+        <main className="pt-28 pb-16">
+          <InternshipFilter
+            onFiltersChange={handleFiltersChange}
+            isOpen={showFilters}
+            onToggle={() => setShowFilters(!showFilters)}
+            activeFilters={filters}
+          />
 
-            {/* Results Header */}
-            <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 py-4 px-4">
-              <div className="max-w-6xl mx-auto flex items-center gap-4">
-                <Button variant="outline" size="sm" onClick={handleBackToForm} className="gap-2 bg-transparent">
-                  <ArrowLeft className="h-4 w-4" />
-                  {t.nav.home}
-                </Button>
+          {/* Results Navigation Bar */}
+          <div className="wrap mb-8">
+            <div className="bg-[var(--surface)] border border-[var(--hair)] rounded-[var(--r-md)] p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleBackToForm}
+                  className="pill pill--ghost !py-2 !px-4 !text-xs sm:!text-sm"
+                >
+                  <ArrowLeft className="w-4 h-4 text-[#1e3626]" />
+                  <span>Back to Discovery</span>
+                </button>
                 <div>
-                  <h1 className="text-xl font-semibold text-gray-900">{t.topMatches}</h1>
-                  <p className="text-sm text-gray-600">{t.subtitle}</p>
+                  <h1 className="font-serif text-xl sm:text-2xl text-[var(--moss)]">
+                    {t.topMatches}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[var(--muted)]">
+                    Deterministic score calculation across active verified opportunities
+                  </p>
                 </div>
               </div>
-            </div>
 
-            {/* Results Section */}
-            <div className="py-8 bg-transparent">
-              <ResultsSection
-                recommendations={recommendations}
-                loading={loading}
-                error={error}
-                onApply={handleApply}
-                onToggleBookmark={handleToggleBookmark}
-                filters={filters}
-                onFiltersChange={handleFiltersChange}
-              />
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="pill pill--ghost !py-2 !px-4 !text-xs sm:!text-sm lg:hidden"
+              >
+                <Filter className="w-4 h-4 text-[#1e3626]" />
+                <span>Filters</span>
+              </button>
             </div>
-          </>
-        )}
-
-        <footer className="bg-gray-900 text-white py-12">
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="bg-blue-600 text-white px-3 py-2 rounded-lg font-bold text-lg">PM</div>
-              <span className="font-bold text-xl">{t.title}</span>
-            </div>
-            <p className="text-gray-400 text-lg mb-4">{t.subtitle}</p>
-            <p className="text-gray-500 text-sm">© 2024 {t.title}. All rights reserved.</p>
-            <p className="text-gray-500 text-xs mt-2">
-              <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" className="hover:text-gray-400 underline">
-                Icons by Lordicon.com
-              </a>
-            </p>
           </div>
-        </footer>
-      </div>
+
+          {/* Results List */}
+          <div className="wrap">
+            <ResultsSection
+              recommendations={recommendations}
+              loading={loading}
+              error={error}
+              onApply={handleApply}
+              onToggleBookmark={handleToggleBookmark}
+              filters={filters}
+              onFiltersChange={handleFiltersChange}
+            />
+          </div>
+        </main>
+      )}
+
+      {/* 10. Multi-column Editorial Footer */}
+      <RefFooter />
     </div>
   )
 }

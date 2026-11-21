@@ -1,0 +1,61 @@
+"use client"
+
+export function RefJourney() {
+  const steps = [
+    {
+      step: "Step 01 — Pre-Eligibility Verification",
+      title: "Certainty before you apply",
+      desc: "Instant mathematical rule checking against statutory scheme criteria (Age 21–24, educational stream, family income < ₹8L, non-IIT/IIM). No guessing, no wasted applications.",
+      visual: "field-2",
+      rev: false,
+    },
+    {
+      step: "Step 02 — Sector & District Matching",
+      title: "Find opportunities near home",
+      desc: "Filter verified corporate vacancies by your home district, preferred industrial cluster, and language preference across 28 states and Union Territories.",
+      visual: "field-3",
+      rev: true,
+    },
+    {
+      step: "Step 03 — Official Portal Direct Application",
+      title: "Pre-flight checklist & verified redirect",
+      desc: "Review your Aadhaar mobile linkage and bank passbook for DBT, then redirect securely to the official Ministry portal at pminternship.mca.gov.in with 100% preparation.",
+      visual: "field-1",
+      rev: false,
+    },
+  ]
+
+  return (
+    <section className="section journey" id="journey">
+      <div className="wrap">
+        <div className="section__head">
+          <span className="eyebrow">The Path to Opportunity</span>
+          <h2>A 3-Step Journey Designed with Zero Friction</h2>
+          <p>
+            From your first eligibility check to verified official portal submission, we ensure you never face unexpected rejection.
+          </p>
+        </div>
+
+        <div className="journey__stack">
+          {steps.map((item, idx) => (
+            <article key={idx} className={`jcard ${item.rev ? "jcard--rev" : ""}`}>
+              <div className="jcard__text">
+                <span className="eyebrow">{item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </div>
+              <div className="jcard__img">
+                <div
+                  role="img"
+                  data-visual={item.visual}
+                  aria-label={item.title}
+                  className="procedural-visual"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
