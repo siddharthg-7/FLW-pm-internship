@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { DotField } from "@/components/ui/dot-field"
 import WavyRippleBackground from "@/components/lightswind/wavy-ripple-background"
 
@@ -18,22 +19,22 @@ export function RefHero() {
     {
       title: "Manufacturing & Automotive",
       desc: "Tata Motors, Maruti Suzuki, M&M • Pune, Chakan & Chennai clusters",
-      visual: "field-1",
+      src: "/images/sectors/manufacturing-automotive.jpg",
     },
     {
       title: "Banking & Financial Services",
       desc: "SBI, HDFC, ICICI • Operations, Branch & Compliance roles",
-      visual: "field-2",
+      src: "/images/sectors/banking-finance.jpg",
     },
     {
       title: "Digital Infrastructure & IT",
       desc: "Infosys, L&T Technology • Cloud, Telemetry & IT Support",
-      visual: "field-3",
+      src: "/images/sectors/digital-infrastructure.jpg",
     },
     {
       title: "Energy & Heavy Engineering",
       desc: "BHEL, NTPC, ONGC, L&T • Power, Plant & Civil Maintenance",
-      visual: "field-2",
+      src: "/images/sectors/energy-engineering.jpg",
     },
   ]
 
@@ -55,12 +56,12 @@ export function RefHero() {
   return (
     <>
       <section className="hero" id="top">
-        {/* 1. Base Layer: Interactive DotField WebGL Canvas */}
+        {/* 1. Base Layer: Interactive DotField WebGL Canvas (Ashoka Blue / Slate) */}
         <div className="absolute inset-0 z-0">
           <DotField
-            gradientFrom="#1e3626"
-            gradientTo="#2e4034"
-            glowColor="#7e9181"
+            gradientFrom="#0f2b48"
+            gradientTo="#1e3a8a"
+            glowColor="#d97706"
             dotRadius={1.2}
             dotSpacing={16}
             pattern="grid"
@@ -69,7 +70,7 @@ export function RefHero() {
             twist={0}
             glowRadius={130}
             glowIntensity={0.4}
-            baseOpacity={0.25}
+            baseOpacity={0.22}
             waveAmplitude={0}
             sparkle={false}
             speed={0.35}
@@ -77,23 +78,23 @@ export function RefHero() {
             holdToZoom={false}
             intro={true}
             lightMode={true}
-            opacity={0.75}
+            opacity={0.7}
           />
         </div>
 
-        {/* 2. Middle Layer: Wavy Ripple WebGL Overlay */}
+        {/* 2. Middle Layer: Wavy Ripple WebGL Overlay (Subtle Gold/Navy) */}
         <WavyRippleBackground
-          waveColor="#6b8270"
+          waveColor="#1e3a8a"
           backgroundColor="transparent"
-          speed={1.0}
-          frequency={16.0}
-          amplitude={0.035}
-          ringSharpness={3.2}
-          maxOpacity={0.28}
+          speed={0.9}
+          frequency={15.0}
+          amplitude={0.03}
+          ringSharpness={3.0}
+          maxOpacity={0.22}
           className="z-[1] pointer-events-none"
         />
 
-        {/* 3. Ambient Drifting Organic Blobs */}
+        {/* 3. Ambient Drifting Blobs */}
         <div className="blob blob--1"></div>
         <div className="blob blob--2"></div>
 
@@ -120,7 +121,7 @@ export function RefHero() {
           {/* Subtitle */}
           <p className="hero__sub">
             The Prime Minister&apos;s Internship Scheme provides 12-month corporate internships with a statutory
-            ₹5,000 monthly stipend and ₹6,000 incidentals grant. Direct DBT transfers with zero fee.
+            ₹5,000 monthly stipend and ₹6,000 incidentals grant. Direct DBT transfers with zero application fee.
           </p>
 
           {/* Dual Pill Action Buttons */}
@@ -144,16 +145,18 @@ export function RefHero() {
           </div>
         </div>
 
-        {/* Infinite Hero Marquee Track */}
+        {/* Infinite Hero Marquee Track with Real Photography */}
         <div className="hero__marquee">
           <div className="marquee-track" id="heroTrack">
             {trackItems.map((item, idx) => (
               <div key={idx} className="mcard">
-                <div
-                  role="img"
-                  data-visual={item.visual}
-                  aria-label={item.title}
-                  className="procedural-visual"
+                <Image
+                  src={item.src}
+                  alt={item.title}
+                  width={340}
+                  height={440}
+                  className="w-full h-full object-cover"
+                  priority={idx < 4}
                 />
                 <div className="mcard__chip">
                   <h4>{item.title}</h4>

@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 import fs from "fs"
 import path from "path"
 import { getLanguageByCode, LOCALES } from "@/lib/languages"
+import initialTranslations from "@/lib/translations.json"
 import { translateWithGemini } from "@/lib/ai/gemini-translate"
+
+const allBundledTranslations = initialTranslations as Record<string, any>
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -21,6 +24,7 @@ export async function POST(req: NextRequest) {
 }
 
 async function handleTranslation(locale: string) {
+  // 1. Validate locale
   if (!LOCALES.includes(locale)) {
     return NextResponse.json(
       { success: false, error: `Invalid locale "${locale}". Supported locales: ${LOCALES.join(", ")}` },
@@ -28,39 +32,9 @@ async function handleTranslation(locale: string) {
     )
   }
 
-  const messagesDir = path.resolve(process.cwd(), "messages")
-  const targetPath = path.join(messagesDir, `${locale}.json`)
-  const enPath = path.join(messagesDir, "en.json")
+  // 2. English baseline dictionary
+  const enDict = allBundledTranslations.en || {}
 
-  // 1. Check if already cached on disk
-  if (fs.existsSync(targetPath)) {
-    try {
-      const cached = JSON.parse(fs.readFileSync(targetPath, "utf8"))
-      return NextResponse.json({
-        success: true,
-        locale,
-        messages: cached,
-        cached: true,
-      })
-    } catch {
-      // If corrupted, re-generate below
-    }
-  }
-
-  // 2. Read English source
-  let enDict: Record<string, any> = {}
-  if (fs.existsSync(enPath)) {
-    enDict = JSON.parse(fs.readFileSync(enPath, "utf8"))
-  } else {
-    // Fallback to translations.json
-    const transPath = path.resolve(process.cwd(), "lib/translations.json")
-    if (fs.existsSync(transPath)) {
-      const full = JSON.parse(fs.readFileSync(transPath, "utf8"))
-      enDict = full.en || {}
-    }
-  }
-
-  // If requesting English itself
   if (locale === "en") {
     return NextResponse.json({
       success: true,
@@ -70,7 +44,39 @@ async function handleTranslation(locale: string) {
     })
   }
 
-  // 3. Generate on-demand using Gemini
+  // 3. Priority A: Check pre-bundled in-memory translation dictionaries (Zero I/O, Sub-1ms)
+  if (allBundledTranslations[locale] && Object.keys(allBundledTranslations[locale]).length > 0) {
+    return NextResponse.json({
+      success: true,
+      locale,
+      messages: allBundledTranslations[locale],
+      cached: true,
+      source: "bundled",
+    })
+  }
+
+  // 4. Priority B: Check messages directory on disk
+  try {
+    const messagesDir = path.resolve(process.cwd(), "messages")
+    const targetPath = path.join(messagesDir, `${locale}.json`)
+    if (fs.existsSync(targetPath)) {
+      const fileContent = fs.readFileSync(targetPath, "utf8")
+      const parsed = JSON.parse(fileContent)
+      if (parsed && Object.keys(parsed).length > 0) {
+        return NextResponse.json({
+          success: true,
+          locale,
+          messages: parsed,
+          cached: true,
+          source: "disk",
+        })
+      }
+    }
+  } catch (diskErr) {
+    console.warn(`[Translate API] Disk lookup skipped for ${locale}:`, diskErr)
+  }
+
+  // 5. Priority C: Attempt dynamic translation via Gemini API if key is present
   try {
     const langMeta = getLanguageByCode(locale)
     const translated = await translateWithGemini(langMeta, enDict)
@@ -80,17 +86,19 @@ async function handleTranslation(locale: string) {
       locale,
       messages: translated,
       cached: false,
+      source: "gemini",
     })
-  } catch (err: any) {
-    console.error(`[Translate API] Failed to auto-translate for ${locale}:`, err.message)
-    return NextResponse.json(
-      {
-        success: false,
-        error: err.message,
-        fallbackLocale: "en",
-        messages: enDict,
-      },
-      { status: 500 }
-    )
+  } catch (geminiErr: any) {
+    console.warn(`[Translate API] Gemini auto-translation unavailable for ${locale} (${geminiErr.message}); serving graceful fallback.`)
+    // 6. Graceful Degradation: Never return 500 to client. Serve English fallback cleanly.
+    return NextResponse.json({
+      success: true,
+      locale,
+      fallbackLocale: "en",
+      messages: enDict,
+      cached: true,
+      source: "fallback",
+      warning: geminiErr.message,
+    })
   }
 }

@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 export function RefStories() {
   const stories = [
     {
@@ -7,7 +9,7 @@ export function RefStories() {
       role: "Mechanical Diploma, Aurangabad",
       title: "Hands-on Automotive Tooling",
       quote: "Joining the automotive assembly line at Tata Motors gave me the shopfloor confidence no textbook could ever teach.",
-      visual: "field-3",
+      src: "/images/candidates/candidate-1.jpg",
       flip: false,
     },
     {
@@ -15,7 +17,7 @@ export function RefStories() {
       role: "B.Com Graduate, Bilaspur",
       title: "Commercial Banking Operations",
       quote: "Working in retail banking operations opened a permanent pathway into commercial finance for a non-metro student like me.",
-      visual: "field-1",
+      src: "/images/candidates/candidate-2.jpg",
       flip: true,
     },
     {
@@ -23,7 +25,7 @@ export function RefStories() {
       role: "BCA Graduate, Gorakhpur",
       title: "Enterprise Systems Support",
       quote: "The eligibility check dispelled my anxiety about premier college bias. I was matched directly to enterprise IT operations in Noida.",
-      visual: "field-2",
+      src: "/images/candidates/candidate-3.jpg",
       flip: false,
     },
     {
@@ -31,7 +33,7 @@ export function RefStories() {
       role: "B.Sc Chemistry, Vadodara",
       title: "Industrial Quality Control",
       quote: "12 months of structured QA/QC laboratory experience with direct monthly DBT stipend straight into my bank account.",
-      visual: "field-3",
+      src: "/images/candidates/candidate-4.jpg",
       flip: true,
     },
     {
@@ -39,7 +41,7 @@ export function RefStories() {
       role: "ITI Machinist, Coimbatore",
       title: "Precision CNC Engineering",
       quote: "Hands-on precision tooling on world-class CNC machinery. The ₹6,000 incidentals grant helped me relocate smoothly.",
-      visual: "field-1",
+      src: "/images/candidates/candidate-5.jpg",
       flip: false,
     },
     {
@@ -47,7 +49,7 @@ export function RefStories() {
       role: "B.A. Economics, Siliguri",
       title: "Supply-Chain Logistics",
       quote: "Managing supply-chain documentation with a leading national logistics PSU. The PM scheme made industry accessible to Tier-3 youth.",
-      visual: "field-2",
+      src: "/images/candidates/candidate-6.jpg",
       flip: true,
     },
   ]
@@ -67,11 +69,12 @@ export function RefStories() {
           {stories.map((story, idx) => (
             <div key={idx} className={`story ${story.flip ? "story--flip" : ""}`}>
               <div className="story__photo">
-                <div
-                  role="img"
-                  data-visual={story.visual}
-                  aria-label={story.name}
-                  className="procedural-visual"
+                <Image
+                  src={story.src}
+                  alt={story.name}
+                  width={380}
+                  height={250}
+                  className="w-full h-full object-cover"
                 />
                 <div className="story__tag">
                   <b>{story.name}</b>

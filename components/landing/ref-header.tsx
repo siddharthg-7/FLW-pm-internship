@@ -4,12 +4,13 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { SchemeLogo } from "@/components/ui/scheme-logo"
 import { useLanguage } from "@/hooks/use-language"
 import { LOCALES } from "@/lib/languages"
 import { getCurrentUserAction } from "@/features/authentication/actions/login"
 import { logoutAction } from "@/features/authentication/actions/logout"
 import { toast } from "sonner"
-import { Sparkles, Bookmark, User, LogOut } from "lucide-react"
+import { Sparkles, Bookmark, LogOut } from "lucide-react"
 
 interface HeaderUser {
   id: string
@@ -19,7 +20,7 @@ interface HeaderUser {
 }
 
 export function RefHeader() {
-  const { t, language } = useLanguage()
+  const { language } = useLanguage()
   const pathname = usePathname()
   const router = useRouter()
   const [scrolled, setScrolled] = useState(false)
@@ -70,17 +71,9 @@ export function RefHeader() {
     <>
       <header className={`header ${scrolled ? "scrolled" : ""}`} id="header">
         <div className="wrap header__inner">
-          {/* Brand */}
-          <Link href={getLocalizedHref("/")} className="brand">
-            <span className="brand__glyph">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </span>
-            <span className="brand__name">PM Internship</span>
+          {/* Professional Scheme Logo */}
+          <Link href={getLocalizedHref("/")} className="hover:opacity-95 transition-opacity">
+            <SchemeLogo />
           </Link>
 
           {/* Desktop Navigation */}
@@ -103,7 +96,7 @@ export function RefHeader() {
               </>
             )}
             {currentUser?.role === "ADMIN" && (
-              <Link href="/admin" className="font-semibold text-rose-800">
+              <Link href="/admin" className="font-semibold text-rose-700">
                 Admin Portal
               </Link>
             )}
@@ -117,7 +110,7 @@ export function RefHeader() {
 
             {currentUser ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex text-xs font-semibold px-2.5 py-1 rounded-full bg-[#1e3626]/10 text-[#1e3626]">
+                <span className="hidden sm:inline-flex text-xs font-semibold px-2.5 py-1 rounded-full bg-[#0f2b48]/10 text-[#0f2b48]">
                   {currentUser.fullName || currentUser.email.split("@")[0]}
                 </span>
                 <button
@@ -125,7 +118,7 @@ export function RefHeader() {
                   className="pill pill--ghost !py-1.5 !px-3 !text-xs"
                   title="Sign Out"
                 >
-                  <LogOut className="w-3.5 h-3.5 text-[#1e3626]" />
+                  <LogOut className="w-3.5 h-3.5 text-[#0f2b48]" />
                   <span className="hidden md:inline">Sign Out</span>
                 </button>
               </div>

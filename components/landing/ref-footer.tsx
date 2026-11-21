@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { SchemeLogo } from "@/components/ui/scheme-logo"
 
 export function RefFooter() {
   const scrollToForm = () => {
@@ -12,25 +13,17 @@ export function RefFooter() {
     <footer className="footer">
       <div className="wrap">
         <div className="footer__top">
-          {/* Brand & Mandate */}
+          {/* Professional Scheme Logo & Mandate */}
           <div className="footer__brand">
-            <div className="brand">
-              <span className="brand__glyph">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </span>
-              <span className="brand__name">PM Internship</span>
-            </div>
+            <Link href="/" className="inline-block mb-3 hover:opacity-95 transition-opacity">
+              <SchemeLogo lightMode={true} />
+            </Link>
             <p>
               Authoritative discovery, provenance verification, and deterministic pre-eligibility engine for the Prime Minister&apos;s Internship Scheme.
             </p>
-            <button onClick={scrollToForm} className="pill pill--moss">
+            <button onClick={scrollToForm} className="pill pill--moss !bg-[#1e3a8a] !text-white hover:!bg-[#172554]">
               <span>Find Vacancies</span>
-              <span className="ico">
+              <span className="ico !bg-white/10 !text-white">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>

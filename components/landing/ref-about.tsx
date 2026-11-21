@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 export function RefAbout() {
   const scrollToFaq = () => {
     const el = document.getElementById("faq")
@@ -35,17 +37,36 @@ export function RefAbout() {
             <div className="about__frame">
               <span className="about__chip about__chip--tl">100% Free Scheme</span>
               <span className="about__chip about__chip--tr">Aadhaar e-KYC</span>
-              <div
-                role="img"
-                data-visual="field-2"
-                aria-label="National PM Internship Infrastructure"
-                className="procedural-visual"
+              <Image
+                src="/images/about/about-main.jpg"
+                alt="National PM Internship Infrastructure"
+                width={560}
+                height={340}
+                className="w-full h-[320px] object-cover rounded-[var(--r-md)]"
               />
             </div>
             <div className="about__thumbs">
-              <div role="img" data-visual="field-3" aria-label="Manufacturing" className="procedural-visual" />
-              <div role="img" data-visual="field-1" aria-label="Digital Telemetry" className="procedural-visual" />
-              <div role="img" data-visual="field-2" aria-label="Operations" className="procedural-visual" />
+              <Image
+                src="/images/about/thumb-factory.jpg"
+                alt="Manufacturing"
+                width={180}
+                height={100}
+                className="h-[96px] w-full object-cover rounded-[var(--r-sm)] border border-[var(--hair)]"
+              />
+              <Image
+                src="/images/about/thumb-lab.jpg"
+                alt="Research & Testing"
+                width={180}
+                height={100}
+                className="h-[96px] w-full object-cover rounded-[var(--r-sm)] border border-[var(--hair)]"
+              />
+              <Image
+                src="/images/about/thumb-office.jpg"
+                alt="Corporate Operations"
+                width={180}
+                height={100}
+                className="h-[96px] w-full object-cover rounded-[var(--r-sm)] border border-[var(--hair)]"
+              />
             </div>
           </div>
         </div>

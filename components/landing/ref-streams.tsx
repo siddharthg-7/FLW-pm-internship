@@ -1,11 +1,13 @@
 "use client"
 
+import Image from "next/image"
+
 export function RefStreams() {
   const pillars = [
     {
       title: "Polytechnic & ITI Cadre",
       desc: "Hands-on shopfloor engineering, precision tooling, automotive assembly, and industrial automation with India's manufacturing leaders like Tata Motors and Maruti Suzuki.",
-      visual: "field-2",
+      src: "/images/pillars/pillar-polytechnic.jpg",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
@@ -15,7 +17,7 @@ export function RefStreams() {
     {
       title: "Commerce & Arts Graduates",
       desc: "Real-world corporate operations in retail banking, branch management, supply-chain logistics, and public sector administrative CSR programs across SBI, HDFC, and PSUs.",
-      visual: "field-3",
+      src: "/images/pillars/pillar-commerce.jpg",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect width="20" height="14" x="2" y="7" rx="2" />
@@ -26,7 +28,7 @@ export function RefStreams() {
     {
       title: "Technical & BCA Streams",
       desc: "Digital infrastructure maintenance, database operations, cloud telemetry, and enterprise software support across corporate technology and telecommunications hubs.",
-      visual: "field-1",
+      src: "/images/pillars/pillar-technical.jpg",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect width="20" height="16" x="2" y="4" rx="2" />
@@ -57,11 +59,12 @@ export function RefStreams() {
               <h3>{pillar.title}</h3>
               <p>{pillar.desc}</p>
               <div className="scard__img">
-                <div
-                  role="img"
-                  data-visual={pillar.visual}
-                  aria-label={pillar.title}
-                  className="procedural-visual"
+                <Image
+                  src={pillar.src}
+                  alt={pillar.title}
+                  width={380}
+                  height={220}
+                  className="w-full h-full object-cover"
                 />
               </div>
             </article>
