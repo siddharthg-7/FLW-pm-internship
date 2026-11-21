@@ -38,9 +38,13 @@ export function RefHeader() {
 
   useEffect(() => {
     let isMounted = true
-    getCurrentUserAction().then((user) => {
-      if (isMounted) setCurrentUser(user)
-    })
+    getCurrentUserAction()
+      .then((user) => {
+        if (isMounted) setCurrentUser(user)
+      })
+      .catch((err) => {
+        console.warn("[RefHeader] Could not fetch current user session:", err)
+      })
     return () => {
       isMounted = false
     }

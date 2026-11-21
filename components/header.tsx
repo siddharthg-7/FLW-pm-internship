@@ -29,9 +29,13 @@ export function Header() {
 
   useEffect(() => {
     let isMounted = true
-    getCurrentUserAction().then((user) => {
-      if (isMounted) setCurrentUser(user)
-    })
+    getCurrentUserAction()
+      .then((user) => {
+        if (isMounted) setCurrentUser(user)
+      })
+      .catch((err) => {
+        console.warn("[Header] Could not fetch current user session:", err)
+      })
     return () => {
       isMounted = false
     }

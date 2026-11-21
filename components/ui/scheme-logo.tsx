@@ -8,6 +8,23 @@ interface SchemeLogoProps {
   lightMode?: boolean
 }
 
+// 12 Double-Spoke Symmetry (representing 24 spokes of Ashoka Chakra)
+// Fixed precision constants to guarantee identical SSR & client hydration output
+const ASHOKA_SPOKES = [
+  { deg: 0, x2: "29", y2: "16" },
+  { deg: 30, x2: "27.26", y2: "22.5" },
+  { deg: 60, x2: "22.5", y2: "27.26" },
+  { deg: 90, x2: "16", y2: "29" },
+  { deg: 120, x2: "9.5", y2: "27.26" },
+  { deg: 150, x2: "4.74", y2: "22.5" },
+  { deg: 180, x2: "3", y2: "16" },
+  { deg: 210, x2: "4.74", y2: "9.5" },
+  { deg: 240, x2: "9.5", y2: "4.74" },
+  { deg: 270, x2: "16", y2: "3" },
+  { deg: 300, x2: "22.5", y2: "4.74" },
+  { deg: 330, x2: "27.26", y2: "9.5" },
+]
+
 export function SchemeLogo({ className = "", showTagline = true, lightMode = false }: SchemeLogoProps) {
   const primaryNavy = lightMode ? "#ffffff" : "#0f2b48"
   const saffronGold = "#d97706"
@@ -41,13 +58,13 @@ export function SchemeLogo({ className = "", showTagline = true, lightMode = fal
               <circle cx="16" cy="16" r="14.2" strokeWidth="0.8" stroke="#d97706" strokeDasharray="1.5 1.5" />
 
               {/* 12 Double-Spoke Symmetry (representing 24 spokes of Ashoka Chakra) */}
-              {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+              {ASHOKA_SPOKES.map((spoke) => (
                 <line
-                  key={deg}
+                  key={spoke.deg}
                   x1="16"
                   y1="16"
-                  x2={16 + 13 * Math.cos((deg * Math.PI) / 180)}
-                  y2={16 + 13 * Math.sin((deg * Math.PI) / 180)}
+                  x2={spoke.x2}
+                  y2={spoke.y2}
                   strokeWidth="1.1"
                   stroke="#1e3a8a"
                 />
