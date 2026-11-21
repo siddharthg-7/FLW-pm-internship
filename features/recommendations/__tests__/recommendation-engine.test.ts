@@ -363,7 +363,11 @@ describe("Recommendation Engine & Eligibility Suite", () => {
       education: "B.Tech Computer Science",
     }
 
-    const res = RecommendationService.getRecommendations(profile, [intNoDeadline, intWithDeadline])
+    const res = RecommendationService.getRecommendations(
+      profile,
+      [intNoDeadline, intWithDeadline],
+      { referenceDate: "2026-11-01" },
+    )
     expect(res.eligible[0].id).toBe("a-deadline")
     expect(res.eligible[1].id).toBe("b-nodeadline")
   })
