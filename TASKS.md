@@ -1,6 +1,6 @@
 # TASKS.md — Implementation Backlog
-> Checkpoint Stage: Stage 1 Completed | Stage 2 Completed (Awaiting Approval) | Stage 3 Ready  
-> Last updated: 2026-11-21  
+> Checkpoint Stage: Stage 1 Completed | Stage 2 Completed | Stage 3 Completed | Stage 4 Ready  
+> Last updated: 2026-11-24  
 
 ---
 
@@ -40,15 +40,27 @@
 
 ---
 
-## 🔬 Stage 3: Open-Source Research Backlog (UPCOMING)
+## 🔬 Stage 3: Open-Source Research Backlog (COMPLETED)
+> See full specification in [`docs/STAGE_3_OPEN_SOURCE_RESEARCH.md`](file:///c:/project-self-1/FLW-pm-internship/docs/STAGE_3_OPEN_SOURCE_RESEARCH.md).
 
-- [ ] **Task 3.1 — Resend SDK / Nodemailer Evaluation**:
-  * Evaluate reliable email dispatch libraries for 6-digit cryptographic OTP password reset.
-- [ ] **Task 3.2 — HeroUI v3 & React Aria Components Integration**:
-  * Leverage installed HeroUI v3 agent skills and MCP tools to evaluate accessible compound UI components (Card, Select, Modal, Tabs) for the student dashboard.
-- [ ] **Task 3.3 — Client/Server Search & Filtering Performance**:
-  * Evaluate client-side faceted filtering libraries (e.g. Fuse.js or minisearch vs. direct database query indexing) for instantaneous sub-50ms browsing across 500+ listings.
-- [ ] **Task 3.4 — Zod Schema Validation & DPDP Compliance**:
-  * Audit student registration, profile updates, and admin internship forms against strict Zod runtime validation schemas.
-- [ ] **Task 3.5 — Stage 3 Technology Decision Matrix**:
-  * Compile formal open-source research report with license, advantages, limitations, and architectural fit before implementation.
+- [x] **Task 3.1 — Resend SDK / Nodemailer Evaluation**:
+  * Benchmarked SMTP socket vs. HTTPS REST API dispatch for 6-digit cryptographic OTP tokens; retained test console transport with production adapter interface.
+- [x] **Task 3.2 — HeroUI v3 & React Aria Components Integration**:
+  * Evaluated accessible compound UI components (Card, Select, Modal, Tabs) and resolved SSR hydration vulnerabilities.
+- [x] **Task 3.3 — Client/Server Search & Filtering Performance**:
+  * Benchmarked in-memory client filtering (< 20ms) vs. repeated database queries (120–350ms); designed hybrid single-fetch cache pattern.
+- [x] **Task 3.4 — Zod Schema Validation & DPDP Compliance**:
+  * Formalized Digital Personal Data Protection (DPDP Act 2023) standards: masked Aadhaar (`XXXX-XXXX-9821`), age boundaries, and immutable audit logs.
+- [x] **Task 3.5 — Stage 3 Technology Decision Matrix**:
+  * Compiled formal technology evaluation report in `docs/STAGE_3_OPEN_SOURCE_RESEARCH.md`.
+
+---
+
+## 🚀 Stage 4: Implementation & Polish (UPCOMING)
+
+- [ ] **Task 4.1 — HeroUI v3 Compound Components Integration**:
+  * Implement accessible opportunity cards and filters across the student dashboard and search views.
+- [ ] **Task 4.2 — Pre-Flight Official Portal Checklist Modal**:
+  * Display a pre-application checklist verifying Aadhaar linkage, bank DBT readiness, and required documents before redirecting to `pminternship.mca.gov.in`.
+- [ ] **Task 4.3 — DPDP Masked Data & Student Profile Controls**:
+  * Implement explicit data minimization and privacy badges across student registration and profile views.

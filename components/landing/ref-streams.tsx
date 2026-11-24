@@ -41,7 +41,7 @@ export function RefStreams() {
   return (
     <section className="section care" id="streams">
       <div className="wrap">
-        <div className="section__head">
+        <div className="section__head reveal">
           <span className="eyebrow">Statutory Scheme Pillars</span>
           <h2>Direct Pathways Tailored for Your Qualification</h2>
           <p>
@@ -52,7 +52,7 @@ export function RefStreams() {
 
         <div className="care__grid">
           {pillars.map((pillar, idx) => (
-            <article key={idx} className="scard">
+            <article key={idx} className="scard reveal">
               <div className="scard__ico">
                 {pillar.icon}
               </div>

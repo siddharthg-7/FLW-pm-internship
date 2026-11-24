@@ -12,7 +12,7 @@ export function RefAbout() {
     <section className="section about" id="about">
       <div className="wrap">
         <div className="about__grid">
-          <div className="about__copy">
+          <div className="about__copy reveal-l">
             <span className="badge">✶ Direct Benefit Transfer (DBT)</span>
             <h2>National Industry Experience with Complete Transparency</h2>
             <p>
@@ -33,7 +33,7 @@ export function RefAbout() {
             </button>
           </div>
 
-          <div className="about__media">
+          <div className="about__media reveal-r">
             <div className="about__frame">
               <span className="about__chip about__chip--tl">100% Free Scheme</span>
               <span className="about__chip about__chip--tr">Aadhaar e-KYC</span>

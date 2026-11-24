@@ -1219,4 +1219,41 @@
 	html {
 		scroll-behavior: auto;
 	}
+	.reveal,
+	.reveal-l,
+	.reveal-r {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
+}
+
+/* Scroll Reveal Fluid Entrance Animations */
+.reveal {
+	opacity: 0;
+	transform: translateY(28px);
+	transition:
+		opacity 0.85s var(--ease),
+		transform 0.85s var(--ease);
+	will-change: opacity, transform;
+}
+.reveal-l {
+	opacity: 0;
+	transform: translateX(-36px);
+	transition:
+		opacity 0.9s var(--ease),
+		transform 0.9s var(--ease);
+	will-change: opacity, transform;
+}
+.reveal-r {
+	opacity: 0;
+	transform: translateX(36px);
+	transition:
+		opacity 0.9s var(--ease),
+		transform 0.9s var(--ease);
+	will-change: opacity, transform;
+}
+.is-visible {
+	opacity: 1 !important;
+	transform: none !important;
 }

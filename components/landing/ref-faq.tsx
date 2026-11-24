@@ -31,7 +31,7 @@ export function RefFaq() {
   return (
     <section className="section" id="faq">
       <div className="wrap faq__grid">
-        <div className="faq__intro">
+        <div className="faq__intro reveal-l">
           <h2>Common Questions About the Scheme</h2>
           <p>
             Clear, authoritative answers regarding eligibility criteria, DBT disbursement, and statutory rules.
@@ -64,7 +64,7 @@ export function RefFaq() {
           </div>
         </div>
 
-        <div className="faq__list">
+        <div className="faq__list reveal-r">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx
             return (

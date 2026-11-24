@@ -16,6 +16,7 @@ import { ResultsSection } from "@/components/results-section"
 import { InternshipFilter } from "@/components/internship-filter"
 import { useRecommendations } from "@/hooks/use-recommendations"
 import { useLanguage } from "@/hooks/use-language"
+import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { ArrowLeft, Sparkles, Filter } from "lucide-react"
 import type { RecommendationProfile } from "@/features/recommendations/types"
 import type { InternshipFilterState } from "@/features/internships/types"
@@ -42,6 +43,9 @@ export default function HomePage() {
     eligibility: [],
     sortBy: "relevance",
   })
+
+  // Trigger fluid editorial scroll reveal observer across landing sections
+  useScrollReveal([showResults])
 
   const handleFormSubmit = async (data: RecommendationProfile) => {
     await getRecommendations(data)
@@ -103,7 +107,7 @@ export default function HomePage() {
           {/* 9. Live Opportunity Discovery & Pre-Check Module */}
           <section className="section" id="internship-form">
             <div className="wrap contact__grid">
-              <div className="contact__copy">
+              <div className="contact__copy reveal-l">
                 <span className="eyebrow">Deterministic Matching</span>
                 <h2>Discover Verified Opportunities Near You</h2>
                 <p>
@@ -123,7 +127,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-[var(--r-lg)] border border-[var(--hair)] shadow-sm">
+              <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-[var(--r-lg)] border border-[var(--hair)] shadow-sm reveal-r">
                 <InternshipForm onSubmit={handleFormSubmit} loading={loading} />
               </div>
             </div>

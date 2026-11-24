@@ -60,7 +60,7 @@ export function RefPackages() {
   return (
     <section className="section" id="packages">
       <div className="wrap">
-        <div className="section__head">
+        <div className="section__head reveal">
           <span className="eyebrow">Tailored Streams</span>
           <h2>Statutory Candidate Allocations</h2>
           <p>
@@ -70,7 +70,7 @@ export function RefPackages() {
 
         <div className="pkg__grid">
           {/* Active Detail Column */}
-          <div className="pkg__detail">
+          <div className="pkg__detail reveal-l">
             <div>
               <h3>{current.title}</h3>
               <div className="pkg__features">
@@ -96,7 +96,7 @@ export function RefPackages() {
           </div>
 
           {/* Selectable Streams Column */}
-          <div className="pkg__plans">
+          <div className="pkg__plans reveal-r">
             <div
               className={`plan ${activePlan === "vocational" ? "active" : ""}`}
               onClick={() => setActivePlan("vocational")}

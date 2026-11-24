@@ -30,7 +30,7 @@ export function RefJourney() {
   return (
     <section className="section journey" id="journey">
       <div className="wrap">
-        <div className="section__head">
+        <div className="section__head reveal">
           <span className="eyebrow">The Path to Opportunity</span>
           <h2>A 3-Step Journey Designed with Zero Friction</h2>
           <p>
@@ -41,12 +41,12 @@ export function RefJourney() {
         <div className="journey__stack">
           {steps.map((item, idx) => (
             <article key={idx} className={`jcard ${item.rev ? "jcard--rev" : ""}`}>
-              <div className="jcard__text">
+              <div className={`jcard__text ${item.rev ? "reveal-r" : "reveal-l"}`}>
                 <span className="eyebrow">{item.step}</span>
                 <h3>{item.title}</h3>
                 <p>{item.desc}</p>
               </div>
-              <div className="jcard__img">
+              <div className={`jcard__img ${item.rev ? "reveal-l" : "reveal-r"}`}>
                 <Image
                   src={item.src}
                   alt={item.title}

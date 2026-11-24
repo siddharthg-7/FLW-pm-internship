@@ -57,7 +57,7 @@ export function RefStories() {
   return (
     <section className="section stories" id="stories">
       <div className="wrap">
-        <div className="section__head">
+        <div className="section__head reveal">
           <span className="eyebrow">Candidate Aspirations</span>
           <h2>Transforming Ambition into Industry Stature</h2>
           <p>
@@ -67,7 +67,7 @@ export function RefStories() {
 
         <div className="stories__grid">
           {stories.map((story, idx) => (
-            <div key={idx} className={`story ${story.flip ? "story--flip" : ""}`}>
+            <div key={idx} className={`story ${story.flip ? "story--flip" : ""} reveal`}>
               <div className="story__photo">
                 <Image
                   src={story.src}
