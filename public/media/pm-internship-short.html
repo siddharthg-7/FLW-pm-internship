@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Internship Scheme — Animated Short</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b1320;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+    gap: 12px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #132036;
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 16px;
+    border-radius: 14px;
+    max-width: 720px;
+    width: 100%;
+  }
+  button, label.btn {
+    background: #1e3a8a;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover, label.btn:hover { background: #2563eb; }
+  button:active { transform: scale(0.97); }
+  button.primary { background: #d97706; border-color: #fbbf24; color: #0f172a; }
+  button.primary:hover { background: #f59e0b; }
+  button.save { background: #047857; border-color: #34d399; }
+  button.save:hover { background: #059669; }
+  label.chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #cbd5e1;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  input[type="file"] { display: none; }
+  .status {
+    font-size: 13px;
+    color: #94a3b8;
+    text-align: center;
+    min-height: 20px;
+  }
+  .status strong { color: #fbbf24; }
+  .stage-wrap {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 9 / 16;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    border: 2px solid rgba(255,255,255,0.14);
+    background: #000;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <label class="btn">
+    Choose voice file
+    <input type="file" id="voiceInput" accept=".mp3,.wav,.m4a,audio/*">
+  </label>
+  <label class="chk">
+    <input type="checkbox" id="ttsToggle" checked>
+    Speak Voiceover (TTS)
+  </label>
+  <button id="playBtn" class="primary">Play</button>
+  <button id="saveBtn" class="save">Save video</button>
+</div>
+
+<div class="status" id="timingStatus">Timing: estimated from text (150 WPM)</div>
+<div class="status" id="actionStatus">Ready (text timing). Optionally choose a voice file, or press Play / Save video.</div>
+
+<div class="stage-wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+</div>
+
+<script>
+(() => {
+  const SCRIPT = "Ramesh graduated from a rural polytechnic, ready to build India's future. Instead, sketchy job boards buried him in fake fees and spam! Then he found the PM Internship Scheme, built for non-premier youth. One deterministic check verified his age, income, and diploma in seconds. Zero fees, five thousand monthly via DBT, and top corporate shopfloors! Real opportunity, guaranteed.";
+
+  // --- 1. DUAL-MODE TIMING ENGINE ---
+  const RAW_CHUNKS = [];
+  {
+    const re = /[^,.?!:;]+[,.?!:;]?/g;
+    let m;
+    while ((m = re.exec(SCRIPT)) !== null) {
+      const txt = m[0].trim();
+      if (!txt) continue;
+      const punctMatch = txt.match(/[,.?!:;]$/);
+      const punct = punctMatch ? punctMatch[0] : "";
+      const clean = punct ? txt.slice(0, -1).trim() : txt;
+      const words = clean.split(/\s+/).filter(Boolean);
+      let letters = 0;
+      for (const ch of clean) {
+        if (/[0-9]/.test(ch)) letters += 3;
+        else if (/[a-zA-Z]/.test(ch)) letters += 1;
+      }
+      RAW_CHUNKS.push({
+        index: RAW_CHUNKS.length,
+        text: txt,
+        clean,
+        punct,
+        words,
+        weight: letters + words.length
+      });
+    }
+  }
+
+  let WORDS = []; // { word, clean, start, end, chunkIndex, sceneIndex }
+  let CHUNK_TIMES = []; // { start, end, text }
+  window.DURATION = 0;
+
+  // Map chunk index to scene index (0..5)
+  function chunkToScene(ci) {
+    if (ci <= 1) return 0; // Scene 1: Rural Polytechnic
+    if (ci <= 3) return 1; // Scene 2: Spam Avalanche
+    if (ci <= 5) return 2; // Scene 3: Sovereign Portal
+    if (ci <= 8) return 3; // Scene 4: Eligibility Scanner
+    if (ci <= 11) return 4; // Scene 5: Corporate Shopfloor
+    return 5; // Scene 6: Triumphant Finale
+  }
+
+  function spreadWords(chunkList, tStart, tEnd) {
+    const allWords = [];
+    for (const c of chunkList) {
+      for (const w of c.words) {
+        const cleanW = w.replace(/[^a-zA-Z0-9']/g, "");
+        let len = 0;
+        for (const ch of cleanW) len += /[0-9]/.test(ch) ? 3 : 1;
+        allWords.push({ word: w, clean: cleanW, weight: len + 1, chunkIndex: c.index, sceneIndex: chunkToScene(c.index) });
+      }
+    }
+    const totalW = allWords.reduce((s, a) => s + a.weight, 0) || 1;
+    let cur = tStart;
+    const span = Math.max(0.05, tEnd - tStart);
+    for (const item of allWords) {
+      const dur = (item.weight / totalW) * span;
+      WORDS.push({ ...item, start: cur, end: cur + dur });
+      cur += dur;
+    }
+  }
+
+  function buildEstimatedTiming() {
+    WORDS = [];
+    CHUNK_TIMES = [];
+    const totalWords = RAW_CHUNKS.reduce((s, c) => s + c.words.length, 0);
+    const totalSpeakSec = (totalWords / 150) * 60;
+    const totalWeight = RAW_CHUNKS.reduce((s, c) => s + c.weight, 0) || 1;
+    let t = 0.25;
+    for (const c of RAW_CHUNKS) {
+      const speakDur = (c.weight / totalWeight) * totalSpeakSec;
+      const pause = c.punct === "," || c.punct === ";" || c.punct === ":" ? 0.35 : c.punct ? 0.6 : 0.2;
+      const cStart = t;
+      const cEnd = t + speakDur;
+      spreadWords([c], cStart, cEnd);
+      CHUNK_TIMES.push({ start: cStart, end: cEnd, text: c.text });
+      t = cEnd + pause;
+    }
+    window.DURATION = t + 0.8;
+  }
+
+  function alignVoiceTiming(audioBuffer) {
+    const sr = audioBuffer.sampleRate;
+    const data = audioBuffer.getChannelData(0);
+    const winSamples = Math.floor(sr * 0.02); // 20ms windows
+    const thresh = Math.pow(10, -35 / 20); // -35 dB
+    const minPauseWin = Math.ceil(0.25 / 0.02);
+
+    const isQuiet = [];
+    for (let i = 0; i < data.length; i += winSamples) {
+      let sum = 0;
+      const end = Math.min(data.length, i + winSamples);
+      for (let j = i; j < end; j++) sum += data[j] * data[j];
+      const rms = Math.sqrt(sum / Math.max(1, end - i));
+      isQuiet.push(rms < thresh);
+    }
+
+    // Find stretches between pauses >= 0.25s
+    const stretches = [];
+    let inSpeech = false;
+    let sStart = 0;
+    let quietRun = 0;
+    for (let i = 0; i < isQuiet.length; i++) {
+      if (!isQuiet[i]) {
+        if (!inSpeech) {
+          inSpeech = true;
+          sStart = i * 0.02;
+        }
+        quietRun = 0;
+      } else if (inSpeech) {
+        quietRun++;
+        if (quietRun >= minPauseWin) {
+          const sEnd = (i - quietRun + 1) * 0.02;
+          if (sEnd - sStart > 0.08) stretches.push({ start: sStart, end: sEnd, dur: sEnd - sStart });
+          inSpeech = false;
+          quietRun = 0;
+        }
+      }
+    }
+    if (inSpeech) {
+      const sEnd = audioBuffer.duration;
+      if (sEnd - sStart > 0.08) stretches.push({ start: sStart, end: sEnd, dur: sEnd - sStart });
+    }
+
+    if (stretches.length === 0) {
+      buildEstimatedTiming();
+      window.DURATION = audioBuffer.duration;
+      return;
+    }
+
+    const totalW = RAW_CHUNKS.reduce((s, c) => s + c.weight, 0);
+    const totalS = stretches.reduce((s, st) => s + st.dur, 0) || 1;
+    const avgRate = totalW / totalS;
+
+    // DP alignment: C chunks to M stretches
+    const C = RAW_CHUNKS.length;
+    const M = stretches.length;
+    const dp = Array.from({ length: C + 1 }, () => Array(M + 1).fill(Infinity));
+    const back = Array.from({ length: C + 1 }, () => Array(M + 1).fill(null));
+    dp[0][0] = 0;
+
+    for (let i = 0; i <= C; i++) {
+      for (let j = 0; j <= M; j++) {
+        if (!isFinite(dp[i][j])) continue;
+        // 1..4 chunks into 1 stretch
+        if (j < M) {
+          let wSum = 0;
+          for (let dc = 1; dc <= 4 && i + dc <= C; dc++) {
+            wSum += RAW_CHUNKS[i + dc - 1].weight;
+            const dur = stretches[j].dur;
+            const rate = wSum / dur;
+            const cost = Math.abs(Math.log(Math.max(0.01, rate / avgRate))) * dur;
+            if (dp[i][j] + cost < dp[i + dc][j + 1]) {
+              dp[i + dc][j + 1] = dp[i][j] + cost;
+              back[i + dc][j + 1] = { pi: i, pj: j };
+            }
+          }
+        }
+        // 1 chunk across 1..3 stretches
+        if (i < C) {
+          let dSum = 0;
+          for (let ds = 1; ds <= 3 && j + ds <= M; ds++) {
+            dSum += stretches[j + ds - 1].dur;
+            const rate = RAW_CHUNKS[i].weight / dSum;
+            const cost = Math.abs(Math.log(Math.max(0.01, rate / avgRate))) * dSum;
+            if (dp[i][j] + cost < dp[i + 1][j + ds]) {
+              dp[i + 1][j + ds] = dp[i][j] + cost;
+              back[i + 1][j + ds] = { pi: i, pj: j };
+            }
+          }
+        }
+      }
+    }
+
+    // Fallback if exact end unreachable
+    let bestI = C, bestJ = M;
+    if (!isFinite(dp[C][M])) {
+      buildEstimatedTiming();
+      const scale = audioBuffer.duration / window.DURATION;
+      WORDS.forEach(w => { w.start *= scale; w.end *= scale; });
+      CHUNK_TIMES.forEach(ct => { ct.start *= scale; ct.end *= scale; });
+      window.DURATION = audioBuffer.duration;
+      return;
+    }
+
+    const steps = [];
+    let ci = bestI, cj = bestJ;
+    while (ci > 0 || cj > 0) {
+      const prev = back[ci][cj];
+      steps.push({ c0: prev.pi, c1: ci, s0: prev.pj, s1: cj });
+      ci = prev.pi;
+      cj = prev.pj;
+    }
+    steps.reverse();
+
+    WORDS = [];
+    CHUNK_TIMES = [];
+    for (const st of steps) {
+      const subChunks = RAW_CHUNKS.slice(st.c0, st.c1);
+      const tStart = stretches[st.s0].start;
+      const tEnd = stretches[st.s1 - 1].end;
+      spreadWords(subChunks, tStart, tEnd);
+      for (const c of subChunks) {
+        const cw = WORDS.filter(w => w.chunkIndex === c.index);
+        CHUNK_TIMES[c.index] = {
+          start: cw.length ? cw[0].start : tStart,
+          end: cw.length ? cw[cw.length - 1].end : tEnd,
+          text: c.text
+        };
+      }
+    }
+    window.DURATION = audioBuffer.duration;
+  }
+
+  buildEstimatedTiming();
+
+  function wordTime(matchStr, fallback = 0) {
+    const found = WORDS.find(w => w.clean.toLowerCase() === matchStr.toLowerCase());
+    return found ? found.start : fallback;
+  }
+
+  function sceneRange(sceneIdx) {
+    const sw = WORDS.filter(w => w.sceneIndex === sceneIdx);
+    if (!sw.length) return { start: 0, end: window.DURATION };
+    const nextW = WORDS.find(w => w.sceneIndex > sceneIdx);
+    const end = nextW ? nextW.start : window.DURATION;
+    const prevW = WORDS.filter(w => w.sceneIndex < sceneIdx);
+    const start = sceneIdx === 0 ? 0 : sw[0].start;
+    return { start, end };
+  }
+
+  // --- 2. DETERMINISTIC PRNG & MATH HELPERS ---
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
+  const easeOutBack = (t) => { const x = clamp(t, 0, 1) - 1; return 1 + 2.7 * x * x * x + 1.7 * x * x; };
+  function hash(n) {
+    let x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  // --- 3. WEBAUDIO SFX ENGINE (12 LAYERED EFFECTS) ---
+  window.scheduleSfx = function(audioCtx, destination, startTime) {
+    function makeNoiseBuf(dur) {
+      const len = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = hash(i * 0.73) * 2 - 1;
+      return buf;
+    }
+
+    function playTone(t, freq0, freq1, dur, type, gainPeak) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq0, t);
+      if (freq1 !== freq0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq1), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainPeak, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    function playNoise(t, dur, filterType, freq0, freq1, q, gainPeak) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = makeNoiseBuf(dur + 0.05);
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = filterType;
+      flt.frequency.setValueAtTime(freq0, t);
+      if (freq1 !== freq0) flt.frequency.exponentialRampToValueAtTime(Math.max(40, freq1), t + dur);
+      flt.Q.value = q;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainPeak, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(destination);
+      src.start(t);
+      src.stop(t + dur + 0.02);
+    }
+
+    // 1. Footsteps on "graduated"
+    const tStep = startTime + wordTime("graduated");
+    for (let i = 0; i < 3; i++) {
+      playTone(tStep + i * 0.35, 110, 48, 0.09, "triangle", 0.18);
+      playNoise(tStep + i * 0.35, 0.07, "lowpass", 600, 180, 1, 0.14);
+    }
+    // 2. Sparkle chime on "future"
+    const tFuture = startTime + wordTime("future");
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(tFuture + i * 0.05, f, f, 0.45, "sine", 0.12));
+    // 3. Record scratch / glitch on "Instead"
+    const tInstead = startTime + wordTime("Instead");
+    playTone(tInstead, 480, 85, 0.28, "sawtooth", 0.22);
+    playNoise(tInstead, 0.25, "bandpass", 1800, 400, 3, 0.25);
+    // 4. Heavy paper avalanche on "buried"
+    const tBuried = startTime + wordTime("buried");
+    playTone(tBuried, 130, 38, 0.42, "triangle", 0.35);
+    playNoise(tBuried, 0.48, "bandpass", 1400, 350, 1.2, 0.32);
+    // 5. Scam alarm buzz on "spam"
+    const tSpam = startTime + wordTime("spam");
+    playTone(tSpam, 185, 165, 0.32, "sawtooth", 0.16);
+    playTone(tSpam, 240, 210, 0.32, "square", 0.1);
+    playNoise(tSpam, 0.22, "highpass", 2400, 1200, 2, 0.12);
+    // 6. Whoosh portal reveal on "Scheme"
+    const tScheme = startTime + wordTime("Scheme");
+    playNoise(tScheme - 0.1, 0.55, "bandpass", 220, 2200, 1.8, 0.28);
+    playTone(tScheme, 110, 220, 0.45, "sine", 0.22);
+    // 7. Warm swell on "youth"
+    const tYouth = startTime + wordTime("youth");
+    [261.63, 329.63, 392.0].forEach(f => playTone(tYouth, f, f * 1.01, 0.55, "triangle", 0.11));
+    // 8. Digital scan sweep on "verified"
+    const tVer = startTime + wordTime("verified");
+    playTone(tVer, 440, 1320, 0.26, "sine", 0.18);
+    playNoise(tVer, 0.18, "bandpass", 3200, 4800, 4, 0.14);
+    // 9. Triple checkmark pop on "seconds"
+    const tSec = startTime + wordTime("seconds");
+    [660, 880, 1175].forEach((f, i) => {
+      playTone(tSec + i * 0.11, f * 0.85, f, 0.14, "sine", 0.18);
+      playNoise(tSec + i * 0.11, 0.04, "bandpass", 2000, 3000, 2, 0.12);
+    });
+    // 10. Zero-fee crisp swoosh on "Zero"
+    const tZero = startTime + wordTime("Zero");
+    playNoise(tZero, 0.25, "highpass", 1600, 3200, 1.5, 0.18);
+    // 11. DBT Golden Coin chime on "DBT"
+    const tDbt = startTime + wordTime("DBT");
+    playTone(tDbt, 1046.5, 1046.5, 0.65, "sine", 0.22);
+    playTone(tDbt + 0.04, 1567.98, 1567.98, 0.75, "sine", 0.18);
+    // 12. Shopfloor hydraulic hiss & finale fanfare on "shopfloors" & "guaranteed"
+    const tShop = startTime + wordTime("shopfloors");
+    playNoise(tShop, 0.35, "bandpass", 2800, 900, 2.2, 0.22);
+    playTone(tShop, 140, 90, 0.22, "triangle", 0.24);
+    const tGuar = startTime + wordTime("guaranteed");
+    [261.63, 392.0, 523.25, 659.25].forEach(f => {
+      playTone(tGuar, f, f, 0.9, "triangle", 0.12);
+      playTone(tGuar, f * 1.004, f * 1.004, 0.9, "sawtooth", 0.05);
+    });
+  };
+
+  // --- 4. CARTOON RENDERER (1080x1920) ---
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  const W = 1080, H = 1920, GROUND = 1344; // Ground at 70%
+
+  function drawSky(topCol, botCol) {
+    const g = ctx.createLinearGradient(0, 0, 0, GROUND + 100);
+    g.addColorStop(0, topCol);
+    g.addColorStop(1, botCol);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawOutlinePoly(pts, fill, shade, outline = "#0f2b48", lw = 7) {
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (shade) {
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = shade;
+      ctx.fillRect(pts[0][0] - 200, -1000, 1400, 3000);
+      ctx.restore();
+    }
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = outline;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  function drawAshokaChakra(cx, cy, r, rot, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.strokeStyle = "#0f2b48";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = "#0f2b48";
+    ctx.fill();
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Anatomically accurate bold cartoon character (Ramesh)
+  // Knees ALWAYS bend forward (+dir). Ground foot slides backward; swing foot moves forward.
+  function drawRamesh(x, y, scale, dir, walkPhase, speedFactor, expression, propType, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir * scale, scale);
+
+    // Soft ground shadow
+    ctx.fillStyle = "rgba(15, 43, 72, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 70, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Leg Kinematics (hips at y = -180, feet at y = 0)
+    const hipY = -185;
+    const thighL = 95, shinL = 95;
+    const stride = 90 * speedFactor;
+
+    function solveLeg(u) {
+      const p = ((u % 1) + 1) % 1;
+      const duty = 0.58;
+      let fx, fy, pitch = 0;
+      if (p < duty) {
+        // Stance: slides BACKWARD (-x) relative to character
+        const s = p / duty;
+        fx = stride * 0.5 - stride * s;
+        fy = 0;
+        pitch = s > 0.75 ? ((s - 0.75) / 0.25) * 0.25 : 0;
+      } else {
+        // Swing: moves FORWARD (+x) and lifts
+        const s = (p - duty) / (1 - duty);
+        const sm = s * s * (3 - 2 * s);
+        fx = -stride * 0.5 + stride * sm;
+        fy = -Math.sin(Math.PI * s) * 42 * speedFactor;
+        pitch = 0.25 * (1 - s);
+      }
+      // 2-bone IK with knee bending FORWARD (+x)
+      const dx = fx, dy = fy - hipY;
+      const d = Math.min(Math.hypot(dx, dy), thighL + shinL - 1);
+      const th = Math.atan2(dy, dx);
+      const al = Math.acos(clamp((thighL * thighL + d * d - shinL * shinL) / (2 * thighL * d), -1, 1));
+      const c1 = [thighL * Math.cos(th - al), hipY + thighL * Math.sin(th - al)];
+      const c2 = [thighL * Math.cos(th + al), hipY + thighL * Math.sin(th + al)];
+      // Pick knee with larger x (forward!)
+      const knee = c1[0] >= c2[0] ? c1 : c2;
+      return { fx, fy, knee, pitch };
+    }
+
+    const legR = solveLeg(walkPhase);
+    const legL = solveLeg(walkPhase + 0.5);
+    const bob = Math.abs(Math.sin(walkPhase * Math.PI * 2)) * 10 * speedFactor;
+
+    function drawLeg(leg, col) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      // Dark outline
+      ctx.strokeStyle = "#0f2b48";
+      ctx.lineWidth = 38;
+      ctx.beginPath();
+      ctx.moveTo(0, hipY + bob);
+      ctx.lineTo(leg.knee[0], leg.knee[1] + bob * 0.5);
+      ctx.lineTo(leg.fx, leg.fy - 14);
+      ctx.stroke();
+      // Inner fill
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 24;
+      ctx.stroke();
+      // Shoe
+      ctx.save();
+      ctx.translate(leg.fx, leg.fy - 8);
+      ctx.rotate(leg.pitch);
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#0f2b48";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(-18, -12, 54, 22, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawLeg(legL, "#1e3a8a");
+
+    // Torso (Work Coat / Kurta Jacket with darker shaded side)
+    const torsoY = hipY + bob;
+    ctx.save();
+    ctx.translate(0, torsoY);
+    // Squash & stretch
+    const sy = 1 - bob * 0.002;
+    ctx.scale(1 / sy, sy);
+
+    // Far Arm
+    const armSwing = Math.sin(walkPhase * Math.PI * 2) * 0.45 * speedFactor;
+    ctx.save();
+    ctx.translate(10, -145);
+    ctx.rotate(-armSwing);
+    ctx.strokeStyle = "#0f2b48"; ctx.lineWidth = 34;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, 70); ctx.lineTo(28, 130); ctx.stroke();
+    ctx.strokeStyle = "#d97706"; ctx.lineWidth = 20; ctx.stroke();
+    ctx.restore();
+
+    drawLeg(legR, "#2563eb");
+
+    // Coat Body
+    ctx.beginPath();
+    ctx.roundRect(-48, -165, 96, 175, 28);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fill();
+    // Shaded side
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "#d97706";
+    ctx.fillRect(-48, -165, 36, 185);
+    ctx.restore();
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#0f2b48";
+    ctx.stroke();
+
+    // Collar & Pocket
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(-18, -165); ctx.lineTo(0, -135); ctx.lineTo(24, -165); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Head
+    ctx.save();
+    ctx.translate(4, -225);
+    // Hair
+    ctx.fillStyle = "#0f2b48";
+    ctx.beginPath();
+    ctx.arc(0, -12, 56, Math.PI, 0);
+    ctx.fill();
+    // Face oval
+    ctx.fillStyle = "#d99b72";
+    ctx.strokeStyle = "#0f2b48";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 50, 56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Hair fringe
+    ctx.fillStyle = "#0f2b48";
+    ctx.beginPath();
+    ctx.moveTo(-48, -18); ctx.quadraticCurveTo(0, -68, 52, -16);
+    ctx.quadraticCurveTo(18, -34, -12, -26);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eyes (blinking every ~3.4s)
+    const blink = (t % 3.4) > 3.28;
+    ctx.fillStyle = "#0f2b48";
+    if (blink) {
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(8, -6); ctx.lineTo(22, -6);
+      ctx.moveTo(30, -6); ctx.lineTo(42, -6);
+      ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.ellipse(16, -6, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(36, -6, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // Mouth expression
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    if (expression === "happy") {
+      ctx.arc(24, 14, 16, 0.1, Math.PI - 0.1);
+    } else if (expression === "shock") {
+      ctx.ellipse(26, 20, 10, 14, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#7f1d1d"; ctx.fill();
+    } else {
+      ctx.moveTo(14, 18); ctx.quadraticCurveTo(26, 24, 38, 16);
+    }
+    ctx.stroke();
+    ctx.restore(); // end head
+
+    // Near Arm + Prop
+    ctx.save();
+    ctx.translate(-12, -142);
+    ctx.rotate(propType === "raise" ? -2.4 : armSwing);
+    ctx.strokeStyle = "#0f2b48"; ctx.lineWidth = 34;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, 70); ctx.lineTo(26, 130); ctx.stroke();
+    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 20; ctx.stroke();
+    // Hand
+    ctx.fillStyle = "#d99b72"; ctx.strokeStyle = "#0f2b48"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(28, 136, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    if (propType === "blueprint" || propType === "raise") {
+      ctx.translate(28, 136);
+      ctx.rotate(0.4);
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0f2b48"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(-12, -45, 24, 90, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(-12, -4, 24, 10);
+    }
+    ctx.restore();
+
+    ctx.restore(); // end torso
+    ctx.restore(); // end ramesh
+  }
+
+  // Bold Upper-Third Captions (1-3 words at a time, key word yellow, max 84% width)
+  function drawCaption(t) {
+    const activeIdx = WORDS.findIndex(w => t >= w.start && t <= w.end);
+    if (activeIdx < 0) return;
+
+    // Group words into 2 or 3 word bursts from the same chunk
+    const wObj = WORDS[activeIdx];
+    const chunkWords = WORDS.filter(w => w.chunkIndex === wObj.chunkIndex);
+    const posInChunk = chunkWords.indexOf(wObj);
+    const groupStart = Math.floor(posInChunk / 2) * 2;
+    let group = chunkWords.slice(groupStart, groupStart + 2);
+    // Include 3rd word if short and fits 84% width
+    if (groupStart + 2 < chunkWords.length && chunkWords[groupStart + 2].word.length <= 5 && group.map(g => g.word).join(" ").length < 12) {
+      group = chunkWords.slice(groupStart, groupStart + 3);
+    }
+
+    ctx.save();
+    const fontSize = 104;
+    ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+
+    // Measure total width and scale down slightly if > 84% (907px)
+    const fullText = group.map(g => g.word.toUpperCase()).join(" ");
+    const maxW = W * 0.84;
+    const mW = ctx.measureText(fullText).width;
+    const sc = mW > maxW ? maxW / mW : 1;
+
+    ctx.translate(W / 2, 260);
+    ctx.scale(sc, sc);
+
+    // Pop animation on word change
+    const popAge = t - wObj.start;
+    const popScale = 1 + Math.max(0, 0.12 * (1 - clamp(popAge / 0.12, 0, 1)));
+    ctx.scale(popScale, popScale);
+
+    // Render word-by-word horizontally so the spoken word glows yellow
+    const widths = group.map(g => ctx.measureText(g.word.toUpperCase() + " ").width);
+    const totalW = widths.reduce((a, b) => a + b, 0) - ctx.measureText(" ").width;
+    let curX = -totalW / 2;
+
+    for (let i = 0; i < group.length; i++) {
+      const gw = group[i];
+      const txt = gw.word.toUpperCase();
+      const tw = ctx.measureText(txt).width;
+      const cx = curX + tw / 2;
+      const isSpoken = gw === wObj;
+
+      ctx.lineWidth = 22;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineJoin = "round";
+      ctx.strokeText(txt, cx, 0);
+
+      ctx.fillStyle = isSpoken ? "#fde047" : "#ffffff";
+      ctx.fillText(txt, cx, 0);
+      curX += widths[i];
+    }
+    ctx.restore();
+  }
+
+  // --- 5. DETERMINISTIC SCENE RENDERER ---
+  window.renderAt = function(t) {
+    t = clamp(t, 0, window.DURATION);
+
+    let activeScene = 0;
+    for (let s = 0; s < 6; s++) {
+      const r = sceneRange(s);
+      if (t >= r.start && t <= r.end) { activeScene = s; break; }
+    }
+    const sr = sceneRange(activeScene);
+    const localT = t - sr.start;
+    const normT = clamp(localT / Math.max(0.1, sr.end - sr.start), 0, 1);
+
+    ctx.save();
+    // Continuous subtle camera push-in
+    const camZoom = 1 + normT * 0.06;
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(camZoom, camZoom);
+    ctx.translate(-W / 2, -H / 2);
+
+    if (activeScene === 0) {
+      // SCENE 1: Rural Polytechnic Campus at Dawn
+      drawSky("#fed7aa", "#fef9ee");
+      // Far hills (parallax)
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath(); ctx.moveTo(0, GROUND); ctx.quadraticCurveTo(300, 960, 650, GROUND); ctx.quadraticCurveTo(900, 1020, W, GROUND); ctx.fill();
+      // Campus Building
+      drawOutlinePoly([[140, GROUND], [140, 820], [560, 740], [940, 820], [940, GROUND]], "#f8fafc", "#e2e8f0");
+      ctx.fillStyle = "#0f2b48"; ctx.font = "bold 42px system-ui"; ctx.textAlign = "center";
+      ctx.fillText("POLYTECHNIC", 540, 890);
+      // Ground
+      ctx.fillStyle = "#334155"; ctx.fillRect(-100, GROUND, W + 200, H - GROUND + 200);
+      ctx.strokeStyle = "#0f2b48"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-100, GROUND); ctx.lineTo(W + 100, GROUND); ctx.stroke();
+      // Ramesh walks proudly
+      const rx = lerp(240, 760, normT);
+      drawRamesh(rx, GROUND, 1.85, 1, localT * 1.4, 1, "happy", "blueprint", t);
+    } else if (activeScene === 1) {
+      // SCENE 2: Scam & Spam Avalanche
+      drawSky("#94a3b8", "#e2e8f0");
+      // Punch-in shake on "buried"
+      const tBur = wordTime("buried");
+      if (t >= tBur && t < tBur + 0.5) {
+        const shake = Math.sin((t - tBur) * 55) * 18;
+        ctx.translate(shake, shake * 0.5);
+      }
+      ctx.fillStyle = "#475569"; ctx.fillRect(-100, GROUND, W + 200, H - GROUND + 200);
+      // Ramesh shocked
+      drawRamesh(540, GROUND, 1.9, 1, 0, 0, "shock", "none", t);
+      // Falling fake fee bills & spam envelopes
+      const dropProg = ease(clamp((t - wordTime("Instead")) / 1.4, 0, 1));
+      for (let i = 0; i < 18; i++) {
+        const bx = 140 + hash(i + 10) * 800;
+        const targetY = GROUND - 40 - (i % 5) * 85;
+        const by = lerp(-200 - i * 90, targetY, dropProg);
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate((hash(i + 50) - 0.5) * 0.7);
+        ctx.fillStyle = i % 2 === 0 ? "#fee2e2" : "#fef3c7";
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.roundRect(-85, -45, 170, 90, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#dc2626"; ctx.font = "900 32px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(i % 2 === 0 ? "FEE ₹999" : "SPAM!", 0, 12);
+        ctx.restore();
+      }
+    } else if (activeScene === 2) {
+      // SCENE 3: Sovereign Portal Gateway
+      drawSky("#0f2b48", "#fbbf24");
+      // Glowing Archway
+      const glow = ctx.createRadialGradient(540, 880, 40, 540, 880, 480);
+      glow.addColorStop(0, "rgba(251, 191, 36, 0.75)");
+      glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 200, W, 1300);
+
+      drawOutlinePoly([[220, GROUND], [220, 680], [540, 520], [860, 680], [860, GROUND]], "#fbf8f2", "#e2e8f0");
+      drawAshokaChakra(540, 820, 130, t * 0.6);
+
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(-100, GROUND, W + 200, H - GROUND + 200);
+      const rx = lerp(180, 540, ease(normT));
+      drawRamesh(rx, GROUND, 1.8, 1, localT * 1.2, normT < 0.85 ? 1 : 0, "happy", "blueprint", t);
+    } else if (activeScene === 3) {
+      // SCENE 4: Deterministic Eligibility Scanner
+      drawSky("#f8fafc", "#e0f2fe");
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-100, GROUND, W + 200, H - GROUND + 200);
+      drawRamesh(310, GROUND, 1.9, 1, 0, 0, "happy", "blueprint", t);
+
+      // 3 Verification Cards snapping in
+      const items = [
+        { label: "AGE 21–24", tAt: wordTime("age") },
+        { label: "INCOME < ₹8L", tAt: wordTime("income") },
+        { label: "DIPLOMA OK", tAt: wordTime("diploma") }
+      ];
+      items.forEach((it, idx) => {
+        const pop = easeOutBack(clamp((t - it.tAt) / 0.35, 0, 1));
+        if (pop <= 0.01) return;
+        ctx.save();
+        ctx.translate(740, 660 + idx * 190);
+        ctx.scale(pop, pop);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#047857";
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.roundRect(-240, -65, 480, 130, 24); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#047857";
+        ctx.beginPath(); ctx.arc(-165, 0, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(-182, 0); ctx.lineTo(-168, 14); ctx.lineTo(-146, -14); ctx.stroke();
+        ctx.fillStyle = "#0f2b48"; ctx.font = "900 40px system-ui"; ctx.textAlign = "left";
+        ctx.fillText(it.label, -108, 14);
+        ctx.restore();
+      });
+    } else if (activeScene === 4) {
+      // SCENE 5: Corporate Shopfloor & ₹5,000 DBT Coin
+      drawSky("#e2e8f0", "#f8fafc");
+      // Sawtooth Factory Roof
+      drawOutlinePoly([[0, 620], [270, 440], [270, 620], [540, 440], [540, 620], [810, 440], [810, 620], [W, 440], [W, GROUND], [0, GROUND]], "#f1f5f9", "#e2e8f0");
+      // Robotic Arm
+      ctx.save();
+      ctx.translate(820, GROUND);
+      const armAng = Math.sin(t * 2.5) * 0.25;
+      ctx.strokeStyle = "#0f2b48"; ctx.lineWidth = 38; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-40, -280); ctx.lineTo(-180 + armAng * 120, -340); ctx.stroke();
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 22; ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#334155"; ctx.fillRect(-100, GROUND, W + 200, H - GROUND + 200);
+      const rx = lerp(220, 560, normT);
+      drawRamesh(rx, GROUND, 1.85, 1, localT * 1.3, 1, "happy", "blueprint", t);
+
+      // Golden ₹5000 DBT Coin
+      const coinPop = easeOutBack(clamp((t - wordTime("thousand")) / 0.4, 0, 1));
+      if (coinPop > 0) {
+        ctx.save();
+        ctx.translate(720, 680 + Math.sin(t * 4) * 14);
+        ctx.scale(coinPop, coinPop);
+        ctx.fillStyle = "#fbbf24"; ctx.strokeStyle = "#0f2b48"; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.arc(0, 0, 110, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0f2b48"; ctx.font = "900 54px system-ui"; ctx.textAlign = "center";
+        ctx.fillText("₹5,000", 0, 10);
+        ctx.font = "bold 28px system-ui";
+        ctx.fillText("DBT / MO", 0, 52);
+        ctx.restore();
+      }
+    } else {
+      // SCENE 6: Triumphant Finale at Viksit Bharat Sunset
+      drawSky("#0f2b48", "#ea580c");
+      drawAshokaChakra(540, 740, 210, t * 0.4, 0.25);
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(-100, GROUND, W + 200, H - GROUND + 200);
+      drawRamesh(540, GROUND, 2.05, 1, 0, 0, "happy", "raise", t);
+    }
+
+    ctx.restore(); // end camera transform
+
+    // Crisp Upper-Third Captions
+    drawCaption(t);
+  };
+
+  // --- 6. PLAYBACK, TTS, VOICE FILE & RECORDING CONTROLS ---
+  const voiceInput = document.getElementById("voiceInput");
+  const ttsToggle = document.getElementById("ttsToggle");
+  const playBtn = document.getElementById("playBtn");
+  const saveBtn = document.getElementById("saveBtn");
+  const timingStatus = document.getElementById("timingStatus");
+  const actionStatus = document.getElementById("actionStatus");
+
+  let audioBuffer = null;
+  let rafId = 0;
+  let isIdleLoop = true;
+  let idleT = 0;
+
+  function startIdleLoop() {
+    cancelAnimationFrame(rafId);
+    isIdleLoop = true;
+    let last = performance.now();
+    const tick = (now) => {
+      if (!isIdleLoop) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      idleT = (idleT + dt) % window.DURATION;
+      window.renderAt(idleT);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+  startIdleLoop();
+
+  voiceInput.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    actionStatus.textContent = "Decoding voice file...";
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const arr = await file.arrayBuffer();
+      audioBuffer = await ac.decodeAudioData(arr);
+      alignVoiceTiming(audioBuffer);
+      ac.close();
+      timingStatus.textContent = "Timing: measured from voice file";
+      actionStatus.textContent = `Loaded "${file.name}" (${window.DURATION.toFixed(1)} s). Press Play or Save video.`;
+    } catch (err) {
+      actionStatus.textContent = "Could not decode audio file: " + err.message;
+    }
+  });
+
+  function speakTtsForPlayback() {
+    if (!ttsToggle.checked || audioBuffer || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(SCRIPT);
+    utter.rate = 1.0;
+    window.speechSynthesis.speak(utter);
+  }
+
+  playBtn.addEventListener("click", async () => {
+    cancelAnimationFrame(rafId);
+    isIdleLoop = false;
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    await ac.resume();
+    const startT = ac.currentTime + 0.05;
+
+    if (audioBuffer) {
+      const src = ac.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(ac.destination);
+      src.start(startT);
+    } else {
+      speakTtsForPlayback();
+    }
+    window.scheduleSfx(ac, ac.destination, startT);
+    actionStatus.textContent = "Playing...";
+
+    const tick = () => {
+      const t = ac.currentTime - startT;
+      if (t >= window.DURATION) {
+        window.renderAt(window.DURATION);
+        ac.close();
+        actionStatus.textContent = "Playback finished.";
+        startIdleLoop();
+        return;
+      }
+      window.renderAt(Math.max(0, t));
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  });
+
+  saveBtn.addEventListener("click", async () => {
+    cancelAnimationFrame(rafId);
+    isIdleLoop = false;
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    await ac.resume();
+    const dest = ac.createMediaStreamDestination();
+    const startT = ac.currentTime + 0.08;
+
+    if (audioBuffer) {
+      const src = ac.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(dest);
+      src.connect(ac.destination);
+      src.start(startT);
+    } else {
+      speakTtsForPlayback();
+    }
+    window.scheduleSfx(ac, dest, startT);
+    window.scheduleSfx(ac, ac.destination, startT);
+
+    const stream = new MediaStream([
+      ...canvas.captureStream(30).getVideoTracks(),
+      ...dest.stream.getAudioTracks()
+    ]);
+
+    const mimeTypes = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+    const mime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+    const rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: 12000000 });
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      const ext = mime.includes("mp4") ? "mp4" : "webm";
+      const blob = new Blob(chunks, { type: mime || "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `my-short.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      ac.close();
+      actionStatus.textContent = "Saved. Check your Downloads folder.";
+      startIdleLoop();
+    };
+
+    rec.start();
+    const totalSec = Math.ceil(window.DURATION);
+    const tick = () => {
+      const t = ac.currentTime - startT;
+      actionStatus.textContent = `Recording... ${Math.min(totalSec, Math.floor(Math.max(0, t)))} / ${totalSec} s. Keep this tab open and in front.`;
+      if (t >= window.DURATION) {
+        window.renderAt(window.DURATION);
+        rec.stop();
+        return;
+      }
+      window.renderAt(Math.max(0, t));
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  });
+})();
+</script>
+</body>
+</html>
