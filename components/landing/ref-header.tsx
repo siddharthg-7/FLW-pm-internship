@@ -94,7 +94,7 @@ export function RefHeader() {
       >
         <div className="wrap header__inner">
           {/* Professional Scheme Logo */}
-          <Link href={getLocalizedHref("/")} className="hover:opacity-95 transition-opacity">
+          <Link href={getLocalizedHref("/")} className="flex-shrink-0 hover:opacity-95 transition-opacity">
             <SchemeLogo />
           </Link>
 
