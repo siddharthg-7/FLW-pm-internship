@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Header } from "@/components/header"
+import { BackButton } from "@/components/ui/back-button"
 import { loginAction } from "@/features/authentication/actions/login"
 import { toast } from "sonner"
 import { Loader2, AlertCircle, CheckCircle2, ShieldAlert, GraduationCap } from "lucide-react"
@@ -235,9 +236,12 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#f8fafc]">
       <Header />
-      <div className="flex items-center justify-center py-12 px-4">
+      <div className="flex flex-col items-center justify-center py-10 px-4">
+        <div className="w-full max-w-md mb-4">
+          <BackButton label="Back" fallbackHref="/" />
+        </div>
         <Suspense fallback={<div className="text-center text-sm text-gray-500">Loading login...</div>}>
           <LoginForm />
         </Suspense>
