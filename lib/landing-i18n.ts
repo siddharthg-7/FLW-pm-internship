@@ -2,11 +2,12 @@ import initialTranslations from "./translations.json"
 
 export interface LandingCopy {
   nav: {
-    pillars: string
-    journey: string
-    streams: string
+    home: string
+    about: string
+    opportunities: string
     stories: string
     faq: string
+    support: string
     myMatches: string
     saved: string
     adminPortal: string
@@ -107,11 +108,12 @@ export interface LandingCopy {
 
 const EN_COPY: LandingCopy = {
   nav: {
-    pillars: "Pillars",
-    journey: "Journey",
-    streams: "Streams",
-    stories: "Stories",
+    home: "Home",
+    about: "About Scheme",
+    opportunities: "Opportunities",
+    stories: "Success Stories",
     faq: "FAQ",
+    support: "Support",
     myMatches: "My Matches",
     saved: "Saved",
     adminPortal: "Admin Portal",
@@ -330,11 +332,12 @@ const EN_COPY: LandingCopy = {
 
 const HI_COPY: LandingCopy = {
   nav: {
-    pillars: "प्रमुख स्तंभ",
-    journey: "यात्रा",
-    streams: "स्ट्रीम",
+    home: "मुख्य पृष्ठ",
+    about: "योजना के बारे में",
+    opportunities: "अवसर",
     stories: "सफलता की कहानियां",
     faq: "सामान्य प्रश्न",
+    support: "सहायता",
     myMatches: "मेरे मिलान",
     saved: "सहेजे गए",
     adminPortal: "एडमिन पोर्टल",
@@ -539,11 +542,12 @@ const TE_COPY: LandingCopy = {
   ...EN_COPY,
   nav: {
     ...EN_COPY.nav,
-    pillars: "స్తంభాలు",
-    journey: "ప్రయాణం",
-    streams: "విభాగాలు",
+    home: "హోమ్",
+    about: "పథకం గురించి",
+    opportunities: "అవకాశాలు",
     stories: "విజయగాథలు",
     faq: "ప్రశ్నలు",
+    support: "సహాయం",
     myMatches: "నా మ్యాచ్‌లు",
     saved: "సేవ్ చేసినవి",
     signIn: "సైన్ ఇన్",
@@ -584,11 +588,12 @@ const BN_COPY: LandingCopy = {
   ...EN_COPY,
   nav: {
     ...EN_COPY.nav,
-    pillars: "স্তম্ভ",
-    journey: "যাত্রা",
-    streams: "বিভাগ",
+    home: "হোম",
+    about: "স্কিম সম্পর্কে",
+    opportunities: "সুযোগ",
     stories: "গল্প",
     faq: "প্রশ্নোত্তর",
+    support: "সহায়তা",
     myMatches: "আমার ম্যাচ",
     saved: "সংরক্ষিত",
     signIn: "সাইন ইন",
@@ -653,7 +658,12 @@ export function getLandingCopy(locale: string): LandingCopy {
     ...EN_COPY,
     nav: {
       ...EN_COPY.nav,
+      home: bundled.nav?.home || EN_COPY.nav.home,
+      about: bundled.nav?.about || EN_COPY.nav.about,
+      opportunities: bundled.nav?.opportunities || EN_COPY.nav.opportunities,
+      stories: bundled.nav?.success || EN_COPY.nav.stories,
       faq: bundled.nav?.faq || EN_COPY.nav.faq,
+      support: bundled.nav?.support || EN_COPY.nav.support,
       signIn: bundled.nav?.studentLogin || EN_COPY.nav.signIn,
       adminPortal: bundled.nav?.adminPortal || EN_COPY.nav.adminPortal,
       findOpportunities: bundled.findInternships || EN_COPY.nav.findOpportunities,

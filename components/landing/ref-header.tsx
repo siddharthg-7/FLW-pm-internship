@@ -23,11 +23,24 @@ interface HeaderUser {
 export function RefHeader() {
   const { language } = useLanguage()
   const copy = getLandingCopy(language)
-  const pathname = usePathname()
+  const pathname = usePathname() || "/"
   const router = useRouter()
   const [scrolled, setScrolled] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [currentUser, setCurrentUser] = useState<HeaderUser | null>(null)
+
+  const isLandingPage =
+    pathname === "/" ||
+    LOCALES.some((l) => pathname === `/${l}`)
+
+  const normalizePath = (p: string) => {
+    const segs = p.split("/").filter(Boolean)
+    if (segs[0] && LOCALES.includes(segs[0])) {
+      return "/" + segs.slice(1).join("/")
+    }
+    return p || "/"
+  }
+  const cleanPathname = normalizePath(pathname)
 
   useEffect(() => {
     const onScroll = () => {
@@ -75,34 +88,59 @@ export function RefHeader() {
 
   return (
     <>
-      <header className={`header ${scrolled ? "scrolled" : ""}`} id="header">
+      <header
+        className={`header ${scrolled || !isLandingPage ? "scrolled" : ""} ${!isLandingPage ? "!sticky !top-0" : ""}`}
+        id="header"
+      >
         <div className="wrap header__inner">
           {/* Professional Scheme Logo */}
           <Link href={getLocalizedHref("/")} className="hover:opacity-95 transition-opacity">
             <SchemeLogo />
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* Unified Desktop Navigation */}
           <nav className="nav">
-            <a href="#streams">{copy.nav.pillars}</a>
-            <a href="#journey">{copy.nav.journey}</a>
-            <a href="#packages">{copy.nav.streams}</a>
-            <a href="#stories">{copy.nav.stories}</a>
-            <a href="#faq">{copy.nav.faq}</a>
+            <Link href={getLocalizedHref("/")} className={cleanPathname === "/" ? "active" : ""}>
+              {copy.nav.home}
+            </Link>
+            <Link href={getLocalizedHref("/about")} className={cleanPathname === "/about" ? "active" : ""}>
+              {copy.nav.about}
+            </Link>
+            <Link href={getLocalizedHref("/#internship-form")}>
+              {copy.nav.opportunities}
+            </Link>
+            <Link href={getLocalizedHref("/success-stories")} className={cleanPathname === "/success-stories" ? "active" : ""}>
+              {copy.nav.stories}
+            </Link>
+            <Link href={getLocalizedHref("/faq")} className={cleanPathname === "/faq" ? "active" : ""}>
+              {copy.nav.faq}
+            </Link>
+            <Link href={getLocalizedHref("/support")} className={cleanPathname === "/support" ? "active" : ""}>
+              {copy.nav.support}
+            </Link>
             {currentUser?.role === "STUDENT" && (
               <>
-                <Link href={getLocalizedHref("/student")} className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
+                <Link
+                  href={getLocalizedHref("/student")}
+                  className={`inline-flex items-center gap-1.5 font-semibold !text-emerald-800 ${cleanPathname === "/student" ? "active" : ""}`}
+                >
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                   {copy.nav.myMatches}
                 </Link>
-                <Link href={getLocalizedHref("/student/saved")} className="inline-flex items-center gap-1.5">
+                <Link
+                  href={getLocalizedHref("/student/saved")}
+                  className={`inline-flex items-center gap-1.5 ${cleanPathname === "/student/saved" ? "active" : ""}`}
+                >
                   <Bookmark className="w-3.5 h-3.5 text-slate-500" />
                   {copy.nav.saved}
                 </Link>
               </>
             )}
             {currentUser?.role === "ADMIN" && (
-              <Link href="/admin" className="font-semibold text-rose-700">
+              <Link
+                href="/admin"
+                className={`font-semibold !text-rose-700 ${cleanPathname.startsWith("/admin") ? "active" : ""}`}
+              >
                 {copy.nav.adminPortal}
               </Link>
             )}
@@ -130,17 +168,23 @@ export function RefHeader() {
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <Link href="/login" className="pill pill--ghost !py-2 !px-4 !text-xs sm:!text-sm">
+                <Link
+                  href={getLocalizedHref("/login")}
+                  className={`pill pill--ghost !py-2 !px-4 !text-xs sm:!text-sm ${cleanPathname === "/login" ? "!border-[#0f2b48] !bg-[#0f2b48]/5" : ""}`}
+                >
                   {copy.nav.signIn}
                 </Link>
-                <a href="#internship-form" className="pill pill--moss !py-2 !px-4 !text-xs sm:!text-sm">
-                  <span>{copy.nav.explore}</span>
+                <Link
+                  href={getLocalizedHref("/register")}
+                  className="pill pill--moss !py-2 !px-4 !text-xs sm:!text-sm"
+                >
+                  <span>{copy.nav.registerFree}</span>
                   <span className="ico !w-6 !h-6">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12h14M13 6l6 6-6 6" />
                     </svg>
                   </span>
-                </a>
+                </Link>
               </div>
             )}
 
@@ -161,16 +205,27 @@ export function RefHeader() {
 
       {/* Mobile Drawer */}
       <div className={`drawer ${drawerOpen ? "open" : ""}`} id="drawer">
-        <a href="#streams" onClick={() => setDrawerOpen(false)}>{copy.nav.pillars}</a>
-        <a href="#journey" onClick={() => setDrawerOpen(false)}>{copy.nav.journey}</a>
-        <a href="#packages" onClick={() => setDrawerOpen(false)}>{copy.nav.streams}</a>
-        <a href="#stories" onClick={() => setDrawerOpen(false)}>{copy.nav.stories}</a>
-        <a href="#faq" onClick={() => setDrawerOpen(false)}>{copy.nav.faq}</a>
-        <a href="#internship-form" onClick={() => setDrawerOpen(false)}>{copy.nav.findOpportunities}</a>
+        <Link href={getLocalizedHref("/")} onClick={() => setDrawerOpen(false)}>{copy.nav.home}</Link>
+        <Link href={getLocalizedHref("/about")} onClick={() => setDrawerOpen(false)}>{copy.nav.about}</Link>
+        <Link href={getLocalizedHref("/#internship-form")} onClick={() => setDrawerOpen(false)}>{copy.nav.opportunities}</Link>
+        <Link href={getLocalizedHref("/success-stories")} onClick={() => setDrawerOpen(false)}>{copy.nav.stories}</Link>
+        <Link href={getLocalizedHref("/faq")} onClick={() => setDrawerOpen(false)}>{copy.nav.faq}</Link>
+        <Link href={getLocalizedHref("/support")} onClick={() => setDrawerOpen(false)}>{copy.nav.support}</Link>
 
         {currentUser?.role === "STUDENT" && (
-          <Link href="/student" onClick={() => setDrawerOpen(false)} className="text-emerald-800">
-            {copy.nav.myMatches}
+          <>
+            <Link href={getLocalizedHref("/student")} onClick={() => setDrawerOpen(false)} className="text-emerald-800">
+              {copy.nav.myMatches}
+            </Link>
+            <Link href={getLocalizedHref("/student/saved")} onClick={() => setDrawerOpen(false)}>
+              {copy.nav.saved}
+            </Link>
+          </>
+        )}
+
+        {currentUser?.role === "ADMIN" && (
+          <Link href="/admin" onClick={() => setDrawerOpen(false)} className="text-rose-700">
+            {copy.nav.adminPortal}
           </Link>
         )}
 
@@ -181,10 +236,10 @@ export function RefHeader() {
             </button>
           ) : (
             <>
-              <Link href="/login" className="pill pill--ghost" onClick={() => setDrawerOpen(false)}>
+              <Link href={getLocalizedHref("/login")} className="pill pill--ghost" onClick={() => setDrawerOpen(false)}>
                 {copy.nav.signIn}
               </Link>
-              <Link href="/register" className="pill pill--moss" onClick={() => setDrawerOpen(false)}>
+              <Link href={getLocalizedHref("/register")} className="pill pill--moss" onClick={() => setDrawerOpen(false)}>
                 {copy.nav.registerFree}
               </Link>
             </>
