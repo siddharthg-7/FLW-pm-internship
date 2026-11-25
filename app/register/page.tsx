@@ -13,6 +13,7 @@ import { SearchableCombobox, type ComboboxOption } from "@/components/ui/searcha
 import { useLanguage } from "@/hooks/use-language"
 import Link from "next/link"
 import { Header } from "@/components/header"
+import { BackButton } from "@/components/ui/back-button"
 import { registerStudentAction } from "@/features/authentication/actions/register"
 import {
   INDIAN_STATES_AND_UTS,
@@ -209,10 +210,13 @@ export default function RegisterPage() {
   const doPasswordsMatch = formData.password.length > 0 && formData.password === formData.confirmPassword
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#f8fafc]">
       <Header />
-      <div className="py-12 px-4">
+      <div className="py-10 px-4">
         <div className="max-w-2xl mx-auto">
+          <div className="mb-4">
+            <BackButton label="Back" fallbackHref="/" />
+          </div>
           <Card className="shadow-sm">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl font-bold text-gray-900">{t.register.title}</CardTitle>
