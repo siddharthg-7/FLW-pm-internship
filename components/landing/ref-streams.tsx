@@ -1,12 +1,15 @@
 "use client"
 
 import Image from "next/image"
+import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 
 export function RefStreams() {
-  const pillars = [
+  const { language } = useLanguage()
+  const copy = getLandingCopy(language)
+
+  const pillarAssets = [
     {
-      title: "Polytechnic & ITI Cadre",
-      desc: "Hands-on shopfloor engineering, precision tooling, automotive assembly, and industrial automation with India's manufacturing leaders like Tata Motors and Maruti Suzuki.",
       src: "/images/pillars/pillar-polytechnic.jpg",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -15,8 +18,6 @@ export function RefStreams() {
       ),
     },
     {
-      title: "Commerce & Arts Graduates",
-      desc: "Real-world corporate operations in retail banking, branch management, supply-chain logistics, and public sector administrative CSR programs across SBI, HDFC, and PSUs.",
       src: "/images/pillars/pillar-commerce.jpg",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -26,8 +27,6 @@ export function RefStreams() {
       ),
     },
     {
-      title: "Technical & BCA Streams",
-      desc: "Digital infrastructure maintenance, database operations, cloud telemetry, and enterprise software support across corporate technology and telecommunications hubs.",
       src: "/images/pillars/pillar-technical.jpg",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -38,16 +37,18 @@ export function RefStreams() {
     },
   ]
 
+  const pillars = copy.streams.items.map((item, idx) => ({
+    ...item,
+    ...pillarAssets[idx % pillarAssets.length],
+  }))
+
   return (
     <section className="section care" id="streams">
       <div className="wrap">
         <div className="section__head reveal">
-          <span className="eyebrow">Statutory Scheme Pillars</span>
-          <h2>Direct Pathways Tailored for Your Qualification</h2>
-          <p>
-            Exclusively reserved for Polytechnic diplomas, ITI certificates, and non-premier degrees.
-            Graduates from IIT, IIM, and full-time enrolled students are strictly excluded to safeguard all 1.25 Crore opportunities for you.
-          </p>
+          <span className="eyebrow">{copy.streams.eyebrow}</span>
+          <h2>{copy.streams.title}</h2>
+          <p>{copy.streams.subtitle}</p>
         </div>
 
         <div className="care__grid">

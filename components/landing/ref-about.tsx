@@ -1,8 +1,13 @@
 "use client"
 
 import Image from "next/image"
+import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 
 export function RefAbout() {
+  const { language } = useLanguage()
+  const copy = getLandingCopy(language)
+
   const scrollToFaq = () => {
     const el = document.getElementById("faq")
     if (el) el.scrollIntoView({ behavior: "smooth" })
@@ -13,18 +18,12 @@ export function RefAbout() {
       <div className="wrap">
         <div className="about__grid">
           <div className="about__copy reveal-l">
-            <span className="badge">✶ Direct Benefit Transfer (DBT)</span>
-            <h2>National Industry Experience with Complete Transparency</h2>
-            <p>
-              The Prime Minister&apos;s Internship Scheme is built on an uncompromising commitment: reserving high-value
-              corporate training for youth from Tier-2, Tier-3, and rural institutions.
-            </p>
-            <p>
-              By strictly excluding premier institutes (IIT/IIM/IISc) and charging zero application or processing fees,
-              every statutory opportunity reaches genuine aspirants across India&apos;s 28 states.
-            </p>
+            <span className="badge">{copy.about.badge}</span>
+            <h2>{copy.about.title}</h2>
+            <p>{copy.about.p1}</p>
+            <p>{copy.about.p2}</p>
             <button onClick={scrollToFaq} className="pill pill--ghost">
-              <span>Read Scheme Guidelines</span>
+              <span>{copy.about.cta}</span>
               <span className="ico">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M13 6l6 6-6 6" />
@@ -35,8 +34,8 @@ export function RefAbout() {
 
           <div className="about__media reveal-r">
             <div className="about__frame">
-              <span className="about__chip about__chip--tl">100% Free Scheme</span>
-              <span className="about__chip about__chip--tr">Aadhaar e-KYC</span>
+              <span className="about__chip about__chip--tl">{copy.about.chip1}</span>
+              <span className="about__chip about__chip--tr">{copy.about.chip2}</span>
               <Image
                 src="/images/about/about-main.jpg"
                 alt="National PM Internship Infrastructure"

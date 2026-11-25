@@ -1,8 +1,13 @@
 "use client"
 
 import Image from "next/image"
+import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 
 export function RefStories() {
+  const { language } = useLanguage()
+  const copy = getLandingCopy(language)
+
   const stories = [
     {
       name: "Ramesh Shinde",
@@ -58,11 +63,9 @@ export function RefStories() {
     <section className="section stories" id="stories">
       <div className="wrap">
         <div className="section__head reveal">
-          <span className="eyebrow">Candidate Aspirations</span>
-          <h2>Transforming Ambition into Industry Stature</h2>
-          <p>
-            Real stories from Polytechnic diploma holders, commerce graduates, and vocational candidates across India.
-          </p>
+          <span className="eyebrow">{copy.stories.eyebrow}</span>
+          <h2>{copy.stories.title}</h2>
+          <p>{copy.stories.subtitle}</p>
         </div>
 
         <div className="stories__grid">

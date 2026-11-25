@@ -1,6 +1,12 @@
 "use client"
 
+import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
+
 export function RefAssurance() {
+  const { language } = useLanguage()
+  const copy = getLandingCopy(language)
+
   const companies = [
     "Tata Motors",
     "Reliance Industries",
@@ -20,7 +26,7 @@ export function RefAssurance() {
   return (
     <div className="assurance">
       <div className="wrap">
-        <p>Participating Corporate CSR Partners & Top 500 Enterprises</p>
+        <p>{copy.assurance.heading}</p>
       </div>
       <div className="assurance__track">
         {track.map((item, idx) => (

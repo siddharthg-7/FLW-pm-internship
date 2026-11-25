@@ -1,55 +1,15 @@
 "use client"
 
 import { useState } from "react"
+import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 
 export function RefPackages() {
+  const { language } = useLanguage()
+  const copy = getLandingCopy(language)
   const [activePlan, setActivePlan] = useState<"vocational" | "general" | "technical">("vocational")
 
-  const plans = {
-    vocational: {
-      title: "Vocational & Polytechnic Stream",
-      sub: "Mechanical, Electrical, Civil, ITI & 3-Year Diplomas",
-      stipend: "₹5,000 / mo",
-      cta: "Explore Vocational Opportunities",
-      features: [
-        "₹4,500 Monthly Central DBT Transfer",
-        "₹500 Corporate CSR Monthly Top-Up",
-        "₹6,000 One-time Incidentals Grant",
-        "Automotive & Heavy Industry Shopfloor",
-        "Accidental Insurance under PMSBY",
-        "Government-backed Scheme Certificate",
-      ],
-    },
-    general: {
-      title: "General Undergraduate Stream",
-      sub: "B.Com, B.Sc, B.A., BBA & Humanities Graduates",
-      stipend: "₹5,000 / mo",
-      cta: "Explore Corporate & Banking Roles",
-      features: [
-        "₹4,500 Monthly Central DBT Transfer",
-        "₹500 Corporate CSR Monthly Top-Up",
-        "₹6,000 One-time Incidentals Grant",
-        "Retail Banking, Finance & Branch Operations",
-        "Supply Chain & Corporate Logistics",
-        "Zero Application Fee or Bond Commitment",
-      ],
-    },
-    technical: {
-      title: "Computing & Technical Stream",
-      sub: "BCA, B.Sc Computer Science & Non-Premier Tech",
-      stipend: "₹5,000 / mo",
-      cta: "Explore Tech & Digital Openings",
-      features: [
-        "₹4,500 Monthly Central DBT Transfer",
-        "₹500 Corporate CSR Monthly Top-Up",
-        "₹6,000 One-time Incidentals Grant",
-        "Enterprise IT & Digital Infrastructure",
-        "Data Systems & Smart Manufacturing Telemetry",
-        "Reserved from Premier-Institute Competition",
-      ],
-    },
-  }
-
+  const plans = copy.packages.plans
   const current = plans[activePlan]
 
   const scrollToForm = () => {
@@ -61,11 +21,9 @@ export function RefPackages() {
     <section className="section" id="packages">
       <div className="wrap">
         <div className="section__head reveal">
-          <span className="eyebrow">Tailored Streams</span>
-          <h2>Statutory Candidate Allocations</h2>
-          <p>
-            Choose your qualification stream to view your guaranteed statutory monthly stipend, grant entitlement, and corporate sector allocations.
-          </p>
+          <span className="eyebrow">{copy.packages.eyebrow}</span>
+          <h2>{copy.packages.title}</h2>
+          <p>{copy.packages.subtitle}</p>
         </div>
 
         <div className="pkg__grid">

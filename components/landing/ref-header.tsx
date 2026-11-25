@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { SchemeLogo } from "@/components/ui/scheme-logo"
 import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 import { LOCALES } from "@/lib/languages"
 import { getCurrentUserAction } from "@/features/authentication/actions/login"
 import { logoutAction } from "@/features/authentication/actions/logout"
@@ -21,6 +22,7 @@ interface HeaderUser {
 
 export function RefHeader() {
   const { language } = useLanguage()
+  const copy = getLandingCopy(language)
   const pathname = usePathname()
   const router = useRouter()
   const [scrolled, setScrolled] = useState(false)
@@ -82,26 +84,26 @@ export function RefHeader() {
 
           {/* Desktop Navigation */}
           <nav className="nav">
-            <a href="#streams">Pillars</a>
-            <a href="#journey">Journey</a>
-            <a href="#packages">Streams</a>
-            <a href="#stories">Stories</a>
-            <a href="#faq">FAQ</a>
+            <a href="#streams">{copy.nav.pillars}</a>
+            <a href="#journey">{copy.nav.journey}</a>
+            <a href="#packages">{copy.nav.streams}</a>
+            <a href="#stories">{copy.nav.stories}</a>
+            <a href="#faq">{copy.nav.faq}</a>
             {currentUser?.role === "STUDENT" && (
               <>
                 <Link href={getLocalizedHref("/student")} className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  My Matches
+                  {copy.nav.myMatches}
                 </Link>
                 <Link href={getLocalizedHref("/student/saved")} className="inline-flex items-center gap-1.5">
                   <Bookmark className="w-3.5 h-3.5 text-slate-500" />
-                  Saved
+                  {copy.nav.saved}
                 </Link>
               </>
             )}
             {currentUser?.role === "ADMIN" && (
               <Link href="/admin" className="font-semibold text-rose-700">
-                Admin Portal
+                {copy.nav.adminPortal}
               </Link>
             )}
           </nav>
@@ -120,19 +122,19 @@ export function RefHeader() {
                 <button
                   onClick={handleLogout}
                   className="pill pill--ghost !py-1.5 !px-3 !text-xs"
-                  title="Sign Out"
+                  title={copy.nav.signOut}
                 >
                   <LogOut className="w-3.5 h-3.5 text-[#0f2b48]" />
-                  <span className="hidden md:inline">Sign Out</span>
+                  <span className="hidden md:inline">{copy.nav.signOut}</span>
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
                 <Link href="/login" className="pill pill--ghost !py-2 !px-4 !text-xs sm:!text-sm">
-                  Sign In
+                  {copy.nav.signIn}
                 </Link>
                 <a href="#internship-form" className="pill pill--moss !py-2 !px-4 !text-xs sm:!text-sm">
-                  <span>Explore</span>
+                  <span>{copy.nav.explore}</span>
                   <span className="ico !w-6 !h-6">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12h14M13 6l6 6-6 6" />
@@ -159,31 +161,31 @@ export function RefHeader() {
 
       {/* Mobile Drawer */}
       <div className={`drawer ${drawerOpen ? "open" : ""}`} id="drawer">
-        <a href="#streams" onClick={() => setDrawerOpen(false)}>Pillars</a>
-        <a href="#journey" onClick={() => setDrawerOpen(false)}>Journey</a>
-        <a href="#packages" onClick={() => setDrawerOpen(false)}>Streams</a>
-        <a href="#stories" onClick={() => setDrawerOpen(false)}>Stories</a>
-        <a href="#faq" onClick={() => setDrawerOpen(false)}>FAQ</a>
-        <a href="#internship-form" onClick={() => setDrawerOpen(false)}>Find Opportunities</a>
+        <a href="#streams" onClick={() => setDrawerOpen(false)}>{copy.nav.pillars}</a>
+        <a href="#journey" onClick={() => setDrawerOpen(false)}>{copy.nav.journey}</a>
+        <a href="#packages" onClick={() => setDrawerOpen(false)}>{copy.nav.streams}</a>
+        <a href="#stories" onClick={() => setDrawerOpen(false)}>{copy.nav.stories}</a>
+        <a href="#faq" onClick={() => setDrawerOpen(false)}>{copy.nav.faq}</a>
+        <a href="#internship-form" onClick={() => setDrawerOpen(false)}>{copy.nav.findOpportunities}</a>
 
         {currentUser?.role === "STUDENT" && (
           <Link href="/student" onClick={() => setDrawerOpen(false)} className="text-emerald-800">
-            Student Dashboard
+            {copy.nav.myMatches}
           </Link>
         )}
 
         <div className="pt-6 flex flex-col gap-3">
           {currentUser ? (
             <button onClick={handleLogout} className="pill pill--ghost">
-              Sign Out
+              {copy.nav.signOut}
             </button>
           ) : (
             <>
               <Link href="/login" className="pill pill--ghost" onClick={() => setDrawerOpen(false)}>
-                Sign In
+                {copy.nav.signIn}
               </Link>
               <Link href="/register" className="pill pill--moss" onClick={() => setDrawerOpen(false)}>
-                Register Free
+                {copy.nav.registerFree}
               </Link>
             </>
           )}

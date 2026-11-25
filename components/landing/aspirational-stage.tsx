@@ -5,14 +5,17 @@ import { el, pen, shape, blot, paint, limb, shoe, place, inkDefs, run, f, pt, PE
 import { gait } from "@/lib/line-art/gait"
 import { spring, pendulum, pointerWind, ease, clamp } from "@/lib/line-art/motion"
 import { palette, applyPalette, nightTint, rgb } from "@/lib/line-art/daynight"
-import { Sparkles, Sun, Moon, Wind as WindIcon, Play, Pause } from "lucide-react"
+import { Sparkles, Sun, Moon, Wind as WindIcon } from "lucide-react"
+import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 
 export function AspirationalStage() {
+  const { language } = useLanguage()
+  const copy = getLandingCopy(language)
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement | null>(null)
-  const [isPlaying, setIsPlaying] = useState(true)
   const [timeOfDay, setTimeOfDay] = useState(0.42) // Midday by default
-  const [interactionHint, setInteractionHint] = useState("Move pointer for wind · Click candidates to interact")
+  const [interactionHint, setInteractionHint] = useState<string | null>(null)
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -338,13 +341,13 @@ export function AspirationalStage() {
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 text-xs font-semibold mb-2 border border-amber-500/20">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Interactive Aspirational Journey · 60 FPS SVG Line Art</span>
+              <span>{copy.stage.badge}</span>
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl text-[var(--moss)]">
-              From Rural Campuses to Corporate Hubs
+              {copy.stage.title}
             </h2>
             <p className="text-sm text-[var(--muted)] max-w-2xl mt-1">
-              Hand-inked vector representation of candidates progressing into automotive shopfloors, commercial banking, and digital infrastructure under the Prime Minister&apos;s Internship Scheme.
+              {copy.stage.subtitle}
             </p>
           </div>
 
@@ -352,7 +355,7 @@ export function AspirationalStage() {
           <div className="flex items-center gap-3 bg-[var(--surface)] border border-[var(--hair)] px-3 py-1.5 rounded-xl shadow-sm text-xs">
             <div className="flex items-center gap-1.5 text-[var(--muted)] font-medium">
               <Sun className="w-3.5 h-3.5 text-amber-500" />
-              <span>Solar Cycle:</span>
+              <span>{copy.stage.solarCycle}</span>
             </div>
             <input
               type="range"
@@ -376,7 +379,7 @@ export function AspirationalStage() {
           <div className="absolute bottom-4 left-4 right-4 sm:right-auto flex items-center justify-between sm:justify-start gap-3 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-[var(--hair)] shadow-sm text-xs text-[var(--moss)] font-medium">
             <div className="flex items-center gap-2">
               <WindIcon className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-              <span className="truncate max-w-[280px] sm:max-w-md">{interactionHint}</span>
+              <span className="truncate max-w-[280px] sm:max-w-md">{interactionHint || copy.stage.defaultHint}</span>
             </div>
           </div>
         </div>

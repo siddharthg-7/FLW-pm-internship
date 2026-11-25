@@ -3,8 +3,13 @@
 import Image from "next/image"
 import { DotField } from "@/components/ui/dot-field"
 import WavyRippleBackground from "@/components/lightswind/wavy-ripple-background"
+import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 
 export function RefHero() {
+  const { language } = useLanguage()
+  const copy = getLandingCopy(language)
+
   const scrollToForm = () => {
     const el = document.getElementById("internship-form")
     if (el) el.scrollIntoView({ behavior: "smooth" })
@@ -15,42 +20,22 @@ export function RefHero() {
     if (el) el.scrollIntoView({ behavior: "smooth" })
   }
 
-  const marqueeCards = [
-    {
-      title: "Manufacturing & Automotive",
-      desc: "Tata Motors, Maruti Suzuki, M&M • Pune, Chakan & Chennai clusters",
-      src: "/images/sectors/manufacturing-automotive.jpg",
-    },
-    {
-      title: "Banking & Financial Services",
-      desc: "SBI, HDFC, ICICI • Operations, Branch & Compliance roles",
-      src: "/images/sectors/banking-finance.jpg",
-    },
-    {
-      title: "Digital Infrastructure & IT",
-      desc: "Infosys, L&T Technology • Cloud, Telemetry & IT Support",
-      src: "/images/sectors/digital-infrastructure.jpg",
-    },
-    {
-      title: "Energy & Heavy Engineering",
-      desc: "BHEL, NTPC, ONGC, L&T • Power, Plant & Civil Maintenance",
-      src: "/images/sectors/energy-engineering.jpg",
-    },
+  const sectorImages = [
+    "/images/sectors/manufacturing-automotive.jpg",
+    "/images/sectors/banking-finance.jpg",
+    "/images/sectors/digital-infrastructure.jpg",
+    "/images/sectors/energy-engineering.jpg",
   ]
+
+  const marqueeCards = copy.hero.marquee.map((item, idx) => ({
+    ...item,
+    src: sectorImages[idx % sectorImages.length],
+  }))
 
   // Double the list for seamless continuous infinite marquee
   const trackItems = [...marqueeCards, ...marqueeCards]
 
-  const tickerItems = [
-    "₹5,000 Monthly Stipend",
-    "Central DBT Direct Transfer",
-    "₹6,000 One-time Grant",
-    "Top 500 Corporates",
-    "100% Free Application",
-    "28 States & UTs",
-    "27 Regional Languages",
-    "Statutory Government Assurance",
-  ]
+  const tickerItems = copy.hero.ticker
   const tickerTrack = [...tickerItems, ...tickerItems]
 
   return (
@@ -109,25 +94,26 @@ export function RefHero() {
               <span className="trust__avatar-item">GOI</span>
             </div>
             <p>
-              Over <b>1.25 Crore Opportunities</b> backed by Government of India & Top 500 Corporates
+              {copy.hero.trustTextPrefix}
+              <b>{copy.hero.trustTextBold}</b>
+              {copy.hero.trustTextSuffix}
             </p>
           </div>
 
           {/* Grand Serif Headline */}
           <h1 className="serif">
-            Real corporate pathways for India&apos;s youth, <em>guaranteed</em>, across premier industry
+            {copy.hero.headlineStart}
+            <em>{copy.hero.headlineEm}</em>
+            {copy.hero.headlineEnd}
           </h1>
 
           {/* Subtitle */}
-          <p className="hero__sub">
-            The Prime Minister&apos;s Internship Scheme provides 12-month corporate internships with a statutory
-            ₹5,000 monthly stipend and ₹6,000 incidentals grant. Direct DBT transfers with zero application fee.
-          </p>
+          <p className="hero__sub">{copy.hero.subtitle}</p>
 
           {/* Dual Pill Action Buttons */}
           <div className="hero__ctas">
             <button onClick={scrollToForm} className="pill pill--moss">
-              <span>Find Opportunities</span>
+              <span>{copy.hero.ctaPrimary}</span>
               <span className="ico">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M13 6l6 6-6 6" />
@@ -135,7 +121,7 @@ export function RefHero() {
               </span>
             </button>
             <button onClick={scrollToPackages} className="pill pill--ghost">
-              <span>Check Stream Eligibility</span>
+              <span>{copy.hero.ctaSecondary}</span>
               <span className="ico">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6 9 17l-5-5" />

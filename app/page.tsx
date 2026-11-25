@@ -17,13 +17,15 @@ import { ResultsSection } from "@/components/results-section"
 import { InternshipFilter } from "@/components/internship-filter"
 import { useRecommendations } from "@/hooks/use-recommendations"
 import { useLanguage } from "@/hooks/use-language"
+import { getLandingCopy } from "@/lib/landing-i18n"
 import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { ArrowLeft, Sparkles, Filter } from "lucide-react"
 import type { RecommendationProfile } from "@/features/recommendations/types"
 import type { InternshipFilterState } from "@/features/internships/types"
 
 export default function HomePage() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const copy = getLandingCopy(language)
   const {
     recommendations,
     loading,
@@ -112,18 +114,16 @@ export default function HomePage() {
           <section className="section" id="internship-form">
             <div className="wrap contact__grid">
               <div className="contact__copy reveal-l">
-                <span className="eyebrow">Deterministic Matching</span>
-                <h2>Discover Verified Opportunities Near You</h2>
-                <p>
-                  Enter your education stream, key skills, and preferred location to calculate instant mathematical relevance scores across genuine corporate openings.
-                </p>
+                <span className="eyebrow">{copy.discovery.eyebrow}</span>
+                <h2>{copy.discovery.title}</h2>
+                <p>{copy.discovery.subtitle}</p>
                 <div className="pt-4">
                   <button
                     onClick={handleBrowseAll}
                     disabled={loading}
                     className="pill pill--ghost"
                   >
-                    <span>Browse All Database Opportunities</span>
+                    <span>{copy.discovery.browseAll}</span>
                     <span className="ico">
                       <Sparkles className="w-3.5 h-3.5 text-[#1e3626]" />
                     </span>
@@ -155,14 +155,14 @@ export default function HomePage() {
                   className="pill pill--ghost !py-2 !px-4 !text-xs sm:!text-sm"
                 >
                   <ArrowLeft className="w-4 h-4 text-[#1e3626]" />
-                  <span>Back to Discovery</span>
+                  <span>{copy.discovery.backToDiscovery}</span>
                 </button>
                 <div>
                   <h1 className="font-serif text-xl sm:text-2xl text-[var(--moss)]">
                     {t.topMatches}
                   </h1>
                   <p className="text-xs sm:text-sm text-[var(--muted)]">
-                    Deterministic score calculation across active verified opportunities
+                    {copy.discovery.resultsSubtitle}
                   </p>
                 </div>
               </div>
@@ -172,7 +172,7 @@ export default function HomePage() {
                 className="pill pill--ghost !py-2 !px-4 !text-xs sm:!text-sm lg:hidden"
               >
                 <Filter className="w-4 h-4 text-[#1e3626]" />
-                <span>Filters</span>
+                <span>{copy.discovery.filters}</span>
               </button>
             </div>
           </div>
