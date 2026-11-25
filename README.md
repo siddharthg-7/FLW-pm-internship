@@ -21,7 +21,7 @@
       <td width="32%" align="center">
         <img src="public/media/pm-internship-short.gif" alt="PM Internship Scheme — Animated Cartoon Short (1080x1920)" width="100%" />
         <br />
-        <em><sub><strong>Animated Story Short (1080×1920):</strong> <a href="public/media/pm-internship-short.html">Interactive HTML5 Canvas + WebAudio</a> · <a href="public/media/pm-internship-short.mp4">MP4 Video</a></sub></em>
+        <em><sub><strong>Animated Story Short (1080×1920):</strong> <a href="public/media/pm-internship-short.mp4">MP4 Video (Voiceover + High-Bass Audio)</a> · <a href="public/media/pm-internship-voiceover.mp3">Voiceover Audio</a> · <a href="public/media/pm-internship-short.html">Interactive HTML5</a></sub></em>
       </td>
     </tr>
   </table>
