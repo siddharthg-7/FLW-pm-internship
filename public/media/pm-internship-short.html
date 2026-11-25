@@ -176,12 +176,12 @@
     WORDS = [];
     CHUNK_TIMES = [];
     const totalWords = RAW_CHUNKS.reduce((s, c) => s + c.words.length, 0);
-    const totalSpeakSec = (totalWords / 150) * 60;
+    const totalSpeakSec = (totalWords / 105) * 60;
     const totalWeight = RAW_CHUNKS.reduce((s, c) => s + c.weight, 0) || 1;
-    let t = 0.25;
+    let t = 0.35;
     for (const c of RAW_CHUNKS) {
       const speakDur = (c.weight / totalWeight) * totalSpeakSec;
-      const pause = c.punct === "," || c.punct === ";" || c.punct === ":" ? 0.35 : c.punct ? 0.6 : 0.2;
+      const pause = c.punct === "," || c.punct === ";" || c.punct === ":" ? 0.55 : c.punct ? 0.95 : 0.3;
       const cStart = t;
       const cEnd = t + speakDur;
       spreadWords([c], cStart, cEnd);
@@ -766,7 +766,16 @@
 
   // Bold Upper-Third Captions (1-3 words at a time, key word yellow, max 84% width)
   function drawCaption(t) {
-    const activeIdx = WORDS.findIndex(w => t >= w.start && t <= w.end);
+    let activeIdx = WORDS.findIndex(w => t >= w.start && t <= w.end);
+    if (activeIdx < 0) {
+      // Hold the last spoken phrase during short punctuation pauses for comfortable reading
+      for (let i = WORDS.length - 1; i >= 0; i--) {
+        if (t > WORDS[i].end && t <= WORDS[i].end + 0.5) {
+          activeIdx = i;
+          break;
+        }
+      }
+    }
     if (activeIdx < 0) return;
 
     // Group words into 2 or 3 word bursts from the same chunk
