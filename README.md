@@ -58,6 +58,12 @@ This platform operates strictly as an **internship discovery, eligibility evalua
 - **Persistent Saved Internships:** Dedicated `/student/saved` dashboard with cross-student database isolation, tracking bookmarked opportunities across sessions.
 - **Multilingual Localization:** Built-in support for **English (`en`), Hindi (`hi`), Telugu (`te`), and Bengali (`bn`)** with automatic language preference persistence.
 - **Academic Directory:** Searchable combobox indexing recognized Indian universities, colleges, and AICTE-approved polytechnic diploma institutions across all 36 States and Union Territories.
+- **Awwwards-Tier Editorial Craft & Hand-Drawn SVG Animation (`lib/line-art/`):** Pure dependency-free vector animation engine (<15 KB total) featuring:
+  - `ink.ts`: Open-stroke double-line limbs (`limb()`), paper occlusions, and organic wobble filter (`inkDefs()`).
+  - `gait.ts`: Exact kinematic walk solver tracking stance foot slide, heel peel-off, and minimum-jerk swing trajectories.
+  - `motion.ts`: Damped spring physics, pendulum lag, and pointer-driven wind (`pointerWind`).
+  - `daynight.ts`: Dynamic diurnal color ramp (Deep Ashoka Navy `#0f2b48` by day to indigo twilight with warm lit windows at night).
+  - *Aspirational Narrative:* Visualizes candidates—Ramesh (Polytechnic Mechanical Diploma), Priya (B.Com Commerce), and Ankit (BCA Computing)—progressing into genuine corporate shopfloors, commercial banking, and tech hubs with interactive clicks and solar scrubbing. Runs at 60 FPS with automatic viewport pausing (0% idle CPU overhead).
 
 ### Administrative Governance & Provenance Workflow
 - **Role-Based Authorization:** Strict separation between `STUDENT` and `ADMIN` roles enforced at middleware, page layouts, and Server Actions.

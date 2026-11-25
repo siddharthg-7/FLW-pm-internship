@@ -11,6 +11,7 @@ import { RefAbout } from "@/components/landing/ref-about"
 import { RefStories } from "@/components/landing/ref-stories"
 import { RefFaq } from "@/components/landing/ref-faq"
 import { RefFooter } from "@/components/landing/ref-footer"
+import { AspirationalStage } from "@/components/landing/aspirational-stage"
 import { InternshipForm } from "@/components/internship-form"
 import { ResultsSection } from "@/components/results-section"
 import { InternshipFilter } from "@/components/internship-filter"
@@ -88,6 +89,9 @@ export default function HomePage() {
 
           {/* 3. 3-Step Zero-Friction Journey */}
           <RefJourney />
+
+          {/* Living Editorial Stage: Hand-Inked Kinematic Aspirational Journey */}
+          <AspirationalStage />
 
           {/* 4. Interactive Stream Entitlements Selector */}
           <RefPackages />
