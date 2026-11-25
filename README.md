@@ -10,6 +10,12 @@
 
 > A modern, accessible, production-hardened internship discovery and recommendation platform designed to connect students across India with verified opportunities under the flagship **Prime Minister's Internship Scheme**.
 
+<p align="center">
+  <img src="public/media/pm-internship-showcase.gif" alt="PM Internship Scheme — Interactive 60 FPS Hand-Inked SVG Line Art Aspirational Journey" width="100%" />
+  <br />
+  <em><sub>Hand-inked kinematic SVG animation portraying Polytechnic, Commerce, and Computing aspirants progressing into Indian industrial shopfloors, commercial banking, and enterprise tech hubs.</sub></em>
+</p>
+
 ---
 
 ## Table of Contents
