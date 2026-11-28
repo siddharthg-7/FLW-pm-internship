@@ -68,7 +68,13 @@ export const ModelName = {
   InternshipPreferredEducation: 'InternshipPreferredEducation',
   InternshipAcademicYear: 'InternshipAcademicYear',
   SavedInternship: 'SavedInternship',
-  AdminAuditLog: 'AdminAuditLog'
+  AdminAuditLog: 'AdminAuditLog',
+  AdminProfile: 'AdminProfile',
+  AdminPermission: 'AdminPermission',
+  AdminApplication: 'AdminApplication',
+  ApplicationActivity: 'ApplicationActivity',
+  DatasetImport: 'DatasetImport',
+  DatasetImportRow: 'DatasetImportRow'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -242,6 +248,8 @@ export const InternshipScalarFieldEnum = {
   verificationStatus: 'verificationStatus',
   lastVerifiedAt: 'lastVerifiedAt',
   verifiedByAdminId: 'verifiedByAdminId',
+  createdByAdminId: 'createdByAdminId',
+  contentFingerprint: 'contentFingerprint',
   verificationEvidenceUrl: 'verificationEvidenceUrl',
   verificationNotes: 'verificationNotes'
 } as const
@@ -310,6 +318,97 @@ export const AdminAuditLogScalarFieldEnum = {
 } as const
 
 export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const AdminProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  department: 'department',
+  designation: 'designation',
+  organization: 'organization',
+  isSuspended: 'isSuspended',
+  suspendedReason: 'suspendedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminProfileScalarFieldEnum = (typeof AdminProfileScalarFieldEnum)[keyof typeof AdminProfileScalarFieldEnum]
+
+
+export const AdminPermissionScalarFieldEnum = {
+  id: 'id',
+  adminProfileId: 'adminProfileId',
+  permission: 'permission',
+  grantedById: 'grantedById',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminPermissionScalarFieldEnum = (typeof AdminPermissionScalarFieldEnum)[keyof typeof AdminPermissionScalarFieldEnum]
+
+
+export const AdminApplicationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organization: 'organization',
+  designation: 'designation',
+  justification: 'justification',
+  status: 'status',
+  reviewedById: 'reviewedById',
+  reviewNotes: 'reviewNotes',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminApplicationScalarFieldEnum = (typeof AdminApplicationScalarFieldEnum)[keyof typeof AdminApplicationScalarFieldEnum]
+
+
+export const ApplicationActivityScalarFieldEnum = {
+  id: 'id',
+  studentProfileId: 'studentProfileId',
+  internshipId: 'internshipId',
+  snapshotTitle: 'snapshotTitle',
+  snapshotOrganization: 'snapshotOrganization',
+  snapshotUrl: 'snapshotUrl',
+  status: 'status',
+  appliedAt: 'appliedAt'
+} as const
+
+export type ApplicationActivityScalarFieldEnum = (typeof ApplicationActivityScalarFieldEnum)[keyof typeof ApplicationActivityScalarFieldEnum]
+
+
+export const DatasetImportScalarFieldEnum = {
+  id: 'id',
+  uploadedById: 'uploadedById',
+  fileName: 'fileName',
+  fileHash: 'fileHash',
+  status: 'status',
+  totalRecords: 'totalRecords',
+  successRecords: 'successRecords',
+  failedRecords: 'failedRecords',
+  duplicateRecords: 'duplicateRecords',
+  reviewedById: 'reviewedById',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type DatasetImportScalarFieldEnum = (typeof DatasetImportScalarFieldEnum)[keyof typeof DatasetImportScalarFieldEnum]
+
+
+export const DatasetImportRowScalarFieldEnum = {
+  id: 'id',
+  importId: 'importId',
+  rowNumber: 'rowNumber',
+  rawTitle: 'rawTitle',
+  rawOrganization: 'rawOrganization',
+  contentFingerprint: 'contentFingerprint',
+  status: 'status',
+  errorMessage: 'errorMessage',
+  internshipId: 'internshipId'
+} as const
+
+export type DatasetImportRowScalarFieldEnum = (typeof DatasetImportRowScalarFieldEnum)[keyof typeof DatasetImportRowScalarFieldEnum]
 
 
 export const SortOrder = {

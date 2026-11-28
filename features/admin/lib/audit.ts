@@ -11,6 +11,15 @@ export interface AuditLogParams {
     | 'REJECT_LISTING'
     | 'PUBLISH_LISTING'
     | 'UNPUBLISH_LISTING'
+    | 'ADMIN_APPLICATION_APPROVED'
+    | 'ADMIN_APPLICATION_REJECTED'
+    | 'ADMIN_PERMISSIONS_UPDATED'
+    | 'ADMIN_SUSPENDED'
+    | 'ADMIN_REACTIVATED'
+    | 'USER_ROLE_CHANGED'
+    | 'DATASET_IMPORTED'
+    | 'DATASET_BATCH_APPROVED'
+    | 'DATASET_BATCH_REJECTED'
   internshipId?: string | null
   details?: Record<string, unknown> | string | null
   ipAddress?: string | null

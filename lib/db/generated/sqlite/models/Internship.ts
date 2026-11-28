@@ -62,6 +62,8 @@ export type InternshipMinAggregateOutputType = {
   verificationStatus: $Enums.VerificationStatus | null
   lastVerifiedAt: Date | null
   verifiedByAdminId: string | null
+  createdByAdminId: string | null
+  contentFingerprint: string | null
   verificationEvidenceUrl: string | null
   verificationNotes: string | null
 }
@@ -94,6 +96,8 @@ export type InternshipMaxAggregateOutputType = {
   verificationStatus: $Enums.VerificationStatus | null
   lastVerifiedAt: Date | null
   verifiedByAdminId: string | null
+  createdByAdminId: string | null
+  contentFingerprint: string | null
   verificationEvidenceUrl: string | null
   verificationNotes: string | null
 }
@@ -126,6 +130,8 @@ export type InternshipCountAggregateOutputType = {
   verificationStatus: number
   lastVerifiedAt: number
   verifiedByAdminId: number
+  createdByAdminId: number
+  contentFingerprint: number
   verificationEvidenceUrl: number
   verificationNotes: number
   _all: number
@@ -168,6 +174,8 @@ export type InternshipMinAggregateInputType = {
   verificationStatus?: true
   lastVerifiedAt?: true
   verifiedByAdminId?: true
+  createdByAdminId?: true
+  contentFingerprint?: true
   verificationEvidenceUrl?: true
   verificationNotes?: true
 }
@@ -200,6 +208,8 @@ export type InternshipMaxAggregateInputType = {
   verificationStatus?: true
   lastVerifiedAt?: true
   verifiedByAdminId?: true
+  createdByAdminId?: true
+  contentFingerprint?: true
   verificationEvidenceUrl?: true
   verificationNotes?: true
 }
@@ -232,6 +242,8 @@ export type InternshipCountAggregateInputType = {
   verificationStatus?: true
   lastVerifiedAt?: true
   verifiedByAdminId?: true
+  createdByAdminId?: true
+  contentFingerprint?: true
   verificationEvidenceUrl?: true
   verificationNotes?: true
   _all?: true
@@ -351,6 +363,8 @@ export type InternshipGroupByOutputType = {
   verificationStatus: $Enums.VerificationStatus
   lastVerifiedAt: Date | null
   verifiedByAdminId: string | null
+  createdByAdminId: string | null
+  contentFingerprint: string | null
   verificationEvidenceUrl: string | null
   verificationNotes: string | null
   _count: InternshipCountAggregateOutputType | null
@@ -406,14 +420,18 @@ export type InternshipWhereInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"Internship"> | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.DateTimeNullableFilter<"Internship"> | Date | string | null
   verifiedByAdminId?: Prisma.StringNullableFilter<"Internship"> | string | null
+  createdByAdminId?: Prisma.StringNullableFilter<"Internship"> | string | null
+  contentFingerprint?: Prisma.StringNullableFilter<"Internship"> | string | null
   verificationEvidenceUrl?: Prisma.StringNullableFilter<"Internship"> | string | null
   verificationNotes?: Prisma.StringNullableFilter<"Internship"> | string | null
   verifiedByAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  createdByAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationListRelationFilter
   preferredEducations?: Prisma.InternshipPreferredEducationListRelationFilter
   requiredSkills?: Prisma.InternshipSkillListRelationFilter
   eligibleAcademicYears?: Prisma.InternshipAcademicYearListRelationFilter
   savedByStudents?: Prisma.SavedInternshipListRelationFilter
+  applicationActivities?: Prisma.ApplicationActivityListRelationFilter
   auditLogs?: Prisma.AdminAuditLogListRelationFilter
 }
 
@@ -445,14 +463,18 @@ export type InternshipOrderByWithRelationInput = {
   verificationStatus?: Prisma.SortOrder
   lastVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  contentFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationEvidenceUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedByAdmin?: Prisma.UserOrderByWithRelationInput
+  createdByAdmin?: Prisma.UserOrderByWithRelationInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationOrderByRelationAggregateInput
   preferredEducations?: Prisma.InternshipPreferredEducationOrderByRelationAggregateInput
   requiredSkills?: Prisma.InternshipSkillOrderByRelationAggregateInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearOrderByRelationAggregateInput
   savedByStudents?: Prisma.SavedInternshipOrderByRelationAggregateInput
+  applicationActivities?: Prisma.ApplicationActivityOrderByRelationAggregateInput
   auditLogs?: Prisma.AdminAuditLogOrderByRelationAggregateInput
 }
 
@@ -487,14 +509,18 @@ export type InternshipWhereUniqueInput = Prisma.AtLeast<{
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"Internship"> | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.DateTimeNullableFilter<"Internship"> | Date | string | null
   verifiedByAdminId?: Prisma.StringNullableFilter<"Internship"> | string | null
+  createdByAdminId?: Prisma.StringNullableFilter<"Internship"> | string | null
+  contentFingerprint?: Prisma.StringNullableFilter<"Internship"> | string | null
   verificationEvidenceUrl?: Prisma.StringNullableFilter<"Internship"> | string | null
   verificationNotes?: Prisma.StringNullableFilter<"Internship"> | string | null
   verifiedByAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  createdByAdmin?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationListRelationFilter
   preferredEducations?: Prisma.InternshipPreferredEducationListRelationFilter
   requiredSkills?: Prisma.InternshipSkillListRelationFilter
   eligibleAcademicYears?: Prisma.InternshipAcademicYearListRelationFilter
   savedByStudents?: Prisma.SavedInternshipListRelationFilter
+  applicationActivities?: Prisma.ApplicationActivityListRelationFilter
   auditLogs?: Prisma.AdminAuditLogListRelationFilter
 }, "id">
 
@@ -526,6 +552,8 @@ export type InternshipOrderByWithAggregationInput = {
   verificationStatus?: Prisma.SortOrder
   lastVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  contentFingerprint?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationEvidenceUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.InternshipCountOrderByAggregateInput
@@ -566,6 +594,8 @@ export type InternshipScalarWhereWithAggregatesInput = {
   verificationStatus?: Prisma.EnumVerificationStatusWithAggregatesFilter<"Internship"> | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Internship"> | Date | string | null
   verifiedByAdminId?: Prisma.StringNullableWithAggregatesFilter<"Internship"> | string | null
+  createdByAdminId?: Prisma.StringNullableWithAggregatesFilter<"Internship"> | string | null
+  contentFingerprint?: Prisma.StringNullableWithAggregatesFilter<"Internship"> | string | null
   verificationEvidenceUrl?: Prisma.StringNullableWithAggregatesFilter<"Internship"> | string | null
   verificationNotes?: Prisma.StringNullableWithAggregatesFilter<"Internship"> | string | null
 }
@@ -597,14 +627,17 @@ export type InternshipCreateInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
 }
 
@@ -636,6 +669,8 @@ export type InternshipUncheckedCreateInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
@@ -643,6 +678,7 @@ export type InternshipUncheckedCreateInput = {
   requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
 }
 
@@ -673,14 +709,17 @@ export type InternshipUpdateInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
 }
 
@@ -712,6 +751,8 @@ export type InternshipUncheckedUpdateInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
@@ -719,6 +760,7 @@ export type InternshipUncheckedUpdateInput = {
   requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
@@ -750,6 +792,8 @@ export type InternshipCreateManyInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
 }
@@ -781,6 +825,7 @@ export type InternshipUpdateManyMutationInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -813,6 +858,8 @@ export type InternshipUncheckedUpdateManyInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -855,6 +902,8 @@ export type InternshipCountOrderByAggregateInput = {
   verificationStatus?: Prisma.SortOrder
   lastVerifiedAt?: Prisma.SortOrder
   verifiedByAdminId?: Prisma.SortOrder
+  createdByAdminId?: Prisma.SortOrder
+  contentFingerprint?: Prisma.SortOrder
   verificationEvidenceUrl?: Prisma.SortOrder
   verificationNotes?: Prisma.SortOrder
 }
@@ -891,6 +940,8 @@ export type InternshipMaxOrderByAggregateInput = {
   verificationStatus?: Prisma.SortOrder
   lastVerifiedAt?: Prisma.SortOrder
   verifiedByAdminId?: Prisma.SortOrder
+  createdByAdminId?: Prisma.SortOrder
+  contentFingerprint?: Prisma.SortOrder
   verificationEvidenceUrl?: Prisma.SortOrder
   verificationNotes?: Prisma.SortOrder
 }
@@ -923,6 +974,8 @@ export type InternshipMinOrderByAggregateInput = {
   verificationStatus?: Prisma.SortOrder
   lastVerifiedAt?: Prisma.SortOrder
   verifiedByAdminId?: Prisma.SortOrder
+  createdByAdminId?: Prisma.SortOrder
+  contentFingerprint?: Prisma.SortOrder
   verificationEvidenceUrl?: Prisma.SortOrder
   verificationNotes?: Prisma.SortOrder
 }
@@ -948,10 +1001,24 @@ export type InternshipCreateNestedManyWithoutVerifiedByAdminInput = {
   connect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
 }
 
+export type InternshipCreateNestedManyWithoutCreatedByAdminInput = {
+  create?: Prisma.XOR<Prisma.InternshipCreateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput> | Prisma.InternshipCreateWithoutCreatedByAdminInput[] | Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput[]
+  connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput | Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput[]
+  createMany?: Prisma.InternshipCreateManyCreatedByAdminInputEnvelope
+  connect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+}
+
 export type InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput = {
   create?: Prisma.XOR<Prisma.InternshipCreateWithoutVerifiedByAdminInput, Prisma.InternshipUncheckedCreateWithoutVerifiedByAdminInput> | Prisma.InternshipCreateWithoutVerifiedByAdminInput[] | Prisma.InternshipUncheckedCreateWithoutVerifiedByAdminInput[]
   connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutVerifiedByAdminInput | Prisma.InternshipCreateOrConnectWithoutVerifiedByAdminInput[]
   createMany?: Prisma.InternshipCreateManyVerifiedByAdminInputEnvelope
+  connect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+}
+
+export type InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput = {
+  create?: Prisma.XOR<Prisma.InternshipCreateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput> | Prisma.InternshipCreateWithoutCreatedByAdminInput[] | Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput[]
+  connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput | Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput[]
+  createMany?: Prisma.InternshipCreateManyCreatedByAdminInputEnvelope
   connect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
 }
 
@@ -969,6 +1036,20 @@ export type InternshipUpdateManyWithoutVerifiedByAdminNestedInput = {
   deleteMany?: Prisma.InternshipScalarWhereInput | Prisma.InternshipScalarWhereInput[]
 }
 
+export type InternshipUpdateManyWithoutCreatedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.InternshipCreateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput> | Prisma.InternshipCreateWithoutCreatedByAdminInput[] | Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput[]
+  connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput | Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput[]
+  upsert?: Prisma.InternshipUpsertWithWhereUniqueWithoutCreatedByAdminInput | Prisma.InternshipUpsertWithWhereUniqueWithoutCreatedByAdminInput[]
+  createMany?: Prisma.InternshipCreateManyCreatedByAdminInputEnvelope
+  set?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  disconnect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  delete?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  connect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  update?: Prisma.InternshipUpdateWithWhereUniqueWithoutCreatedByAdminInput | Prisma.InternshipUpdateWithWhereUniqueWithoutCreatedByAdminInput[]
+  updateMany?: Prisma.InternshipUpdateManyWithWhereWithoutCreatedByAdminInput | Prisma.InternshipUpdateManyWithWhereWithoutCreatedByAdminInput[]
+  deleteMany?: Prisma.InternshipScalarWhereInput | Prisma.InternshipScalarWhereInput[]
+}
+
 export type InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput = {
   create?: Prisma.XOR<Prisma.InternshipCreateWithoutVerifiedByAdminInput, Prisma.InternshipUncheckedCreateWithoutVerifiedByAdminInput> | Prisma.InternshipCreateWithoutVerifiedByAdminInput[] | Prisma.InternshipUncheckedCreateWithoutVerifiedByAdminInput[]
   connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutVerifiedByAdminInput | Prisma.InternshipCreateOrConnectWithoutVerifiedByAdminInput[]
@@ -980,6 +1061,20 @@ export type InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput = {
   connect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
   update?: Prisma.InternshipUpdateWithWhereUniqueWithoutVerifiedByAdminInput | Prisma.InternshipUpdateWithWhereUniqueWithoutVerifiedByAdminInput[]
   updateMany?: Prisma.InternshipUpdateManyWithWhereWithoutVerifiedByAdminInput | Prisma.InternshipUpdateManyWithWhereWithoutVerifiedByAdminInput[]
+  deleteMany?: Prisma.InternshipScalarWhereInput | Prisma.InternshipScalarWhereInput[]
+}
+
+export type InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.InternshipCreateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput> | Prisma.InternshipCreateWithoutCreatedByAdminInput[] | Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput[]
+  connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput | Prisma.InternshipCreateOrConnectWithoutCreatedByAdminInput[]
+  upsert?: Prisma.InternshipUpsertWithWhereUniqueWithoutCreatedByAdminInput | Prisma.InternshipUpsertWithWhereUniqueWithoutCreatedByAdminInput[]
+  createMany?: Prisma.InternshipCreateManyCreatedByAdminInputEnvelope
+  set?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  disconnect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  delete?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  connect?: Prisma.InternshipWhereUniqueInput | Prisma.InternshipWhereUniqueInput[]
+  update?: Prisma.InternshipUpdateWithWhereUniqueWithoutCreatedByAdminInput | Prisma.InternshipUpdateWithWhereUniqueWithoutCreatedByAdminInput[]
+  updateMany?: Prisma.InternshipUpdateManyWithWhereWithoutCreatedByAdminInput | Prisma.InternshipUpdateManyWithWhereWithoutCreatedByAdminInput[]
   deleteMany?: Prisma.InternshipScalarWhereInput | Prisma.InternshipScalarWhereInput[]
 }
 
@@ -1085,6 +1180,22 @@ export type InternshipUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InternshipUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.InternshipUpdateWithoutAuditLogsInput>, Prisma.InternshipUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type InternshipCreateNestedOneWithoutApplicationActivitiesInput = {
+  create?: Prisma.XOR<Prisma.InternshipCreateWithoutApplicationActivitiesInput, Prisma.InternshipUncheckedCreateWithoutApplicationActivitiesInput>
+  connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutApplicationActivitiesInput
+  connect?: Prisma.InternshipWhereUniqueInput
+}
+
+export type InternshipUpdateOneWithoutApplicationActivitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.InternshipCreateWithoutApplicationActivitiesInput, Prisma.InternshipUncheckedCreateWithoutApplicationActivitiesInput>
+  connectOrCreate?: Prisma.InternshipCreateOrConnectWithoutApplicationActivitiesInput
+  upsert?: Prisma.InternshipUpsertWithoutApplicationActivitiesInput
+  disconnect?: Prisma.InternshipWhereInput | boolean
+  delete?: Prisma.InternshipWhereInput | boolean
+  connect?: Prisma.InternshipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InternshipUpdateToOneWithWhereWithoutApplicationActivitiesInput, Prisma.InternshipUpdateWithoutApplicationActivitiesInput>, Prisma.InternshipUncheckedUpdateWithoutApplicationActivitiesInput>
+}
+
 export type InternshipCreateWithoutVerifiedByAdminInput = {
   id?: string
   title: string
@@ -1112,13 +1223,16 @@ export type InternshipCreateWithoutVerifiedByAdminInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
 }
 
@@ -1149,6 +1263,8 @@ export type InternshipUncheckedCreateWithoutVerifiedByAdminInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
@@ -1156,6 +1272,7 @@ export type InternshipUncheckedCreateWithoutVerifiedByAdminInput = {
   requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
 }
 
@@ -1166,6 +1283,95 @@ export type InternshipCreateOrConnectWithoutVerifiedByAdminInput = {
 
 export type InternshipCreateManyVerifiedByAdminInputEnvelope = {
   data: Prisma.InternshipCreateManyVerifiedByAdminInput | Prisma.InternshipCreateManyVerifiedByAdminInput[]
+}
+
+export type InternshipCreateWithoutCreatedByAdminInput = {
+  id?: string
+  title: string
+  organization: string
+  organizationType?: $Enums.OrganizationType
+  description: string
+  sector: string
+  workMode?: $Enums.WorkMode
+  location?: string | null
+  engagementType?: $Enums.EngagementType
+  workSchedule?: $Enums.WorkSchedule
+  duration: string
+  stipendAmount?: number | null
+  stipendCurrency?: string
+  stipendPeriod?: string
+  isPaid?: boolean | null
+  stipendRaw?: string | null
+  applicationDeadline?: string | null
+  status?: string
+  postedAt?: Date | string
+  updatedAt?: Date | string
+  sourceOrganization: string
+  sourceType: string
+  sourceUrl?: string | null
+  applicationUrl?: string | null
+  verificationStatus?: $Enums.VerificationStatus
+  lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
+  verificationEvidenceUrl?: string | null
+  verificationNotes?: string | null
+  verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
+  preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
+  requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
+  savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
+}
+
+export type InternshipUncheckedCreateWithoutCreatedByAdminInput = {
+  id?: string
+  title: string
+  organization: string
+  organizationType?: $Enums.OrganizationType
+  description: string
+  sector: string
+  workMode?: $Enums.WorkMode
+  location?: string | null
+  engagementType?: $Enums.EngagementType
+  workSchedule?: $Enums.WorkSchedule
+  duration: string
+  stipendAmount?: number | null
+  stipendCurrency?: string
+  stipendPeriod?: string
+  isPaid?: boolean | null
+  stipendRaw?: string | null
+  applicationDeadline?: string | null
+  status?: string
+  postedAt?: Date | string
+  updatedAt?: Date | string
+  sourceOrganization: string
+  sourceType: string
+  sourceUrl?: string | null
+  applicationUrl?: string | null
+  verificationStatus?: $Enums.VerificationStatus
+  lastVerifiedAt?: Date | string | null
+  verifiedByAdminId?: string | null
+  contentFingerprint?: string | null
+  verificationEvidenceUrl?: string | null
+  verificationNotes?: string | null
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
+  preferredEducations?: Prisma.InternshipPreferredEducationUncheckedCreateNestedManyWithoutInternshipInput
+  requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
+  savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
+}
+
+export type InternshipCreateOrConnectWithoutCreatedByAdminInput = {
+  where: Prisma.InternshipWhereUniqueInput
+  create: Prisma.XOR<Prisma.InternshipCreateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput>
+}
+
+export type InternshipCreateManyCreatedByAdminInputEnvelope = {
+  data: Prisma.InternshipCreateManyCreatedByAdminInput | Prisma.InternshipCreateManyCreatedByAdminInput[]
 }
 
 export type InternshipUpsertWithWhereUniqueWithoutVerifiedByAdminInput = {
@@ -1215,8 +1421,26 @@ export type InternshipScalarWhereInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"Internship"> | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.DateTimeNullableFilter<"Internship"> | Date | string | null
   verifiedByAdminId?: Prisma.StringNullableFilter<"Internship"> | string | null
+  createdByAdminId?: Prisma.StringNullableFilter<"Internship"> | string | null
+  contentFingerprint?: Prisma.StringNullableFilter<"Internship"> | string | null
   verificationEvidenceUrl?: Prisma.StringNullableFilter<"Internship"> | string | null
   verificationNotes?: Prisma.StringNullableFilter<"Internship"> | string | null
+}
+
+export type InternshipUpsertWithWhereUniqueWithoutCreatedByAdminInput = {
+  where: Prisma.InternshipWhereUniqueInput
+  update: Prisma.XOR<Prisma.InternshipUpdateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedUpdateWithoutCreatedByAdminInput>
+  create: Prisma.XOR<Prisma.InternshipCreateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedCreateWithoutCreatedByAdminInput>
+}
+
+export type InternshipUpdateWithWhereUniqueWithoutCreatedByAdminInput = {
+  where: Prisma.InternshipWhereUniqueInput
+  data: Prisma.XOR<Prisma.InternshipUpdateWithoutCreatedByAdminInput, Prisma.InternshipUncheckedUpdateWithoutCreatedByAdminInput>
+}
+
+export type InternshipUpdateManyWithWhereWithoutCreatedByAdminInput = {
+  where: Prisma.InternshipScalarWhereInput
+  data: Prisma.XOR<Prisma.InternshipUpdateManyMutationInput, Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminInput>
 }
 
 export type InternshipCreateWithoutRequiredSkillsInput = {
@@ -1246,13 +1470,16 @@ export type InternshipCreateWithoutRequiredSkillsInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
 }
 
@@ -1284,12 +1511,15 @@ export type InternshipUncheckedCreateWithoutRequiredSkillsInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
 }
 
@@ -1336,13 +1566,16 @@ export type InternshipUpdateWithoutRequiredSkillsInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1374,12 +1607,15 @@ export type InternshipUncheckedUpdateWithoutRequiredSkillsInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1410,13 +1646,16 @@ export type InternshipCreateWithoutMandatoryEducationsInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
 }
 
@@ -1448,12 +1687,15 @@ export type InternshipUncheckedCreateWithoutMandatoryEducationsInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
 }
 
@@ -1500,13 +1742,16 @@ export type InternshipUpdateWithoutMandatoryEducationsInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1538,12 +1783,15 @@ export type InternshipUncheckedUpdateWithoutMandatoryEducationsInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1574,13 +1822,16 @@ export type InternshipCreateWithoutPreferredEducationsInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
 }
 
@@ -1612,12 +1863,15 @@ export type InternshipUncheckedCreateWithoutPreferredEducationsInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
 }
 
@@ -1664,13 +1918,16 @@ export type InternshipUpdateWithoutPreferredEducationsInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1702,12 +1959,15 @@ export type InternshipUncheckedUpdateWithoutPreferredEducationsInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1738,13 +1998,16 @@ export type InternshipCreateWithoutEligibleAcademicYearsInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
 }
 
@@ -1776,12 +2039,15 @@ export type InternshipUncheckedCreateWithoutEligibleAcademicYearsInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
 }
 
@@ -1828,13 +2094,16 @@ export type InternshipUpdateWithoutEligibleAcademicYearsInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1866,12 +2135,15 @@ export type InternshipUncheckedUpdateWithoutEligibleAcademicYearsInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
@@ -1902,13 +2174,16 @@ export type InternshipCreateWithoutSavedByStudentsInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
 }
 
@@ -1940,12 +2215,15 @@ export type InternshipUncheckedCreateWithoutSavedByStudentsInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
 }
 
@@ -1992,13 +2270,16 @@ export type InternshipUpdateWithoutSavedByStudentsInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
 }
 
@@ -2030,12 +2311,15 @@ export type InternshipUncheckedUpdateWithoutSavedByStudentsInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUncheckedUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
@@ -2066,14 +2350,17 @@ export type InternshipCreateWithoutAuditLogsInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
   preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
   requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityCreateNestedManyWithoutInternshipInput
 }
 
 export type InternshipUncheckedCreateWithoutAuditLogsInput = {
@@ -2104,6 +2391,8 @@ export type InternshipUncheckedCreateWithoutAuditLogsInput = {
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
   verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
@@ -2111,6 +2400,7 @@ export type InternshipUncheckedCreateWithoutAuditLogsInput = {
   requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
   savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutInternshipInput
 }
 
 export type InternshipCreateOrConnectWithoutAuditLogsInput = {
@@ -2156,14 +2446,17 @@ export type InternshipUpdateWithoutAuditLogsInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
 }
 
 export type InternshipUncheckedUpdateWithoutAuditLogsInput = {
@@ -2194,6 +2487,8 @@ export type InternshipUncheckedUpdateWithoutAuditLogsInput = {
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
@@ -2201,6 +2496,183 @@ export type InternshipUncheckedUpdateWithoutAuditLogsInput = {
   requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
+}
+
+export type InternshipCreateWithoutApplicationActivitiesInput = {
+  id?: string
+  title: string
+  organization: string
+  organizationType?: $Enums.OrganizationType
+  description: string
+  sector: string
+  workMode?: $Enums.WorkMode
+  location?: string | null
+  engagementType?: $Enums.EngagementType
+  workSchedule?: $Enums.WorkSchedule
+  duration: string
+  stipendAmount?: number | null
+  stipendCurrency?: string
+  stipendPeriod?: string
+  isPaid?: boolean | null
+  stipendRaw?: string | null
+  applicationDeadline?: string | null
+  status?: string
+  postedAt?: Date | string
+  updatedAt?: Date | string
+  sourceOrganization: string
+  sourceType: string
+  sourceUrl?: string | null
+  applicationUrl?: string | null
+  verificationStatus?: $Enums.VerificationStatus
+  lastVerifiedAt?: Date | string | null
+  contentFingerprint?: string | null
+  verificationEvidenceUrl?: string | null
+  verificationNotes?: string | null
+  verifiedByAdmin?: Prisma.UserCreateNestedOneWithoutVerifiedInternshipsInput
+  createdByAdmin?: Prisma.UserCreateNestedOneWithoutCreatedInternshipsInput
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationCreateNestedManyWithoutInternshipInput
+  preferredEducations?: Prisma.InternshipPreferredEducationCreateNestedManyWithoutInternshipInput
+  requiredSkills?: Prisma.InternshipSkillCreateNestedManyWithoutInternshipInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearCreateNestedManyWithoutInternshipInput
+  savedByStudents?: Prisma.SavedInternshipCreateNestedManyWithoutInternshipInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutInternshipInput
+}
+
+export type InternshipUncheckedCreateWithoutApplicationActivitiesInput = {
+  id?: string
+  title: string
+  organization: string
+  organizationType?: $Enums.OrganizationType
+  description: string
+  sector: string
+  workMode?: $Enums.WorkMode
+  location?: string | null
+  engagementType?: $Enums.EngagementType
+  workSchedule?: $Enums.WorkSchedule
+  duration: string
+  stipendAmount?: number | null
+  stipendCurrency?: string
+  stipendPeriod?: string
+  isPaid?: boolean | null
+  stipendRaw?: string | null
+  applicationDeadline?: string | null
+  status?: string
+  postedAt?: Date | string
+  updatedAt?: Date | string
+  sourceOrganization: string
+  sourceType: string
+  sourceUrl?: string | null
+  applicationUrl?: string | null
+  verificationStatus?: $Enums.VerificationStatus
+  lastVerifiedAt?: Date | string | null
+  verifiedByAdminId?: string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
+  verificationEvidenceUrl?: string | null
+  verificationNotes?: string | null
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedCreateNestedManyWithoutInternshipInput
+  preferredEducations?: Prisma.InternshipPreferredEducationUncheckedCreateNestedManyWithoutInternshipInput
+  requiredSkills?: Prisma.InternshipSkillUncheckedCreateNestedManyWithoutInternshipInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedCreateNestedManyWithoutInternshipInput
+  savedByStudents?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutInternshipInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutInternshipInput
+}
+
+export type InternshipCreateOrConnectWithoutApplicationActivitiesInput = {
+  where: Prisma.InternshipWhereUniqueInput
+  create: Prisma.XOR<Prisma.InternshipCreateWithoutApplicationActivitiesInput, Prisma.InternshipUncheckedCreateWithoutApplicationActivitiesInput>
+}
+
+export type InternshipUpsertWithoutApplicationActivitiesInput = {
+  update: Prisma.XOR<Prisma.InternshipUpdateWithoutApplicationActivitiesInput, Prisma.InternshipUncheckedUpdateWithoutApplicationActivitiesInput>
+  create: Prisma.XOR<Prisma.InternshipCreateWithoutApplicationActivitiesInput, Prisma.InternshipUncheckedCreateWithoutApplicationActivitiesInput>
+  where?: Prisma.InternshipWhereInput
+}
+
+export type InternshipUpdateToOneWithWhereWithoutApplicationActivitiesInput = {
+  where?: Prisma.InternshipWhereInput
+  data: Prisma.XOR<Prisma.InternshipUpdateWithoutApplicationActivitiesInput, Prisma.InternshipUncheckedUpdateWithoutApplicationActivitiesInput>
+}
+
+export type InternshipUpdateWithoutApplicationActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  organization?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationType?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  workMode?: Prisma.EnumWorkModeFieldUpdateOperationsInput | $Enums.WorkMode
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engagementType?: Prisma.EnumEngagementTypeFieldUpdateOperationsInput | $Enums.EngagementType
+  workSchedule?: Prisma.EnumWorkScheduleFieldUpdateOperationsInput | $Enums.WorkSchedule
+  duration?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stipendCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  stipendRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationDeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  postedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
+  preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
+  requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
+  savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
+}
+
+export type InternshipUncheckedUpdateWithoutApplicationActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  organization?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationType?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  workMode?: Prisma.EnumWorkModeFieldUpdateOperationsInput | $Enums.WorkMode
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engagementType?: Prisma.EnumEngagementTypeFieldUpdateOperationsInput | $Enums.EngagementType
+  workSchedule?: Prisma.EnumWorkScheduleFieldUpdateOperationsInput | $Enums.WorkSchedule
+  duration?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stipendCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  stipendRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationDeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  postedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
+  preferredEducations?: Prisma.InternshipPreferredEducationUncheckedUpdateManyWithoutInternshipNestedInput
+  requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
+  savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
 export type InternshipCreateManyVerifiedByAdminInput = {
@@ -2230,6 +2702,41 @@ export type InternshipCreateManyVerifiedByAdminInput = {
   applicationUrl?: string | null
   verificationStatus?: $Enums.VerificationStatus
   lastVerifiedAt?: Date | string | null
+  createdByAdminId?: string | null
+  contentFingerprint?: string | null
+  verificationEvidenceUrl?: string | null
+  verificationNotes?: string | null
+}
+
+export type InternshipCreateManyCreatedByAdminInput = {
+  id?: string
+  title: string
+  organization: string
+  organizationType?: $Enums.OrganizationType
+  description: string
+  sector: string
+  workMode?: $Enums.WorkMode
+  location?: string | null
+  engagementType?: $Enums.EngagementType
+  workSchedule?: $Enums.WorkSchedule
+  duration: string
+  stipendAmount?: number | null
+  stipendCurrency?: string
+  stipendPeriod?: string
+  isPaid?: boolean | null
+  stipendRaw?: string | null
+  applicationDeadline?: string | null
+  status?: string
+  postedAt?: Date | string
+  updatedAt?: Date | string
+  sourceOrganization: string
+  sourceType: string
+  sourceUrl?: string | null
+  applicationUrl?: string | null
+  verificationStatus?: $Enums.VerificationStatus
+  lastVerifiedAt?: Date | string | null
+  verifiedByAdminId?: string | null
+  contentFingerprint?: string | null
   verificationEvidenceUrl?: string | null
   verificationNotes?: string | null
 }
@@ -2261,13 +2768,16 @@ export type InternshipUpdateWithoutVerifiedByAdminInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByAdmin?: Prisma.UserUpdateOneWithoutCreatedInternshipsNestedInput
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
   preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
   requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
 }
 
@@ -2298,6 +2808,8 @@ export type InternshipUncheckedUpdateWithoutVerifiedByAdminInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
@@ -2305,6 +2817,7 @@ export type InternshipUncheckedUpdateWithoutVerifiedByAdminInput = {
   requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
   eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
   savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
 }
 
@@ -2335,6 +2848,121 @@ export type InternshipUncheckedUpdateManyWithoutVerifiedByAdminInput = {
   applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type InternshipUpdateWithoutCreatedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  organization?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationType?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  workMode?: Prisma.EnumWorkModeFieldUpdateOperationsInput | $Enums.WorkMode
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engagementType?: Prisma.EnumEngagementTypeFieldUpdateOperationsInput | $Enums.EngagementType
+  workSchedule?: Prisma.EnumWorkScheduleFieldUpdateOperationsInput | $Enums.WorkSchedule
+  duration?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stipendCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  stipendRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationDeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  postedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedByAdmin?: Prisma.UserUpdateOneWithoutVerifiedInternshipsNestedInput
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationUpdateManyWithoutInternshipNestedInput
+  preferredEducations?: Prisma.InternshipPreferredEducationUpdateManyWithoutInternshipNestedInput
+  requiredSkills?: Prisma.InternshipSkillUpdateManyWithoutInternshipNestedInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearUpdateManyWithoutInternshipNestedInput
+  savedByStudents?: Prisma.SavedInternshipUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUpdateManyWithoutInternshipNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutInternshipNestedInput
+}
+
+export type InternshipUncheckedUpdateWithoutCreatedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  organization?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationType?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  workMode?: Prisma.EnumWorkModeFieldUpdateOperationsInput | $Enums.WorkMode
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engagementType?: Prisma.EnumEngagementTypeFieldUpdateOperationsInput | $Enums.EngagementType
+  workSchedule?: Prisma.EnumWorkScheduleFieldUpdateOperationsInput | $Enums.WorkSchedule
+  duration?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stipendCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  stipendRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationDeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  postedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatoryEducations?: Prisma.InternshipMandatoryEducationUncheckedUpdateManyWithoutInternshipNestedInput
+  preferredEducations?: Prisma.InternshipPreferredEducationUncheckedUpdateManyWithoutInternshipNestedInput
+  requiredSkills?: Prisma.InternshipSkillUncheckedUpdateManyWithoutInternshipNestedInput
+  eligibleAcademicYears?: Prisma.InternshipAcademicYearUncheckedUpdateManyWithoutInternshipNestedInput
+  savedByStudents?: Prisma.SavedInternshipUncheckedUpdateManyWithoutInternshipNestedInput
+  applicationActivities?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutInternshipNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutInternshipNestedInput
+}
+
+export type InternshipUncheckedUpdateManyWithoutCreatedByAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  organization?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationType?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  workMode?: Prisma.EnumWorkModeFieldUpdateOperationsInput | $Enums.WorkMode
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engagementType?: Prisma.EnumEngagementTypeFieldUpdateOperationsInput | $Enums.EngagementType
+  workSchedule?: Prisma.EnumWorkScheduleFieldUpdateOperationsInput | $Enums.WorkSchedule
+  duration?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stipendCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  stipendPeriod?: Prisma.StringFieldUpdateOperationsInput | string
+  isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  stipendRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationDeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  postedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+  lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationEvidenceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -2350,6 +2978,7 @@ export type InternshipCountOutputType = {
   requiredSkills: number
   eligibleAcademicYears: number
   savedByStudents: number
+  applicationActivities: number
   auditLogs: number
 }
 
@@ -2359,6 +2988,7 @@ export type InternshipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   requiredSkills?: boolean | InternshipCountOutputTypeCountRequiredSkillsArgs
   eligibleAcademicYears?: boolean | InternshipCountOutputTypeCountEligibleAcademicYearsArgs
   savedByStudents?: boolean | InternshipCountOutputTypeCountSavedByStudentsArgs
+  applicationActivities?: boolean | InternshipCountOutputTypeCountApplicationActivitiesArgs
   auditLogs?: boolean | InternshipCountOutputTypeCountAuditLogsArgs
 }
 
@@ -2410,6 +3040,13 @@ export type InternshipCountOutputTypeCountSavedByStudentsArgs<ExtArgs extends ru
 /**
  * InternshipCountOutputType without action
  */
+export type InternshipCountOutputTypeCountApplicationActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApplicationActivityWhereInput
+}
+
+/**
+ * InternshipCountOutputType without action
+ */
 export type InternshipCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AdminAuditLogWhereInput
 }
@@ -2443,14 +3080,18 @@ export type InternshipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   verificationStatus?: boolean
   lastVerifiedAt?: boolean
   verifiedByAdminId?: boolean
+  createdByAdminId?: boolean
+  contentFingerprint?: boolean
   verificationEvidenceUrl?: boolean
   verificationNotes?: boolean
   verifiedByAdmin?: boolean | Prisma.Internship$verifiedByAdminArgs<ExtArgs>
+  createdByAdmin?: boolean | Prisma.Internship$createdByAdminArgs<ExtArgs>
   mandatoryEducations?: boolean | Prisma.Internship$mandatoryEducationsArgs<ExtArgs>
   preferredEducations?: boolean | Prisma.Internship$preferredEducationsArgs<ExtArgs>
   requiredSkills?: boolean | Prisma.Internship$requiredSkillsArgs<ExtArgs>
   eligibleAcademicYears?: boolean | Prisma.Internship$eligibleAcademicYearsArgs<ExtArgs>
   savedByStudents?: boolean | Prisma.Internship$savedByStudentsArgs<ExtArgs>
+  applicationActivities?: boolean | Prisma.Internship$applicationActivitiesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Internship$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.InternshipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["internship"]>
@@ -2483,9 +3124,12 @@ export type InternshipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   verificationStatus?: boolean
   lastVerifiedAt?: boolean
   verifiedByAdminId?: boolean
+  createdByAdminId?: boolean
+  contentFingerprint?: boolean
   verificationEvidenceUrl?: boolean
   verificationNotes?: boolean
   verifiedByAdmin?: boolean | Prisma.Internship$verifiedByAdminArgs<ExtArgs>
+  createdByAdmin?: boolean | Prisma.Internship$createdByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["internship"]>
 
 export type InternshipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2516,9 +3160,12 @@ export type InternshipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   verificationStatus?: boolean
   lastVerifiedAt?: boolean
   verifiedByAdminId?: boolean
+  createdByAdminId?: boolean
+  contentFingerprint?: boolean
   verificationEvidenceUrl?: boolean
   verificationNotes?: boolean
   verifiedByAdmin?: boolean | Prisma.Internship$verifiedByAdminArgs<ExtArgs>
+  createdByAdmin?: boolean | Prisma.Internship$createdByAdminArgs<ExtArgs>
 }, ExtArgs["result"]["internship"]>
 
 export type InternshipSelectScalar = {
@@ -2549,37 +3196,45 @@ export type InternshipSelectScalar = {
   verificationStatus?: boolean
   lastVerifiedAt?: boolean
   verifiedByAdminId?: boolean
+  createdByAdminId?: boolean
+  contentFingerprint?: boolean
   verificationEvidenceUrl?: boolean
   verificationNotes?: boolean
 }
 
-export type InternshipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "organization" | "organizationType" | "description" | "sector" | "workMode" | "location" | "engagementType" | "workSchedule" | "duration" | "stipendAmount" | "stipendCurrency" | "stipendPeriod" | "isPaid" | "stipendRaw" | "applicationDeadline" | "status" | "postedAt" | "updatedAt" | "sourceOrganization" | "sourceType" | "sourceUrl" | "applicationUrl" | "verificationStatus" | "lastVerifiedAt" | "verifiedByAdminId" | "verificationEvidenceUrl" | "verificationNotes", ExtArgs["result"]["internship"]>
+export type InternshipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "organization" | "organizationType" | "description" | "sector" | "workMode" | "location" | "engagementType" | "workSchedule" | "duration" | "stipendAmount" | "stipendCurrency" | "stipendPeriod" | "isPaid" | "stipendRaw" | "applicationDeadline" | "status" | "postedAt" | "updatedAt" | "sourceOrganization" | "sourceType" | "sourceUrl" | "applicationUrl" | "verificationStatus" | "lastVerifiedAt" | "verifiedByAdminId" | "createdByAdminId" | "contentFingerprint" | "verificationEvidenceUrl" | "verificationNotes", ExtArgs["result"]["internship"]>
 export type InternshipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   verifiedByAdmin?: boolean | Prisma.Internship$verifiedByAdminArgs<ExtArgs>
+  createdByAdmin?: boolean | Prisma.Internship$createdByAdminArgs<ExtArgs>
   mandatoryEducations?: boolean | Prisma.Internship$mandatoryEducationsArgs<ExtArgs>
   preferredEducations?: boolean | Prisma.Internship$preferredEducationsArgs<ExtArgs>
   requiredSkills?: boolean | Prisma.Internship$requiredSkillsArgs<ExtArgs>
   eligibleAcademicYears?: boolean | Prisma.Internship$eligibleAcademicYearsArgs<ExtArgs>
   savedByStudents?: boolean | Prisma.Internship$savedByStudentsArgs<ExtArgs>
+  applicationActivities?: boolean | Prisma.Internship$applicationActivitiesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Internship$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.InternshipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InternshipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   verifiedByAdmin?: boolean | Prisma.Internship$verifiedByAdminArgs<ExtArgs>
+  createdByAdmin?: boolean | Prisma.Internship$createdByAdminArgs<ExtArgs>
 }
 export type InternshipIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   verifiedByAdmin?: boolean | Prisma.Internship$verifiedByAdminArgs<ExtArgs>
+  createdByAdmin?: boolean | Prisma.Internship$createdByAdminArgs<ExtArgs>
 }
 
 export type $InternshipPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Internship"
   objects: {
     verifiedByAdmin: Prisma.$UserPayload<ExtArgs> | null
+    createdByAdmin: Prisma.$UserPayload<ExtArgs> | null
     mandatoryEducations: Prisma.$InternshipMandatoryEducationPayload<ExtArgs>[]
     preferredEducations: Prisma.$InternshipPreferredEducationPayload<ExtArgs>[]
     requiredSkills: Prisma.$InternshipSkillPayload<ExtArgs>[]
     eligibleAcademicYears: Prisma.$InternshipAcademicYearPayload<ExtArgs>[]
     savedByStudents: Prisma.$SavedInternshipPayload<ExtArgs>[]
+    applicationActivities: Prisma.$ApplicationActivityPayload<ExtArgs>[]
     auditLogs: Prisma.$AdminAuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2610,6 +3265,8 @@ export type $InternshipPayload<ExtArgs extends runtime.Types.Extensions.Internal
     verificationStatus: $Enums.VerificationStatus
     lastVerifiedAt: Date | null
     verifiedByAdminId: string | null
+    createdByAdminId: string | null
+    contentFingerprint: string | null
     verificationEvidenceUrl: string | null
     verificationNotes: string | null
   }, ExtArgs["result"]["internship"]>
@@ -3007,11 +3664,13 @@ readonly fields: InternshipFieldRefs;
 export interface Prisma__InternshipClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   verifiedByAdmin<T extends Prisma.Internship$verifiedByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$verifiedByAdminArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdByAdmin<T extends Prisma.Internship$createdByAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$createdByAdminArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   mandatoryEducations<T extends Prisma.Internship$mandatoryEducationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$mandatoryEducationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InternshipMandatoryEducationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   preferredEducations<T extends Prisma.Internship$preferredEducationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$preferredEducationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InternshipPreferredEducationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requiredSkills<T extends Prisma.Internship$requiredSkillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$requiredSkillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InternshipSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   eligibleAcademicYears<T extends Prisma.Internship$eligibleAcademicYearsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$eligibleAcademicYearsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InternshipAcademicYearPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedByStudents<T extends Prisma.Internship$savedByStudentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$savedByStudentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedInternshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  applicationActivities<T extends Prisma.Internship$applicationActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$applicationActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApplicationActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Internship$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Internship$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3069,6 +3728,8 @@ export interface InternshipFieldRefs {
   readonly verificationStatus: Prisma.FieldRef<"Internship", 'VerificationStatus'>
   readonly lastVerifiedAt: Prisma.FieldRef<"Internship", 'DateTime'>
   readonly verifiedByAdminId: Prisma.FieldRef<"Internship", 'String'>
+  readonly createdByAdminId: Prisma.FieldRef<"Internship", 'String'>
+  readonly contentFingerprint: Prisma.FieldRef<"Internship", 'String'>
   readonly verificationEvidenceUrl: Prisma.FieldRef<"Internship", 'String'>
   readonly verificationNotes: Prisma.FieldRef<"Internship", 'String'>
 }
@@ -3489,6 +4150,25 @@ export type Internship$verifiedByAdminArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * Internship.createdByAdmin
+ */
+export type Internship$createdByAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
  * Internship.mandatoryEducations
  */
 export type Internship$mandatoryEducationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3606,6 +4286,30 @@ export type Internship$savedByStudentsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.SavedInternshipScalarFieldEnum | Prisma.SavedInternshipScalarFieldEnum[]
+}
+
+/**
+ * Internship.applicationActivities
+ */
+export type Internship$applicationActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApplicationActivity
+   */
+  select?: Prisma.ApplicationActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApplicationActivity
+   */
+  omit?: Prisma.ApplicationActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApplicationActivityInclude<ExtArgs> | null
+  where?: Prisma.ApplicationActivityWhereInput
+  orderBy?: Prisma.ApplicationActivityOrderByWithRelationInput | Prisma.ApplicationActivityOrderByWithRelationInput[]
+  cursor?: Prisma.ApplicationActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApplicationActivityScalarFieldEnum | Prisma.ApplicationActivityScalarFieldEnum[]
 }
 
 /**

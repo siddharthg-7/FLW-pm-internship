@@ -212,6 +212,7 @@ export type StudentProfileWhereInput = {
   skills?: Prisma.StudentSkillListRelationFilter
   interests?: Prisma.StudentInterestListRelationFilter
   savedInternships?: Prisma.SavedInternshipListRelationFilter
+  applicationActivity?: Prisma.ApplicationActivityListRelationFilter
 }
 
 export type StudentProfileOrderByWithRelationInput = {
@@ -229,6 +230,7 @@ export type StudentProfileOrderByWithRelationInput = {
   skills?: Prisma.StudentSkillOrderByRelationAggregateInput
   interests?: Prisma.StudentInterestOrderByRelationAggregateInput
   savedInternships?: Prisma.SavedInternshipOrderByRelationAggregateInput
+  applicationActivity?: Prisma.ApplicationActivityOrderByRelationAggregateInput
 }
 
 export type StudentProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -249,6 +251,7 @@ export type StudentProfileWhereUniqueInput = Prisma.AtLeast<{
   skills?: Prisma.StudentSkillListRelationFilter
   interests?: Prisma.StudentInterestListRelationFilter
   savedInternships?: Prisma.SavedInternshipListRelationFilter
+  applicationActivity?: Prisma.ApplicationActivityListRelationFilter
 }, "id" | "userId">
 
 export type StudentProfileOrderByWithAggregationInput = {
@@ -293,6 +296,7 @@ export type StudentProfileCreateInput = {
   skills?: Prisma.StudentSkillCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUncheckedCreateInput = {
@@ -309,6 +313,7 @@ export type StudentProfileUncheckedCreateInput = {
   skills?: Prisma.StudentSkillUncheckedCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestUncheckedCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUpdateInput = {
@@ -325,6 +330,7 @@ export type StudentProfileUpdateInput = {
   skills?: Prisma.StudentSkillUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileUncheckedUpdateInput = {
@@ -341,6 +347,7 @@ export type StudentProfileUncheckedUpdateInput = {
   skills?: Prisma.StudentSkillUncheckedUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUncheckedUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUncheckedUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileCreateManyInput = {
@@ -524,6 +531,20 @@ export type StudentProfileUpdateOneRequiredWithoutSavedInternshipsNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.StudentProfileUpdateToOneWithWhereWithoutSavedInternshipsInput, Prisma.StudentProfileUpdateWithoutSavedInternshipsInput>, Prisma.StudentProfileUncheckedUpdateWithoutSavedInternshipsInput>
 }
 
+export type StudentProfileCreateNestedOneWithoutApplicationActivityInput = {
+  create?: Prisma.XOR<Prisma.StudentProfileCreateWithoutApplicationActivityInput, Prisma.StudentProfileUncheckedCreateWithoutApplicationActivityInput>
+  connectOrCreate?: Prisma.StudentProfileCreateOrConnectWithoutApplicationActivityInput
+  connect?: Prisma.StudentProfileWhereUniqueInput
+}
+
+export type StudentProfileUpdateOneRequiredWithoutApplicationActivityNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentProfileCreateWithoutApplicationActivityInput, Prisma.StudentProfileUncheckedCreateWithoutApplicationActivityInput>
+  connectOrCreate?: Prisma.StudentProfileCreateOrConnectWithoutApplicationActivityInput
+  upsert?: Prisma.StudentProfileUpsertWithoutApplicationActivityInput
+  connect?: Prisma.StudentProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentProfileUpdateToOneWithWhereWithoutApplicationActivityInput, Prisma.StudentProfileUpdateWithoutApplicationActivityInput>, Prisma.StudentProfileUncheckedUpdateWithoutApplicationActivityInput>
+}
+
 export type StudentProfileCreateWithoutUserInput = {
   id?: string
   fullName: string
@@ -537,6 +558,7 @@ export type StudentProfileCreateWithoutUserInput = {
   skills?: Prisma.StudentSkillCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUncheckedCreateWithoutUserInput = {
@@ -552,6 +574,7 @@ export type StudentProfileUncheckedCreateWithoutUserInput = {
   skills?: Prisma.StudentSkillUncheckedCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestUncheckedCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileCreateOrConnectWithoutUserInput = {
@@ -583,6 +606,7 @@ export type StudentProfileUpdateWithoutUserInput = {
   skills?: Prisma.StudentSkillUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileUncheckedUpdateWithoutUserInput = {
@@ -598,6 +622,7 @@ export type StudentProfileUncheckedUpdateWithoutUserInput = {
   skills?: Prisma.StudentSkillUncheckedUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUncheckedUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUncheckedUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileCreateWithoutAcademicInput = {
@@ -613,6 +638,7 @@ export type StudentProfileCreateWithoutAcademicInput = {
   skills?: Prisma.StudentSkillCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUncheckedCreateWithoutAcademicInput = {
@@ -628,6 +654,7 @@ export type StudentProfileUncheckedCreateWithoutAcademicInput = {
   skills?: Prisma.StudentSkillUncheckedCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestUncheckedCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileCreateOrConnectWithoutAcademicInput = {
@@ -659,6 +686,7 @@ export type StudentProfileUpdateWithoutAcademicInput = {
   skills?: Prisma.StudentSkillUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileUncheckedUpdateWithoutAcademicInput = {
@@ -674,6 +702,7 @@ export type StudentProfileUncheckedUpdateWithoutAcademicInput = {
   skills?: Prisma.StudentSkillUncheckedUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUncheckedUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUncheckedUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileCreateWithoutPreferencesInput = {
@@ -689,6 +718,7 @@ export type StudentProfileCreateWithoutPreferencesInput = {
   skills?: Prisma.StudentSkillCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUncheckedCreateWithoutPreferencesInput = {
@@ -704,6 +734,7 @@ export type StudentProfileUncheckedCreateWithoutPreferencesInput = {
   skills?: Prisma.StudentSkillUncheckedCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestUncheckedCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileCreateOrConnectWithoutPreferencesInput = {
@@ -735,6 +766,7 @@ export type StudentProfileUpdateWithoutPreferencesInput = {
   skills?: Prisma.StudentSkillUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileUncheckedUpdateWithoutPreferencesInput = {
@@ -750,6 +782,7 @@ export type StudentProfileUncheckedUpdateWithoutPreferencesInput = {
   skills?: Prisma.StudentSkillUncheckedUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUncheckedUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUncheckedUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileCreateWithoutSkillsInput = {
@@ -765,6 +798,7 @@ export type StudentProfileCreateWithoutSkillsInput = {
   preferences?: Prisma.StudentPreferenceCreateNestedOneWithoutStudentProfileInput
   interests?: Prisma.StudentInterestCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUncheckedCreateWithoutSkillsInput = {
@@ -780,6 +814,7 @@ export type StudentProfileUncheckedCreateWithoutSkillsInput = {
   preferences?: Prisma.StudentPreferenceUncheckedCreateNestedOneWithoutStudentProfileInput
   interests?: Prisma.StudentInterestUncheckedCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileCreateOrConnectWithoutSkillsInput = {
@@ -811,6 +846,7 @@ export type StudentProfileUpdateWithoutSkillsInput = {
   preferences?: Prisma.StudentPreferenceUpdateOneWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileUncheckedUpdateWithoutSkillsInput = {
@@ -826,6 +862,7 @@ export type StudentProfileUncheckedUpdateWithoutSkillsInput = {
   preferences?: Prisma.StudentPreferenceUncheckedUpdateOneWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUncheckedUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUncheckedUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileCreateWithoutInterestsInput = {
@@ -841,6 +878,7 @@ export type StudentProfileCreateWithoutInterestsInput = {
   preferences?: Prisma.StudentPreferenceCreateNestedOneWithoutStudentProfileInput
   skills?: Prisma.StudentSkillCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUncheckedCreateWithoutInterestsInput = {
@@ -856,6 +894,7 @@ export type StudentProfileUncheckedCreateWithoutInterestsInput = {
   preferences?: Prisma.StudentPreferenceUncheckedCreateNestedOneWithoutStudentProfileInput
   skills?: Prisma.StudentSkillUncheckedCreateNestedManyWithoutStudentProfileInput
   savedInternships?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileCreateOrConnectWithoutInterestsInput = {
@@ -887,6 +926,7 @@ export type StudentProfileUpdateWithoutInterestsInput = {
   preferences?: Prisma.StudentPreferenceUpdateOneWithoutStudentProfileNestedInput
   skills?: Prisma.StudentSkillUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileUncheckedUpdateWithoutInterestsInput = {
@@ -902,6 +942,7 @@ export type StudentProfileUncheckedUpdateWithoutInterestsInput = {
   preferences?: Prisma.StudentPreferenceUncheckedUpdateOneWithoutStudentProfileNestedInput
   skills?: Prisma.StudentSkillUncheckedUpdateManyWithoutStudentProfileNestedInput
   savedInternships?: Prisma.SavedInternshipUncheckedUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileCreateWithoutSavedInternshipsInput = {
@@ -917,6 +958,7 @@ export type StudentProfileCreateWithoutSavedInternshipsInput = {
   preferences?: Prisma.StudentPreferenceCreateNestedOneWithoutStudentProfileInput
   skills?: Prisma.StudentSkillCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileUncheckedCreateWithoutSavedInternshipsInput = {
@@ -932,6 +974,7 @@ export type StudentProfileUncheckedCreateWithoutSavedInternshipsInput = {
   preferences?: Prisma.StudentPreferenceUncheckedCreateNestedOneWithoutStudentProfileInput
   skills?: Prisma.StudentSkillUncheckedCreateNestedManyWithoutStudentProfileInput
   interests?: Prisma.StudentInterestUncheckedCreateNestedManyWithoutStudentProfileInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedCreateNestedManyWithoutStudentProfileInput
 }
 
 export type StudentProfileCreateOrConnectWithoutSavedInternshipsInput = {
@@ -963,6 +1006,7 @@ export type StudentProfileUpdateWithoutSavedInternshipsInput = {
   preferences?: Prisma.StudentPreferenceUpdateOneWithoutStudentProfileNestedInput
   skills?: Prisma.StudentSkillUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUpdateManyWithoutStudentProfileNestedInput
 }
 
 export type StudentProfileUncheckedUpdateWithoutSavedInternshipsInput = {
@@ -978,6 +1022,87 @@ export type StudentProfileUncheckedUpdateWithoutSavedInternshipsInput = {
   preferences?: Prisma.StudentPreferenceUncheckedUpdateOneWithoutStudentProfileNestedInput
   skills?: Prisma.StudentSkillUncheckedUpdateManyWithoutStudentProfileNestedInput
   interests?: Prisma.StudentInterestUncheckedUpdateManyWithoutStudentProfileNestedInput
+  applicationActivity?: Prisma.ApplicationActivityUncheckedUpdateManyWithoutStudentProfileNestedInput
+}
+
+export type StudentProfileCreateWithoutApplicationActivityInput = {
+  id?: string
+  fullName: string
+  contactNumber?: string | null
+  city?: string | null
+  state?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutStudentProfileInput
+  academic?: Prisma.AcademicProfileCreateNestedOneWithoutStudentProfileInput
+  preferences?: Prisma.StudentPreferenceCreateNestedOneWithoutStudentProfileInput
+  skills?: Prisma.StudentSkillCreateNestedManyWithoutStudentProfileInput
+  interests?: Prisma.StudentInterestCreateNestedManyWithoutStudentProfileInput
+  savedInternships?: Prisma.SavedInternshipCreateNestedManyWithoutStudentProfileInput
+}
+
+export type StudentProfileUncheckedCreateWithoutApplicationActivityInput = {
+  id?: string
+  userId: string
+  fullName: string
+  contactNumber?: string | null
+  city?: string | null
+  state?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  academic?: Prisma.AcademicProfileUncheckedCreateNestedOneWithoutStudentProfileInput
+  preferences?: Prisma.StudentPreferenceUncheckedCreateNestedOneWithoutStudentProfileInput
+  skills?: Prisma.StudentSkillUncheckedCreateNestedManyWithoutStudentProfileInput
+  interests?: Prisma.StudentInterestUncheckedCreateNestedManyWithoutStudentProfileInput
+  savedInternships?: Prisma.SavedInternshipUncheckedCreateNestedManyWithoutStudentProfileInput
+}
+
+export type StudentProfileCreateOrConnectWithoutApplicationActivityInput = {
+  where: Prisma.StudentProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentProfileCreateWithoutApplicationActivityInput, Prisma.StudentProfileUncheckedCreateWithoutApplicationActivityInput>
+}
+
+export type StudentProfileUpsertWithoutApplicationActivityInput = {
+  update: Prisma.XOR<Prisma.StudentProfileUpdateWithoutApplicationActivityInput, Prisma.StudentProfileUncheckedUpdateWithoutApplicationActivityInput>
+  create: Prisma.XOR<Prisma.StudentProfileCreateWithoutApplicationActivityInput, Prisma.StudentProfileUncheckedCreateWithoutApplicationActivityInput>
+  where?: Prisma.StudentProfileWhereInput
+}
+
+export type StudentProfileUpdateToOneWithWhereWithoutApplicationActivityInput = {
+  where?: Prisma.StudentProfileWhereInput
+  data: Prisma.XOR<Prisma.StudentProfileUpdateWithoutApplicationActivityInput, Prisma.StudentProfileUncheckedUpdateWithoutApplicationActivityInput>
+}
+
+export type StudentProfileUpdateWithoutApplicationActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutStudentProfileNestedInput
+  academic?: Prisma.AcademicProfileUpdateOneWithoutStudentProfileNestedInput
+  preferences?: Prisma.StudentPreferenceUpdateOneWithoutStudentProfileNestedInput
+  skills?: Prisma.StudentSkillUpdateManyWithoutStudentProfileNestedInput
+  interests?: Prisma.StudentInterestUpdateManyWithoutStudentProfileNestedInput
+  savedInternships?: Prisma.SavedInternshipUpdateManyWithoutStudentProfileNestedInput
+}
+
+export type StudentProfileUncheckedUpdateWithoutApplicationActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  academic?: Prisma.AcademicProfileUncheckedUpdateOneWithoutStudentProfileNestedInput
+  preferences?: Prisma.StudentPreferenceUncheckedUpdateOneWithoutStudentProfileNestedInput
+  skills?: Prisma.StudentSkillUncheckedUpdateManyWithoutStudentProfileNestedInput
+  interests?: Prisma.StudentInterestUncheckedUpdateManyWithoutStudentProfileNestedInput
+  savedInternships?: Prisma.SavedInternshipUncheckedUpdateManyWithoutStudentProfileNestedInput
 }
 
 
@@ -989,12 +1114,14 @@ export type StudentProfileCountOutputType = {
   skills: number
   interests: number
   savedInternships: number
+  applicationActivity: number
 }
 
 export type StudentProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   skills?: boolean | StudentProfileCountOutputTypeCountSkillsArgs
   interests?: boolean | StudentProfileCountOutputTypeCountInterestsArgs
   savedInternships?: boolean | StudentProfileCountOutputTypeCountSavedInternshipsArgs
+  applicationActivity?: boolean | StudentProfileCountOutputTypeCountApplicationActivityArgs
 }
 
 /**
@@ -1028,6 +1155,13 @@ export type StudentProfileCountOutputTypeCountSavedInternshipsArgs<ExtArgs exten
   where?: Prisma.SavedInternshipWhereInput
 }
 
+/**
+ * StudentProfileCountOutputType without action
+ */
+export type StudentProfileCountOutputTypeCountApplicationActivityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApplicationActivityWhereInput
+}
+
 
 export type StudentProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1044,6 +1178,7 @@ export type StudentProfileSelect<ExtArgs extends runtime.Types.Extensions.Intern
   skills?: boolean | Prisma.StudentProfile$skillsArgs<ExtArgs>
   interests?: boolean | Prisma.StudentProfile$interestsArgs<ExtArgs>
   savedInternships?: boolean | Prisma.StudentProfile$savedInternshipsArgs<ExtArgs>
+  applicationActivity?: boolean | Prisma.StudentProfile$applicationActivityArgs<ExtArgs>
   _count?: boolean | Prisma.StudentProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentProfile"]>
 
@@ -1090,6 +1225,7 @@ export type StudentProfileInclude<ExtArgs extends runtime.Types.Extensions.Inter
   skills?: boolean | Prisma.StudentProfile$skillsArgs<ExtArgs>
   interests?: boolean | Prisma.StudentProfile$interestsArgs<ExtArgs>
   savedInternships?: boolean | Prisma.StudentProfile$savedInternshipsArgs<ExtArgs>
+  applicationActivity?: boolean | Prisma.StudentProfile$applicationActivityArgs<ExtArgs>
   _count?: boolean | Prisma.StudentProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StudentProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1108,6 +1244,7 @@ export type $StudentProfilePayload<ExtArgs extends runtime.Types.Extensions.Inte
     skills: Prisma.$StudentSkillPayload<ExtArgs>[]
     interests: Prisma.$StudentInterestPayload<ExtArgs>[]
     savedInternships: Prisma.$SavedInternshipPayload<ExtArgs>[]
+    applicationActivity: Prisma.$ApplicationActivityPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1518,6 +1655,7 @@ export interface Prisma__StudentProfileClient<T, Null = never, ExtArgs extends r
   skills<T extends Prisma.StudentProfile$skillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentProfile$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   interests<T extends Prisma.StudentProfile$interestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentProfile$interestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentInterestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedInternships<T extends Prisma.StudentProfile$savedInternshipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentProfile$savedInternshipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedInternshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  applicationActivity<T extends Prisma.StudentProfile$applicationActivityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentProfile$applicationActivityArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApplicationActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2061,6 +2199,30 @@ export type StudentProfile$savedInternshipsArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.SavedInternshipScalarFieldEnum | Prisma.SavedInternshipScalarFieldEnum[]
+}
+
+/**
+ * StudentProfile.applicationActivity
+ */
+export type StudentProfile$applicationActivityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApplicationActivity
+   */
+  select?: Prisma.ApplicationActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApplicationActivity
+   */
+  omit?: Prisma.ApplicationActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApplicationActivityInclude<ExtArgs> | null
+  where?: Prisma.ApplicationActivityWhereInput
+  orderBy?: Prisma.ApplicationActivityOrderByWithRelationInput | Prisma.ApplicationActivityOrderByWithRelationInput[]
+  cursor?: Prisma.ApplicationActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApplicationActivityScalarFieldEnum | Prisma.ApplicationActivityScalarFieldEnum[]
 }
 
 /**

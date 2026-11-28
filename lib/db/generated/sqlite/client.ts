@@ -131,3 +131,33 @@ export type SavedInternship = Prisma.SavedInternshipModel
  * 
  */
 export type AdminAuditLog = Prisma.AdminAuditLogModel
+/**
+ * Model AdminProfile
+ * 
+ */
+export type AdminProfile = Prisma.AdminProfileModel
+/**
+ * Model AdminPermission
+ * 
+ */
+export type AdminPermission = Prisma.AdminPermissionModel
+/**
+ * Model AdminApplication
+ * 
+ */
+export type AdminApplication = Prisma.AdminApplicationModel
+/**
+ * Model ApplicationActivity
+ * 
+ */
+export type ApplicationActivity = Prisma.ApplicationActivityModel
+/**
+ * Model DatasetImport
+ * 
+ */
+export type DatasetImport = Prisma.DatasetImportModel
+/**
+ * Model DatasetImportRow
+ * 
+ */
+export type DatasetImportRow = Prisma.DatasetImportRowModel

@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/db'
 import { requireAdmin } from '../lib/guard'
 import { recordAdminAuditLog } from '../lib/audit'
+import { computeInternshipFingerprint } from './bulk-import'
 import { isSafeHttpsUrl } from '@/features/internships/utils/url'
 import type { VerificationStatus, OrganizationType, WorkMode, EngagementType, WorkSchedule } from '@/lib/db'
 
@@ -292,6 +293,13 @@ export async function createListingAction(
         verificationStatus: 'UNVERIFIED',
         lastVerifiedAt: null,
         verifiedByAdminId: null,
+        createdByAdminId: admin.id,
+        contentFingerprint: computeInternshipFingerprint({
+          organization: input.organization,
+          title: input.title,
+          applicationUrl: input.applicationUrl,
+          applicationDeadline: input.applicationDeadline,
+        }),
         mandatoryEducations: input.mandatoryEducations?.length
           ? { create: input.mandatoryEducations.map((deg) => ({ degreeName: deg.trim() })) }
           : undefined,

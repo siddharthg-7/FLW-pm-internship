@@ -11,10 +11,57 @@
 
 export const Role = {
   STUDENT: 'STUDENT',
-  ADMIN: 'ADMIN'
+  ADMIN: 'ADMIN',
+  SUPER_ADMIN: 'SUPER_ADMIN'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
+
+
+export const AdminApplicationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  SUSPENDED: 'SUSPENDED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type AdminApplicationStatus = (typeof AdminApplicationStatus)[keyof typeof AdminApplicationStatus]
+
+
+export const AdminPermissionKey = {
+  JOB_CREATE: 'JOB_CREATE',
+  JOB_BULK_IMPORT: 'JOB_BULK_IMPORT',
+  JOB_EDIT_OWN: 'JOB_EDIT_OWN',
+  JOB_PUBLISH: 'JOB_PUBLISH',
+  DATASET_IMPORT: 'DATASET_IMPORT',
+  ANALYTICS_VIEW: 'ANALYTICS_VIEW'
+} as const
+
+export type AdminPermissionKey = (typeof AdminPermissionKey)[keyof typeof AdminPermissionKey]
+
+
+export const ImportJobStatus = {
+  VALIDATING: 'VALIDATING',
+  PROCESSING: 'PROCESSING',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ImportJobStatus = (typeof ImportJobStatus)[keyof typeof ImportJobStatus]
+
+
+export const ImportRowStatus = {
+  VALID: 'VALID',
+  IMPORTED: 'IMPORTED',
+  DUPLICATE: 'DUPLICATE',
+  FAILED: 'FAILED'
+} as const
+
+export type ImportRowStatus = (typeof ImportRowStatus)[keyof typeof ImportRowStatus]
 
 
 export const OtpPurpose = {

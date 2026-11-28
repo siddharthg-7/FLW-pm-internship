@@ -374,6 +374,74 @@ export type EnumVerificationStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumVerificationStatusFilter<$PrismaModel>
 }
 
+export type EnumAdminPermissionKeyFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminPermissionKey | Prisma.EnumAdminPermissionKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminPermissionKey[]
+  notIn?: $Enums.AdminPermissionKey[]
+  not?: Prisma.NestedEnumAdminPermissionKeyFilter<$PrismaModel> | $Enums.AdminPermissionKey
+}
+
+export type EnumAdminPermissionKeyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminPermissionKey | Prisma.EnumAdminPermissionKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminPermissionKey[]
+  notIn?: $Enums.AdminPermissionKey[]
+  not?: Prisma.NestedEnumAdminPermissionKeyWithAggregatesFilter<$PrismaModel> | $Enums.AdminPermissionKey
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdminPermissionKeyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdminPermissionKeyFilter<$PrismaModel>
+}
+
+export type EnumAdminApplicationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminApplicationStatus | Prisma.EnumAdminApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminApplicationStatus[]
+  notIn?: $Enums.AdminApplicationStatus[]
+  not?: Prisma.NestedEnumAdminApplicationStatusFilter<$PrismaModel> | $Enums.AdminApplicationStatus
+}
+
+export type EnumAdminApplicationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminApplicationStatus | Prisma.EnumAdminApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminApplicationStatus[]
+  notIn?: $Enums.AdminApplicationStatus[]
+  not?: Prisma.NestedEnumAdminApplicationStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdminApplicationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdminApplicationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdminApplicationStatusFilter<$PrismaModel>
+}
+
+export type EnumImportJobStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportJobStatus | Prisma.EnumImportJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportJobStatus[]
+  notIn?: $Enums.ImportJobStatus[]
+  not?: Prisma.NestedEnumImportJobStatusFilter<$PrismaModel> | $Enums.ImportJobStatus
+}
+
+export type EnumImportJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportJobStatus | Prisma.EnumImportJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportJobStatus[]
+  notIn?: $Enums.ImportJobStatus[]
+  not?: Prisma.NestedEnumImportJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.ImportJobStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumImportJobStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumImportJobStatusFilter<$PrismaModel>
+}
+
+export type EnumImportRowStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportRowStatus | Prisma.EnumImportRowStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportRowStatus[]
+  notIn?: $Enums.ImportRowStatus[]
+  not?: Prisma.NestedEnumImportRowStatusFilter<$PrismaModel> | $Enums.ImportRowStatus
+}
+
+export type EnumImportRowStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportRowStatus | Prisma.EnumImportRowStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportRowStatus[]
+  notIn?: $Enums.ImportRowStatus[]
+  not?: Prisma.NestedEnumImportRowStatusWithAggregatesFilter<$PrismaModel> | $Enums.ImportRowStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumImportRowStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumImportRowStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[]
@@ -738,6 +806,74 @@ export type NestedEnumVerificationStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumVerificationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumVerificationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAdminPermissionKeyFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminPermissionKey | Prisma.EnumAdminPermissionKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminPermissionKey[]
+  notIn?: $Enums.AdminPermissionKey[]
+  not?: Prisma.NestedEnumAdminPermissionKeyFilter<$PrismaModel> | $Enums.AdminPermissionKey
+}
+
+export type NestedEnumAdminPermissionKeyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminPermissionKey | Prisma.EnumAdminPermissionKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminPermissionKey[]
+  notIn?: $Enums.AdminPermissionKey[]
+  not?: Prisma.NestedEnumAdminPermissionKeyWithAggregatesFilter<$PrismaModel> | $Enums.AdminPermissionKey
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdminPermissionKeyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdminPermissionKeyFilter<$PrismaModel>
+}
+
+export type NestedEnumAdminApplicationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminApplicationStatus | Prisma.EnumAdminApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminApplicationStatus[]
+  notIn?: $Enums.AdminApplicationStatus[]
+  not?: Prisma.NestedEnumAdminApplicationStatusFilter<$PrismaModel> | $Enums.AdminApplicationStatus
+}
+
+export type NestedEnumAdminApplicationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminApplicationStatus | Prisma.EnumAdminApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdminApplicationStatus[]
+  notIn?: $Enums.AdminApplicationStatus[]
+  not?: Prisma.NestedEnumAdminApplicationStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdminApplicationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdminApplicationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdminApplicationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumImportJobStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportJobStatus | Prisma.EnumImportJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportJobStatus[]
+  notIn?: $Enums.ImportJobStatus[]
+  not?: Prisma.NestedEnumImportJobStatusFilter<$PrismaModel> | $Enums.ImportJobStatus
+}
+
+export type NestedEnumImportJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportJobStatus | Prisma.EnumImportJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportJobStatus[]
+  notIn?: $Enums.ImportJobStatus[]
+  not?: Prisma.NestedEnumImportJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.ImportJobStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumImportJobStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumImportJobStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumImportRowStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportRowStatus | Prisma.EnumImportRowStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportRowStatus[]
+  notIn?: $Enums.ImportRowStatus[]
+  not?: Prisma.NestedEnumImportRowStatusFilter<$PrismaModel> | $Enums.ImportRowStatus
+}
+
+export type NestedEnumImportRowStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ImportRowStatus | Prisma.EnumImportRowStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ImportRowStatus[]
+  notIn?: $Enums.ImportRowStatus[]
+  not?: Prisma.NestedEnumImportRowStatusWithAggregatesFilter<$PrismaModel> | $Enums.ImportRowStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumImportRowStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumImportRowStatusFilter<$PrismaModel>
 }
 
 

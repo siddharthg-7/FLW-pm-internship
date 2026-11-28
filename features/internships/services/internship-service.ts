@@ -143,18 +143,21 @@ export function buildInternshipWhereClause(filter: InternshipQueryFilter = {}): 
   const where: any = {
     status: filter.status || 'active',
   }
+  const andConditions: any[] = []
 
   // 1. Keyword search (title, organization, description, sector, location, skills)
   if (filter.search && filter.search.trim().length > 0) {
     const kw = filter.search.trim()
-    where.OR = [
-      { title: { contains: kw } },
-      { organization: { contains: kw } },
-      { description: { contains: kw } },
-      { sector: { contains: kw } },
-      { location: { contains: kw } },
-      { requiredSkills: { some: { skillName: { contains: kw } } } },
-    ]
+    andConditions.push({
+      OR: [
+        { title: { contains: kw } },
+        { organization: { contains: kw } },
+        { description: { contains: kw } },
+        { sector: { contains: kw } },
+        { location: { contains: kw } },
+        { requiredSkills: { some: { skillName: { contains: kw } } } },
+      ],
+    })
   }
 
   // 2. Work Mode
@@ -272,14 +275,19 @@ export function buildInternshipWhereClause(filter: InternshipQueryFilter = {}): 
     }
   }
 
-  // 12. Active / Upcoming Deadline
+  // 12. Active / Upcoming Deadline (isolated in AND so it never merges with search OR)
   if (filter.activeOnly) {
     const todayStr = new Date().toISOString().split('T')[0]
-    where.OR = [
-      ...(where.OR || []),
-      { applicationDeadline: null },
-      { applicationDeadline: { gte: todayStr } },
-    ]
+    andConditions.push({
+      OR: [
+        { applicationDeadline: null },
+        { applicationDeadline: { gte: todayStr } },
+      ],
+    })
+  }
+
+  if (andConditions.length > 0) {
+    where.AND = andConditions
   }
 
   return where
@@ -381,8 +389,12 @@ export async function searchDatabaseInternships(
 
 /**
  * Fetches a single internship by its unique database ID.
+ * Blocks unpublished records (draft, archived, rejected) unless includeUnpublished is true.
  */
-export async function getDatabaseInternshipById(id: string): Promise<Internship | null> {
+export async function getDatabaseInternshipById(
+  id: string,
+  options?: { includeUnpublished?: boolean }
+): Promise<Internship | null> {
   if (!id || typeof id !== 'string') return null
 
   const record = await prisma.internship.findUnique({
@@ -396,16 +408,19 @@ export async function getDatabaseInternshipById(id: string): Promise<Internship 
   })
 
   if (!record) return null
+  if (!options?.includeUnpublished && record.status !== 'active') {
+    return null
+  }
   return mapPrismaToDomainInternship(record)
 }
 
 /**
- * Runs the deterministic recommendation scoring engine against real database opportunities.
+ * Runs the deterministic recommendation scoring engine against active database opportunities.
  */
 export async function getDatabaseScoredRecommendations(
   profile: StudentRecommendationProfile | RecommendationProfile,
   options?: RecommendationServiceOptions
 ): Promise<ScoredInternship[]> {
-  const dbOpportunities = await getDatabaseInternships()
+  const dbOpportunities = await getDatabaseInternships({ status: 'active' })
   return RecommendationService.getAllRankedRecommendations(profile, dbOpportunities, options)
 }

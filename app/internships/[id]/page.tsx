@@ -34,7 +34,14 @@ interface InternshipPageProps {
 }
 
 export default async function InternshipDetailPage({ params }: InternshipPageProps) {
-  const internship = await getDatabaseInternshipById(params.id)
+  const session = await getSession()
+  const isAdminViewer =
+    session?.user?.isActive &&
+    (session.user.role === "ADMIN" || (session.user.role as string) === "SUPER_ADMIN")
+
+  const internship = await getDatabaseInternshipById(params.id, {
+    includeUnpublished: Boolean(isAdminViewer),
+  })
 
   if (!internship) {
     notFound()
@@ -42,7 +49,6 @@ export default async function InternshipDetailPage({ params }: InternshipPagePro
 
   // Check if authenticated student has already saved this internship
   let initialSaved = false
-  const session = await getSession()
   if (session?.user && session.user.role === "STUDENT") {
     const studentProfile = await getStudentProfileByUserId(session.user.id)
     if (studentProfile) {

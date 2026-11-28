@@ -199,10 +199,16 @@ export type UserWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   studentProfile?: Prisma.XOR<Prisma.StudentProfileNullableScalarRelationFilter, Prisma.StudentProfileWhereInput> | null
+  adminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
   sessions?: Prisma.SessionListRelationFilter
   securityOtps?: Prisma.SecurityOtpListRelationFilter
   auditLogs?: Prisma.AdminAuditLogListRelationFilter
   verifiedInternships?: Prisma.InternshipListRelationFilter
+  createdInternships?: Prisma.InternshipListRelationFilter
+  adminApplications?: Prisma.AdminApplicationListRelationFilter
+  reviewedApplications?: Prisma.AdminApplicationListRelationFilter
+  datasetImports?: Prisma.DatasetImportListRelationFilter
+  reviewedImports?: Prisma.DatasetImportListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -214,10 +220,16 @@ export type UserOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   studentProfile?: Prisma.StudentProfileOrderByWithRelationInput
+  adminProfile?: Prisma.AdminProfileOrderByWithRelationInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   securityOtps?: Prisma.SecurityOtpOrderByRelationAggregateInput
   auditLogs?: Prisma.AdminAuditLogOrderByRelationAggregateInput
   verifiedInternships?: Prisma.InternshipOrderByRelationAggregateInput
+  createdInternships?: Prisma.InternshipOrderByRelationAggregateInput
+  adminApplications?: Prisma.AdminApplicationOrderByRelationAggregateInput
+  reviewedApplications?: Prisma.AdminApplicationOrderByRelationAggregateInput
+  datasetImports?: Prisma.DatasetImportOrderByRelationAggregateInput
+  reviewedImports?: Prisma.DatasetImportOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -232,10 +244,16 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   studentProfile?: Prisma.XOR<Prisma.StudentProfileNullableScalarRelationFilter, Prisma.StudentProfileWhereInput> | null
+  adminProfile?: Prisma.XOR<Prisma.AdminProfileNullableScalarRelationFilter, Prisma.AdminProfileWhereInput> | null
   sessions?: Prisma.SessionListRelationFilter
   securityOtps?: Prisma.SecurityOtpListRelationFilter
   auditLogs?: Prisma.AdminAuditLogListRelationFilter
   verifiedInternships?: Prisma.InternshipListRelationFilter
+  createdInternships?: Prisma.InternshipListRelationFilter
+  adminApplications?: Prisma.AdminApplicationListRelationFilter
+  reviewedApplications?: Prisma.AdminApplicationListRelationFilter
+  datasetImports?: Prisma.DatasetImportListRelationFilter
+  reviewedImports?: Prisma.DatasetImportListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -273,10 +291,16 @@ export type UserCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -288,10 +312,16 @@ export type UserUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUpdateInput = {
@@ -303,10 +333,16 @@ export type UserUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -318,10 +354,16 @@ export type UserUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -458,6 +500,12 @@ export type UserCreateNestedOneWithoutVerifiedInternshipsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutCreatedInternshipsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedInternshipsInput, Prisma.UserUncheckedCreateWithoutCreatedInternshipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedInternshipsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneWithoutVerifiedInternshipsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutVerifiedInternshipsInput, Prisma.UserUncheckedCreateWithoutVerifiedInternshipsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutVerifiedInternshipsInput
@@ -466,6 +514,16 @@ export type UserUpdateOneWithoutVerifiedInternshipsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutVerifiedInternshipsInput, Prisma.UserUpdateWithoutVerifiedInternshipsInput>, Prisma.UserUncheckedUpdateWithoutVerifiedInternshipsInput>
+}
+
+export type UserUpdateOneWithoutCreatedInternshipsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedInternshipsInput, Prisma.UserUncheckedCreateWithoutCreatedInternshipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedInternshipsInput
+  upsert?: Prisma.UserUpsertWithoutCreatedInternshipsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedInternshipsInput, Prisma.UserUpdateWithoutCreatedInternshipsInput>, Prisma.UserUncheckedUpdateWithoutCreatedInternshipsInput>
 }
 
 export type UserCreateNestedOneWithoutAuditLogsInput = {
@@ -484,6 +542,80 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutAdminProfileInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminProfileInput, Prisma.UserUncheckedCreateWithoutAdminProfileInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminProfileInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminProfileInput, Prisma.UserUncheckedCreateWithoutAdminProfileInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminProfileInput
+  upsert?: Prisma.UserUpsertWithoutAdminProfileInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminProfileInput, Prisma.UserUpdateWithoutAdminProfileInput>, Prisma.UserUncheckedUpdateWithoutAdminProfileInput>
+}
+
+export type UserCreateNestedOneWithoutAdminApplicationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminApplicationsInput, Prisma.UserUncheckedCreateWithoutAdminApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReviewedApplicationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminApplicationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminApplicationsInput, Prisma.UserUncheckedCreateWithoutAdminApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminApplicationsInput
+  upsert?: Prisma.UserUpsertWithoutAdminApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminApplicationsInput, Prisma.UserUpdateWithoutAdminApplicationsInput>, Prisma.UserUncheckedUpdateWithoutAdminApplicationsInput>
+}
+
+export type UserUpdateOneWithoutReviewedApplicationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedApplicationsInput
+  upsert?: Prisma.UserUpsertWithoutReviewedApplicationsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewedApplicationsInput, Prisma.UserUpdateWithoutReviewedApplicationsInput>, Prisma.UserUncheckedUpdateWithoutReviewedApplicationsInput>
+}
+
+export type UserCreateNestedOneWithoutDatasetImportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDatasetImportsInput, Prisma.UserUncheckedCreateWithoutDatasetImportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDatasetImportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReviewedImportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedImportsInput, Prisma.UserUncheckedCreateWithoutReviewedImportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedImportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDatasetImportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDatasetImportsInput, Prisma.UserUncheckedCreateWithoutDatasetImportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDatasetImportsInput
+  upsert?: Prisma.UserUpsertWithoutDatasetImportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDatasetImportsInput, Prisma.UserUpdateWithoutDatasetImportsInput>, Prisma.UserUncheckedUpdateWithoutDatasetImportsInput>
+}
+
+export type UserUpdateOneWithoutReviewedImportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedImportsInput, Prisma.UserUncheckedCreateWithoutReviewedImportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedImportsInput
+  upsert?: Prisma.UserUpsertWithoutReviewedImportsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewedImportsInput, Prisma.UserUpdateWithoutReviewedImportsInput>, Prisma.UserUncheckedUpdateWithoutReviewedImportsInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
@@ -493,9 +625,15 @@ export type UserCreateWithoutSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -507,9 +645,15 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -537,9 +681,15 @@ export type UserUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -551,9 +701,15 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutSecurityOtpsInput = {
@@ -565,9 +721,15 @@ export type UserCreateWithoutSecurityOtpsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutSecurityOtpsInput = {
@@ -579,9 +741,15 @@ export type UserUncheckedCreateWithoutSecurityOtpsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutSecurityOtpsInput = {
@@ -609,9 +777,15 @@ export type UserUpdateWithoutSecurityOtpsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityOtpsInput = {
@@ -623,9 +797,15 @@ export type UserUncheckedUpdateWithoutSecurityOtpsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutStudentProfileInput = {
@@ -636,10 +816,16 @@ export type UserCreateWithoutStudentProfileInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutStudentProfileInput = {
@@ -650,10 +836,16 @@ export type UserUncheckedCreateWithoutStudentProfileInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
   verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutStudentProfileInput = {
@@ -680,10 +872,16 @@ export type UserUpdateWithoutStudentProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudentProfileInput = {
@@ -694,10 +892,16 @@ export type UserUncheckedUpdateWithoutStudentProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
   verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutVerifiedInternshipsInput = {
@@ -709,9 +913,15 @@ export type UserCreateWithoutVerifiedInternshipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedInternshipsInput = {
@@ -723,14 +933,65 @@ export type UserUncheckedCreateWithoutVerifiedInternshipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedInternshipsInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutVerifiedInternshipsInput, Prisma.UserUncheckedCreateWithoutVerifiedInternshipsInput>
+}
+
+export type UserCreateWithoutCreatedInternshipsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutCreatedInternshipsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedInternshipsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedInternshipsInput, Prisma.UserUncheckedCreateWithoutCreatedInternshipsInput>
 }
 
 export type UserUpsertWithoutVerifiedInternshipsInput = {
@@ -753,9 +1014,15 @@ export type UserUpdateWithoutVerifiedInternshipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedInternshipsInput = {
@@ -767,9 +1034,66 @@ export type UserUncheckedUpdateWithoutVerifiedInternshipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUpsertWithoutCreatedInternshipsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedInternshipsInput, Prisma.UserUncheckedUpdateWithoutCreatedInternshipsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedInternshipsInput, Prisma.UserUncheckedCreateWithoutCreatedInternshipsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedInternshipsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedInternshipsInput, Prisma.UserUncheckedUpdateWithoutCreatedInternshipsInput>
+}
+
+export type UserUpdateWithoutCreatedInternshipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedInternshipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -781,9 +1105,15 @@ export type UserCreateWithoutAuditLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
   verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -795,9 +1125,15 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
   verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -825,9 +1161,15 @@ export type UserUpdateWithoutAuditLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
   verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -839,9 +1181,495 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
   verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutAdminProfileInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutAdminProfileInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutAdminProfileInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminProfileInput, Prisma.UserUncheckedCreateWithoutAdminProfileInput>
+}
+
+export type UserUpsertWithoutAdminProfileInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminProfileInput, Prisma.UserUncheckedUpdateWithoutAdminProfileInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminProfileInput, Prisma.UserUncheckedCreateWithoutAdminProfileInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminProfileInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminProfileInput, Prisma.UserUncheckedUpdateWithoutAdminProfileInput>
+}
+
+export type UserUpdateWithoutAdminProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutAdminApplicationsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutAdminApplicationsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutAdminApplicationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminApplicationsInput, Prisma.UserUncheckedCreateWithoutAdminApplicationsInput>
+}
+
+export type UserCreateWithoutReviewedApplicationsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutReviewedApplicationsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutReviewedApplicationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+}
+
+export type UserUpsertWithoutAdminApplicationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminApplicationsInput, Prisma.UserUncheckedUpdateWithoutAdminApplicationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminApplicationsInput, Prisma.UserUncheckedCreateWithoutAdminApplicationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminApplicationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminApplicationsInput, Prisma.UserUncheckedUpdateWithoutAdminApplicationsInput>
+}
+
+export type UserUpdateWithoutAdminApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUpsertWithoutReviewedApplicationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReviewedApplicationsInput, Prisma.UserUncheckedUpdateWithoutReviewedApplicationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReviewedApplicationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReviewedApplicationsInput, Prisma.UserUncheckedUpdateWithoutReviewedApplicationsInput>
+}
+
+export type UserUpdateWithoutReviewedApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReviewedApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutDatasetImportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  reviewedImports?: Prisma.DatasetImportCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutDatasetImportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  reviewedImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutDatasetImportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDatasetImportsInput, Prisma.UserUncheckedCreateWithoutDatasetImportsInput>
+}
+
+export type UserCreateWithoutReviewedImportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutReviewedImportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  adminProfile?: Prisma.AdminProfileUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  securityOtps?: Prisma.SecurityOtpUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutAdminInput
+  verifiedInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutVerifiedByAdminInput
+  createdInternships?: Prisma.InternshipUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  adminApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutApplicantInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+  datasetImports?: Prisma.DatasetImportUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutReviewedImportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedImportsInput, Prisma.UserUncheckedCreateWithoutReviewedImportsInput>
+}
+
+export type UserUpsertWithoutDatasetImportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDatasetImportsInput, Prisma.UserUncheckedUpdateWithoutDatasetImportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDatasetImportsInput, Prisma.UserUncheckedCreateWithoutDatasetImportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDatasetImportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDatasetImportsInput, Prisma.UserUncheckedUpdateWithoutDatasetImportsInput>
+}
+
+export type UserUpdateWithoutDatasetImportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDatasetImportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  reviewedImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUpsertWithoutReviewedImportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReviewedImportsInput, Prisma.UserUncheckedUpdateWithoutReviewedImportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedImportsInput, Prisma.UserUncheckedCreateWithoutReviewedImportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReviewedImportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReviewedImportsInput, Prisma.UserUncheckedUpdateWithoutReviewedImportsInput>
+}
+
+export type UserUpdateWithoutReviewedImportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReviewedImportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  adminProfile?: Prisma.AdminProfileUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  securityOtps?: Prisma.SecurityOtpUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutAdminNestedInput
+  verifiedInternships?: Prisma.InternshipUncheckedUpdateManyWithoutVerifiedByAdminNestedInput
+  createdInternships?: Prisma.InternshipUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  adminApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutApplicantNestedInput
+  reviewedApplications?: Prisma.AdminApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+  datasetImports?: Prisma.DatasetImportUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 
@@ -854,6 +1682,11 @@ export type UserCountOutputType = {
   securityOtps: number
   auditLogs: number
   verifiedInternships: number
+  createdInternships: number
+  adminApplications: number
+  reviewedApplications: number
+  datasetImports: number
+  reviewedImports: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -861,6 +1694,11 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   securityOtps?: boolean | UserCountOutputTypeCountSecurityOtpsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   verifiedInternships?: boolean | UserCountOutputTypeCountVerifiedInternshipsArgs
+  createdInternships?: boolean | UserCountOutputTypeCountCreatedInternshipsArgs
+  adminApplications?: boolean | UserCountOutputTypeCountAdminApplicationsArgs
+  reviewedApplications?: boolean | UserCountOutputTypeCountReviewedApplicationsArgs
+  datasetImports?: boolean | UserCountOutputTypeCountDatasetImportsArgs
+  reviewedImports?: boolean | UserCountOutputTypeCountReviewedImportsArgs
 }
 
 /**
@@ -901,6 +1739,41 @@ export type UserCountOutputTypeCountVerifiedInternshipsArgs<ExtArgs extends runt
   where?: Prisma.InternshipWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedInternshipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InternshipWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdminApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminApplicationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReviewedApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminApplicationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDatasetImportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DatasetImportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReviewedImportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DatasetImportWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -911,10 +1784,16 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   updatedAt?: boolean
   studentProfile?: boolean | Prisma.User$studentProfileArgs<ExtArgs>
+  adminProfile?: boolean | Prisma.User$adminProfileArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   securityOtps?: boolean | Prisma.User$securityOtpsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   verifiedInternships?: boolean | Prisma.User$verifiedInternshipsArgs<ExtArgs>
+  createdInternships?: boolean | Prisma.User$createdInternshipsArgs<ExtArgs>
+  adminApplications?: boolean | Prisma.User$adminApplicationsArgs<ExtArgs>
+  reviewedApplications?: boolean | Prisma.User$reviewedApplicationsArgs<ExtArgs>
+  datasetImports?: boolean | Prisma.User$datasetImportsArgs<ExtArgs>
+  reviewedImports?: boolean | Prisma.User$reviewedImportsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -951,10 +1830,16 @@ export type UserSelectScalar = {
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "role" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   studentProfile?: boolean | Prisma.User$studentProfileArgs<ExtArgs>
+  adminProfile?: boolean | Prisma.User$adminProfileArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   securityOtps?: boolean | Prisma.User$securityOtpsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   verifiedInternships?: boolean | Prisma.User$verifiedInternshipsArgs<ExtArgs>
+  createdInternships?: boolean | Prisma.User$createdInternshipsArgs<ExtArgs>
+  adminApplications?: boolean | Prisma.User$adminApplicationsArgs<ExtArgs>
+  reviewedApplications?: boolean | Prisma.User$reviewedApplicationsArgs<ExtArgs>
+  datasetImports?: boolean | Prisma.User$datasetImportsArgs<ExtArgs>
+  reviewedImports?: boolean | Prisma.User$reviewedImportsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -964,10 +1849,16 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     studentProfile: Prisma.$StudentProfilePayload<ExtArgs> | null
+    adminProfile: Prisma.$AdminProfilePayload<ExtArgs> | null
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     securityOtps: Prisma.$SecurityOtpPayload<ExtArgs>[]
     auditLogs: Prisma.$AdminAuditLogPayload<ExtArgs>[]
     verifiedInternships: Prisma.$InternshipPayload<ExtArgs>[]
+    createdInternships: Prisma.$InternshipPayload<ExtArgs>[]
+    adminApplications: Prisma.$AdminApplicationPayload<ExtArgs>[]
+    reviewedApplications: Prisma.$AdminApplicationPayload<ExtArgs>[]
+    datasetImports: Prisma.$DatasetImportPayload<ExtArgs>[]
+    reviewedImports: Prisma.$DatasetImportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1372,10 +2263,16 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   studentProfile<T extends Prisma.User$studentProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$studentProfileArgs<ExtArgs>>): Prisma.Prisma__StudentProfileClient<runtime.Types.Result.GetResult<Prisma.$StudentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  adminProfile<T extends Prisma.User$adminProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminProfileArgs<ExtArgs>>): Prisma.Prisma__AdminProfileClient<runtime.Types.Result.GetResult<Prisma.$AdminProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   securityOtps<T extends Prisma.User$securityOtpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$securityOtpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityOtpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   verifiedInternships<T extends Prisma.User$verifiedInternshipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verifiedInternshipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InternshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdInternships<T extends Prisma.User$createdInternshipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdInternshipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InternshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminApplications<T extends Prisma.User$adminApplicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminApplicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewedApplications<T extends Prisma.User$reviewedApplicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedApplicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  datasetImports<T extends Prisma.User$datasetImportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$datasetImportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DatasetImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewedImports<T extends Prisma.User$reviewedImportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedImportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DatasetImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1822,6 +2719,25 @@ export type User$studentProfileArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
+ * User.adminProfile
+ */
+export type User$adminProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminProfile
+   */
+  select?: Prisma.AdminProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminProfile
+   */
+  omit?: Prisma.AdminProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminProfileInclude<ExtArgs> | null
+  where?: Prisma.AdminProfileWhereInput
+}
+
+/**
  * User.sessions
  */
 export type User$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1915,6 +2831,126 @@ export type User$verifiedInternshipsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.InternshipScalarFieldEnum | Prisma.InternshipScalarFieldEnum[]
+}
+
+/**
+ * User.createdInternships
+ */
+export type User$createdInternshipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Internship
+   */
+  select?: Prisma.InternshipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Internship
+   */
+  omit?: Prisma.InternshipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InternshipInclude<ExtArgs> | null
+  where?: Prisma.InternshipWhereInput
+  orderBy?: Prisma.InternshipOrderByWithRelationInput | Prisma.InternshipOrderByWithRelationInput[]
+  cursor?: Prisma.InternshipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InternshipScalarFieldEnum | Prisma.InternshipScalarFieldEnum[]
+}
+
+/**
+ * User.adminApplications
+ */
+export type User$adminApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminApplication
+   */
+  select?: Prisma.AdminApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminApplication
+   */
+  omit?: Prisma.AdminApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminApplicationInclude<ExtArgs> | null
+  where?: Prisma.AdminApplicationWhereInput
+  orderBy?: Prisma.AdminApplicationOrderByWithRelationInput | Prisma.AdminApplicationOrderByWithRelationInput[]
+  cursor?: Prisma.AdminApplicationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminApplicationScalarFieldEnum | Prisma.AdminApplicationScalarFieldEnum[]
+}
+
+/**
+ * User.reviewedApplications
+ */
+export type User$reviewedApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminApplication
+   */
+  select?: Prisma.AdminApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminApplication
+   */
+  omit?: Prisma.AdminApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminApplicationInclude<ExtArgs> | null
+  where?: Prisma.AdminApplicationWhereInput
+  orderBy?: Prisma.AdminApplicationOrderByWithRelationInput | Prisma.AdminApplicationOrderByWithRelationInput[]
+  cursor?: Prisma.AdminApplicationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminApplicationScalarFieldEnum | Prisma.AdminApplicationScalarFieldEnum[]
+}
+
+/**
+ * User.datasetImports
+ */
+export type User$datasetImportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DatasetImport
+   */
+  select?: Prisma.DatasetImportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DatasetImport
+   */
+  omit?: Prisma.DatasetImportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DatasetImportInclude<ExtArgs> | null
+  where?: Prisma.DatasetImportWhereInput
+  orderBy?: Prisma.DatasetImportOrderByWithRelationInput | Prisma.DatasetImportOrderByWithRelationInput[]
+  cursor?: Prisma.DatasetImportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DatasetImportScalarFieldEnum | Prisma.DatasetImportScalarFieldEnum[]
+}
+
+/**
+ * User.reviewedImports
+ */
+export type User$reviewedImportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DatasetImport
+   */
+  select?: Prisma.DatasetImportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DatasetImport
+   */
+  omit?: Prisma.DatasetImportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DatasetImportInclude<ExtArgs> | null
+  where?: Prisma.DatasetImportWhereInput
+  orderBy?: Prisma.DatasetImportOrderByWithRelationInput | Prisma.DatasetImportOrderByWithRelationInput[]
+  cursor?: Prisma.DatasetImportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DatasetImportScalarFieldEnum | Prisma.DatasetImportScalarFieldEnum[]
 }
 
 /**

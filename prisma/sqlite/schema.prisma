@@ -10,6 +10,41 @@ generator client {
 enum Role {
   STUDENT
   ADMIN
+  SUPER_ADMIN
+}
+
+enum AdminApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+  REVOKED
+}
+
+enum AdminPermissionKey {
+  JOB_CREATE
+  JOB_BULK_IMPORT
+  JOB_EDIT_OWN
+  JOB_PUBLISH
+  DATASET_IMPORT
+  ANALYTICS_VIEW
+}
+
+enum ImportJobStatus {
+  VALIDATING
+  PROCESSING
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  FAILED
+  CANCELLED
+}
+
+enum ImportRowStatus {
+  VALID
+  IMPORTED
+  DUPLICATE
+  FAILED
 }
 
 enum OtpPurpose {
@@ -68,11 +103,17 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  studentProfile      StudentProfile?
-  sessions            Session[]
-  securityOtps        SecurityOtp[]
-  auditLogs           AdminAuditLog[]
-  verifiedInternships Internship[]    @relation("InternshipVerifier")
+  studentProfile       StudentProfile?
+  adminProfile         AdminProfile?
+  sessions             Session[]
+  securityOtps         SecurityOtp[]
+  auditLogs            AdminAuditLog[]
+  verifiedInternships  Internship[]       @relation("InternshipVerifier")
+  createdInternships   Internship[]       @relation("InternshipCreator")
+  adminApplications    AdminApplication[] @relation("ApplicantUser")
+  reviewedApplications AdminApplication[] @relation("ReviewerAdmin")
+  datasetImports       DatasetImport[]    @relation("DatasetUploader")
+  reviewedImports      DatasetImport[]    @relation("DatasetReviewer")
 
   @@index([email])
   @@index([role])
@@ -130,9 +171,10 @@ model StudentProfile {
   user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   academic         AcademicProfile?
   preferences      StudentPreference?
-  skills           StudentSkill[]
-  interests        StudentInterest[]
-  savedInternships SavedInternship[]
+  skills              StudentSkill[]
+  interests           StudentInterest[]
+  savedInternships    SavedInternship[]
+  applicationActivity ApplicationActivity[]
 
   @@index([userId])
 }
@@ -266,15 +308,19 @@ model Internship {
   verificationStatus      VerificationStatus @default(UNVERIFIED)
   lastVerifiedAt          DateTime?
   verifiedByAdminId       String?
+  createdByAdminId        String?
+  contentFingerprint      String?
   verificationEvidenceUrl String?
   verificationNotes       String?
 
   verifiedByAdmin         User?                          @relation("InternshipVerifier", fields: [verifiedByAdminId], references: [id], onDelete: SetNull)
+  createdByAdmin          User?                          @relation("InternshipCreator", fields: [createdByAdminId], references: [id], onDelete: SetNull)
   mandatoryEducations     InternshipMandatoryEducation[]
   preferredEducations     InternshipPreferredEducation[]
   requiredSkills          InternshipSkill[]
   eligibleAcademicYears   InternshipAcademicYear[]
   savedByStudents         SavedInternship[]
+  applicationActivities   ApplicationActivity[]
   auditLogs               AdminAuditLog[]
 
   @@index([status])
@@ -282,6 +328,8 @@ model Internship {
   @@index([workMode])
   @@index([sector])
   @@index([verifiedByAdminId])
+  @@index([createdByAdminId])
+  @@index([contentFingerprint])
 }
 
 model InternshipSkill {
@@ -367,4 +415,119 @@ model AdminAuditLog {
   @@index([internshipId])
   @@index([action])
   @@index([createdAt])
+}
+
+// -------------------------------------------------------------
+// 6. Three-Tier Admin Governance, Activity & Bulk Dataset Import
+// -------------------------------------------------------------
+
+model AdminProfile {
+  id              String            @id @default(cuid())
+  userId          String            @unique
+  department      String?
+  designation     String?
+  organization    String?
+  isSuspended     Boolean           @default(false)
+  suspendedReason String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permissions AdminPermission[]
+
+  @@index([userId])
+  @@index([isSuspended])
+}
+
+model AdminPermission {
+  id             String             @id @default(cuid())
+  adminProfileId String
+  permission     AdminPermissionKey
+  grantedById    String?
+  createdAt      DateTime           @default(now())
+
+  adminProfile AdminProfile @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([adminProfileId, permission])
+  @@index([adminProfileId])
+}
+
+model AdminApplication {
+  id            String                 @id @default(cuid())
+  userId        String
+  organization  String
+  designation   String
+  justification String
+  status        AdminApplicationStatus @default(PENDING)
+  reviewedById  String?
+  reviewNotes   String?
+  reviewedAt    DateTime?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  applicant  User  @relation("ApplicantUser", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("ReviewerAdmin", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ApplicationActivity {
+  id                   String   @id @default(cuid())
+  studentProfileId     String
+  internshipId         String?
+  snapshotTitle        String
+  snapshotOrganization String
+  snapshotUrl          String
+  status               String   @default("REDIRECTED")
+  appliedAt            DateTime @default(now())
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  internship     Internship?    @relation(fields: [internshipId], references: [id], onDelete: SetNull)
+
+  @@index([studentProfileId])
+  @@index([internshipId])
+  @@index([appliedAt])
+}
+
+model DatasetImport {
+  id               String          @id @default(cuid())
+  uploadedById     String
+  fileName         String
+  fileHash         String          @unique
+  status           ImportJobStatus @default(VALIDATING)
+  totalRecords     Int             @default(0)
+  successRecords   Int             @default(0)
+  failedRecords    Int             @default(0)
+  duplicateRecords Int             @default(0)
+  reviewedById     String?
+  rejectionReason  String?
+  createdAt        DateTime        @default(now())
+  completedAt      DateTime?
+
+  uploadedBy User               @relation("DatasetUploader", fields: [uploadedById], references: [id], onDelete: Cascade)
+  reviewedBy User?              @relation("DatasetReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  rows       DatasetImportRow[]
+
+  @@index([uploadedById])
+  @@index([status])
+  @@index([fileHash])
+}
+
+model DatasetImportRow {
+  id                 String          @id @default(cuid())
+  importId           String
+  rowNumber          Int
+  rawTitle           String?
+  rawOrganization    String?
+  contentFingerprint String?
+  status             ImportRowStatus
+  errorMessage       String?
+  internshipId       String?
+
+  datasetImport DatasetImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@index([importId])
+  @@index([status])
+  @@index([contentFingerprint])
 }
